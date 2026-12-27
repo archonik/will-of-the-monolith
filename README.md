@@ -24,7 +24,8 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Not run in game yet. Until the quest exists, switch the recipes by hand: debug menu, "NPC Logic / Execute" (key 0),
+Tested on 2026-12-27 on a new Monolith save: the recipes appear with their info portions, survive saving and loading,
+craft, and go when the portions are removed. Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0),
 the Execute box, one line at a time. It needs debug mode (`-dbg`).
 
 ```lua
