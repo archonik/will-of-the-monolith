@@ -22,13 +22,13 @@
 		<text>Regenerator Plans: Technical Half</text>
 	</string>
 	<string id="st_wotm_plans_technical_descr">
-		<text>The half of the plans the Monolith holds. Circuit diagrams and parts lists for a device that heals; whoever drew them left the power source blank.</text>
+		<text>One half of the plans. Circuit diagrams and parts lists for a device that heals; whoever drew them left the power source blank.</text>
 	</string>
 	<string id="st_wotm_plans_artifact">
 		<text>Regenerator Plans: Artifact Half</text>
 	</string>
 	<string id="st_wotm_plans_artifact_descr">
-		<text>The missing half of the plans. Anatomical sketches of mutants, an artifact drawn where the heart should be, and a warning not to let it stop beating.</text>
+		<text>The other half of the plans. Anatomical sketches of mutants, an artifact drawn where the heart should be, and a warning not to let it stop beating.</text>
 	</string>
 	<string id="st_wotm_plans_assembly">
 		<text>Regenerator Plans: Assembly</text>

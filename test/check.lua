@@ -62,7 +62,7 @@ end
 info.wotm_regenerator_active = true
 assert(shown() == "a b c", "the quest alone teaches nothing")
 read_item("wotm_plans_technical", TECH .. " 10")
-assert(shown() == "a b c " .. TECH, "the Monolith's half of the plans: technical part only")
+assert(shown() == "a b c " .. TECH, "the technical half: technical part only")
 read_item("wotm_plans_artifact", ART .. " 1")
 assert(shown() == table.concat({"a b c", TECH, ART}, " "), "both halves teach the parts, not how to join them")
 read_item("wotm_plans_assembly", REG .. " 1")

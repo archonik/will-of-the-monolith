@@ -30,7 +30,9 @@ Prophet, saved, and loaded again.
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
 switches the recipes off and takes what is left of the plans and parts.
 
-Leaving the Monolith fails the open quest and ends the quest line for good. A disguise does not count as leaving.
+Once Charon has called for the Prophet, leaving the Monolith fails the open quest and ends the quest line for good, also
+between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
+otherwise delete them after some hours.
 
 The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in `squad_descr_wotm.ltx` and their
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
@@ -77,6 +79,7 @@ console command `flush` writes the log to disk while the game runs.
 give_info("wotm_regenerator_active")
 alife_create_item("wotm_plans_technical", db.actor)
 alife_create_item("wotm_plans_artifact", db.actor)
+alife_create_item("wotm_plans_assembly", db.actor)
 disable_info("wotm_regenerator_active")
 ```
 

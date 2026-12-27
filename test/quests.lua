@@ -120,6 +120,10 @@ env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); give
 env.news_manager = {relocate_item = function() end}
 env.alife_release = function(o) released[o:section()] = true end
 env.RegisterScriptCallback = function(name, f) callbacks[name] = f end
+local events, kept = {}, {}
+env.CreateTimeEvent = function(_, act, _, f) events[act] = f end
+env.ResetTimeEvent = function(_, act) assert(events[act], act .. " goes on") end
+env.release_item_manager = {unmark_item = function(id) kept[id] = true end}
 local function item(sec) return {section = function() return sec end} end
 env.db = {actor = {
   object = function(_, sec) return inv[sec] end,
@@ -188,7 +192,7 @@ for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1"
   assert(not groups[s.npcs[1].object.group], "each keeps to its own room")
   groups[s.npcs[1].object.group] = true
   local home
-  callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end}, {group_id = s.id})
+  callbacks.monster_on_net_spawn({set_home = function(_, v, near, far) home = v; assert(near < far and far <= 50, "it does not come out of the factory") end}, {group_id = s.id})
   assert(home == s.lvid, sec .. " stays around its mark")
 end
 callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {group_id = 65535})
@@ -197,6 +201,15 @@ callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {g
 inv.wotm_plans_technical = item("wotm_plans_technical")
 step()
 assert(spots.wotm_plans_technical == 0 and spots.wotm_plans_artifact == 1, "a plan in the backpack is off the map")
+inv.wotm_plans_technical, level_name = nil, "pripyat"
+step()
+assert(spots.wotm_plans_technical == 1, "a plan dropped on another level is back on the map")
+inv.wotm_plans_technical, level_name = item("wotm_plans_technical"), "jupiter"
+step()
+for id, sec in pairs({[7] = "wotm_plans_technical", [8] = "bread"}) do
+  callbacks.actor_on_item_drop({section = function() return sec end, id = function() return id end})
+end
+assert(events[7]() == true and kept[7] and not events[8], "the game never cleans up a dropped plan, which exists once; other items are not ours")
 assert(target() == "wotm_plans_artifact" and not squads.wotm_unisg_squad, "one plan is not enough")
 inv.wotm_plans_technical, info.wotm_plans_technical = nil, true -- read before the second one is found
 item_at.wotm_plans_technical = nil
@@ -212,7 +225,7 @@ assert(not offered("wotm_prophet_plans_read") and text() == "st_wotm_plans_quest
 info.wotm_plans_technical = true
 assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Prophet")
 inv.wotm_regenerator = item("wotm_regenerator")
-assert(not offered("wotm_prophet_deliver"), "a player with his own melter still closes part 1 first")
+assert(not offered("wotm_prophet_deliver"), "part 1 closes before the prototype is accepted")
 inv.wotm_regenerator = nil
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_plans_read")
@@ -242,9 +255,11 @@ assert(quest:match("\nstatus_functor = ([%w_]+)") == "wotm_monolith_only", "part
 info, released, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_active = true}, {}, "stalker"
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 assert(first() == "fail", "quest 0 fails")
-info.wotm_left_monolith, info.wotm_regenerator_active = nil, true
+info.wotm_left_monolith, info.wotm_regenerator_active, info.wotm_factory_ready, released = nil, true, true, {}
+item_at.wotm_plans_technical, item_at.wotm_plans_artifact, spots.wotm_plans_technical = "a table", "a table", 1
 level_name = "pripyat"
 assert(step() == "fail", "quest 1 fails, on any level")
+assert(spots.wotm_plans_technical == 0, "a failed quest leaves no marker")
 assert(not info.wotm_regenerator_active and released.wotm_plans_artifact, "no recipes and no items left behind")
 faction, info.wotm_prophet_called, info.wotm_prophet_met = "monolith", nil, nil
 assert(not offered("wotm_charon_seek"), "no second chance from Charon")
@@ -252,6 +267,16 @@ info.wotm_prophet_called = true
 assert(not offered("wotm_prophet_meet"), "nor from the Prophet")
 info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_plans"), "nor for quest 1")
+callbacks.on_game_load()
+local watch = events.wotm_watch_faction
+info, faction = {}, "stalker"
+assert(watch() == false and not info.wotm_left_monolith, "the quest line has not begun")
+info, faction = {wotm_prophet_called = true, wotm_prophet_met = true}, "monolith"
+assert(watch() == false and offered("wotm_prophet_plans"), "a Monolith between two quests goes on")
+faction = "stalker"
+watch()
+faction = "monolith"
+assert(not offered("wotm_prophet_plans"), "leaving between two quests counts too")
 
 for sec, s in pairs(squads) do
   assert(s.scripted_target == tostring(s.id), sec .. " stays at the factory")
@@ -260,6 +285,7 @@ for sec, s in pairs(squads) do
   for _, v in ipairs(s.at) do assert(not seen[v], sec .. " spawns side by side"); seen[v] = true end
 end
 local logic1 = read("configs/scripts/wotm_factory.ltx")
+assert(field("wotm_unisg_squad", "faction") == "isg" and logic1:find("\nactive = {=npc_community(isg)} beh@unisg, beh@ecolog\n", 1, true), "each squad walks its own patrol")
 assert(logic1:find("\npath_end = reverse\n"), "there and back, not straight from the last stop to the first")
 for sec, beh in pairs({wotm_ecolog_squad = "ecolog", wotm_unisg_squad = "unisg"}) do
   for _, m in ipairs(squads[sec].npcs) do

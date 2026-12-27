@@ -10,10 +10,15 @@ local function take_items() -- parts, plans, prototype: traders don't buy quest 
 	for _, obj in ipairs(ours) do alife_release(obj) end
 end
 
--- status functor of every quest: leaving the Monolith (a disguise is not leaving) ends the quest line for good
-local function monolith_only()
-	if get_actor_true_community() == "monolith" then return end
+local function left_monolith() -- for good; a disguise is not leaving
+	if get_actor_true_community() == "monolith" then return false end
 	give_info("wotm_left_monolith")
+	return true
+end
+
+-- status functor of every quest
+local function monolith_only()
+	if not left_monolith() then return end
 	disable_info("wotm_regenerator_active")
 	take_items()
 	return "fail"
@@ -59,10 +64,8 @@ local function place_squads(marks)
 		squad.scripted_target = tostring(squad.id) -- its own target: it never leaves for a smart terrain
 		local members = parse_names(ini_sys:r_string_ex(sec, "npc"))
 		for i, npc in ipairs(members) do
-			local v = lvid
-			if #members > 1 then -- a circle, so they don't spawn inside each other
-				v = level.vertex_in_direction(lvid, vector():setHP(2 * math.pi * i / #members, 0), 3)
-			end
+			-- a circle, so they don't spawn inside each other
+			local v = level.vertex_in_direction(lvid, vector():setHP(2 * math.pi * i / #members, 0), 3)
 			squad:add_new_member_forced(npc, level.vertex_position(v), v, gvid)
 		end
 		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
@@ -76,15 +79,15 @@ local function has_plans(sec)
 end
 
 -- a task marks one target only, and the player may come to either plan first
-local function mark_plans()
+local function mark_plans(failed)
 	for _, p in ipairs(PLANS) do
 		local item = not has_alife_info(p[1]) and get_story_se_item(p[1])
 		if item then
 			local marked = level.map_has_object_spot(item.id, "storyline_task_location") ~= 0
-			local carried = db.actor:object(p[1]) ~= nil
-			if carried and marked then
+			local hide = failed or db.actor:object(p[1]) ~= nil
+			if hide and marked then
 				level.map_remove_object_spot(item.id, "storyline_task_location")
-			elseif not carried and not marked then
+			elseif not hide and not marked then
 				level.map_add_object_spot(item.id, "storyline_task_location", "st_" .. p[1])
 			end
 		end
@@ -94,13 +97,13 @@ end
 -- the task manager calls this about once a second while the quest is open
 local function plans_step()
 	local failed = monolith_only()
+	if has_alife_info("wotm_factory_ready") then mark_plans(failed) end -- on every level: a plan can be dropped anywhere
 	if failed or level.name() ~= "jupiter" then return failed end
 	if not has_alife_info("wotm_factory_ready") then
 		place_squads(ECOLOGISTS)
 		for _, p in ipairs(PLANS) do alife_create(p[1], vector():set(p[2], p[3], p[4]), p[5], p[6]) end
 		give_info("wotm_factory_ready")
 	end
-	mark_plans()
 	if not has_alife_info("wotm_mutants_ready") and db.actor:position():distance_to(FACTORY) < FACTORY_RADIUS then
 		place_squads(MUTANTS)
 		give_info("wotm_mutants_ready")
@@ -151,10 +154,30 @@ function finish_regenerator()
 	give_info("wotm_regenerator_done")
 end
 
+-- between quests no task is open to notice it
+local function watch_faction()
+	if has_alife_info("wotm_prophet_called") then left_monolith() end
+	ResetTimeEvent(0, "wotm_watch_faction", 5)
+	return false
+end
+
+-- the game deletes dropped items after some hours, and the plans exist once. A moment later, because the order of the
+-- two drop callbacks is not fixed
+local function keep_dropped(item)
+	if not item:section():find("^wotm_") then return end
+	local id = item:id()
+	CreateTimeEvent("wotm_keep_dropped", id, 0, function()
+		release_item_manager.unmark_item(id)
+		return true
+	end)
+end
+
 function on_game_start()
 	task_status_functor.wotm_monolith_only = monolith_only
 	task_status_functor.wotm_plans_step = plans_step
 	task_functor.wotm_plans_target = plans_target
+	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
+	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
 		local home = squad and mutant_home[squad:section_name()]
