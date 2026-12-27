@@ -49,16 +49,21 @@ It is already in GAMMA and only kept out of the player's reach.
 - Models, textures, texts, repair parts and prices are there for all of them, in ROMEO too. The optional magazine mods have configs for the two old rifles, but those mods are switched off in both installs
 - Out of reach because: no NPC loadout, stash or starting loadout names `wpn_ak12_custom`, `mono_kit` is on the loadouts' `scope_blacklist`, Nimble's line for the kit is commented out, and 3DSS for GAMMA hides both rifles from the debug menu's item list. The one way found around it is the Wish Granter's wish for riches, which creates nearly every item with a price and would include some scoped versions of the AK-12
 - Another rifle, `wpn_am17`, inherits from `wpn_ak12_custom`: a change to that section changes the AM-17 too
-- 3DSS has new models for `wpn_ak12_m1` and none for `wpn_ak12_custom`, so the old rifle's scope will look older than the rest
-- **Laser**: the model has an AN/PEQ-16 and a green beam, and the config has `laser_status = true`, the one thing GAMMA's laser script (Laser Settings, mod 465) checks. The script did recognise the rifle on 2026-12-21: `laser_settings_user.ltx` in the overwrite folder holds settings for it, with brightness and size at the maximum. The laser starts switched off, is switched by holding the torch key for half a second, and is hidden while aiming through the main sight (`no_laser_primary_aim`). Whether that is what looked broken is open
+- **Tried in game on 2026-12-27**: reloading, sprinting, the silencer and the grenade launcher work. The scope is fully broken and the laser switches on, but its settings do nothing
+- **Scope**: the model has an old flat reticle instead of the lens meshes 3DSS draws its scopes with. 3DSS's `wpn_ak12_m1` carries the same ACOG vertex for vertex, 2.7% smaller, so its lens fits
+- **Laser**: Laser Settings knows a dot by its texture name and this one (`wpn_dot_green`) is not on its list. The dot also sits at 6.5 m instead of 55 m and the beam is 0.4 m long instead of several metres
+- **Repair**: `tools/ak12.py` builds a model with 3DSS's lens and laser, see the README
 
-Try it in game first: debug menu, "NPC Logic / Execute", the Execute box:
+A rebuild from the local SPT install stays possible: SPT has the AK-12 and its parts as Unity bundles. It would mean extracting them, joining the parts in Blender, exporting to the X-Ray format and fitting GAMMA's hand animations, sights and laser again. Those models belong to Battlestate Games, so such a rifle is for private use and must stay out of a public release of this mod.
 
-```lua
-alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
-```
+### With GOAT
 
-A rebuild from the local SPT install is possible, not needed: SPT has the AK-12 and its parts as Unity bundles. It would mean extracting them, joining the parts in Blender, exporting to the X-Ray format and fitting GAMMA's hand animations, sights and laser again. Those models belong to Battlestate Games, so such a rifle is for private use and must stay out of a public release of this mod. GAMMA's own rifle has no such limit: we only name it.
+GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not tried) puts attachments on rails instead of building them into the model. It fits the kit well:
+
+- It has kits of its own kind: `owc_weapon_kits = mono_kit` on the rifle turns it into `<rifle>_mono_kit` when the kit has `weapon_kit = true` (3DSS sets that already) and the new section is its own parent (it is)
+- The kit's rifle then only names its attachments, as GOAT does for the FAL kits: `default_sight = acog`, `default_laser = <laser>`, each with its rail and step
+- GOAT has adapted `wpn_ak12_m1` (rails, bare model), not `wpn_ak12_custom`. Either the Monolith rifle becomes a repainted `wpn_ak12_m1` and takes over its rails and aim, or `wpn_ak12_custom` gets rails of its own
+- The kit's sections would be a second set of files for GOAT only, since the rail keys mean nothing without it
 
 ## An unlock that outlives the playthrough
 
@@ -66,10 +71,12 @@ A rebuild from the local SPT install is possible, not needed: SPT has the AK-12 
 - DLTX cannot depend on it, since configs load the same way every time. The drop has to come from our script, which checks the value
 - The loadout script (`xrs_rnd_npc_loadout.script`, mod 437) keeps its table local. A DLTX file for `npc_loadouts.ltx` can add to it, but only for everyone, unlocked or not. `create_item_on_npc` is global, so our script could wrap it; not tried
 
+## Decided
+
+All of X-16's mutants go while the quest is open, and the unlock is for Monolith players only (2026-12-27).
+
 ## Open
 
-1. Do all of X-16's mutants go, or do a few stay on the lowest floor? Recommended: all go, because they would fight the guards before the player arrives, as the snorks did in quest 1
-2. Is GAMMA's own Monolith AK-12 good enough once seen in game, or is a rebuild wanted?
-3. Who carries the three items after the unlock, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
-4. Does the unlock count for every faction in later playthroughs, or only for the Monolith?
-5. What happens to guards still alive when the quest ends? Recommended: they are removed once the player has left X-16, and the smart terrains refill the lab with mutants
+1. Is the repaired Monolith AK-12 good enough, or is a rebuild wanted? With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle?
+2. Who carries the three items after the unlock, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
+3. What happens to guards still alive when the quest ends? Recommended: they are removed once the player has left X-16, and the smart terrains refill the lab with mutants
