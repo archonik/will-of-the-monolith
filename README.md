@@ -24,7 +24,8 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Not run in game yet. Until the quest exists, switch the recipes from the debug menu's Execute box:
+Not run in game yet. Until the quest exists, switch the recipes by hand: debug menu, "NPC Logic / Execute" (key 0),
+the Execute box, one line at a time. It needs debug mode (`-dbg`).
 
 ```lua
 give_info("wotm_regenerator_active")
@@ -32,10 +33,14 @@ give_info("wotm_regenerator_plans")
 disable_info("wotm_regenerator_active") disable_info("wotm_regenerator_plans")
 ```
 
-All ingredients and the tools at once:
+The ingredients and the tools:
 
 ```lua
-for s, n in pairs({itm_advancedkit=1, prt_i_capacitors=10, prt_i_copper=5, prt_i_scrap=25, batteries_exo=2, af_dummy_battery=1, mutant_part_heart_bloodsucker=1, mutant_part_heart_chimera=1, mutant_part_brain_burer=1}) do for i = 1, n do alife_create_item(s, db.actor) end end
+function wotm_give(s, n) for i = 1, n or 1 do alife_create_item(s, db.actor) end end
+wotm_give("itm_advancedkit") wotm_give("batteries_exo", 2) wotm_give("prt_i_scrap", 25)
+wotm_give("prt_i_capacitors", 10) wotm_give("prt_i_copper", 5) wotm_give("af_dummy_battery")
+wotm_give("mutant_part_heart_bloodsucker") wotm_give("mutant_part_heart_chimera")
+wotm_give("mutant_part_brain_burer")
 ```
 
 ## Check
