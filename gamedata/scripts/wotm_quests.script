@@ -66,7 +66,7 @@ local function place_squads(marks)
 			end
 			squad:add_new_member_forced(npc, level.vertex_position(v), v, gvid)
 		end
-		for k in squad:squad_members() do -- mutants in one engine group would follow a leader out of their room
+		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
 			change_team_squad_group(k.object, k.object.team, k.object.squad, n + 1)
 		end
 	end

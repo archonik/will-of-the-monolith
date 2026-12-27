@@ -23,7 +23,7 @@ Prophet, saved, and loaded again.
 | When | What appears |
 |---|---|
 | the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
-| the player goes past them, within 90 m of the middle of the factory | 2 bloodsuckers, 4 snorks and a psysucker, each around its own spot inside |
+| the player goes past them, within 90 m of the middle of the factory | 2 bloodsuckers, 8 snorks in pairs and a psysucker, each around its own spot inside |
 | both halves are picked up | 6 UNISG on patrol at the way out |
 
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,

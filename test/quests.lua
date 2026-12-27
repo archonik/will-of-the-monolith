@@ -177,7 +177,8 @@ local groups = {}
 for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1", "wotm_snork_2", "wotm_snork_3", "wotm_snork_4", "wotm_psysucker_1"}) do
   local s = assert(squads[sec], sec .. " waits inside")
   local kind = sec:match("wotm_(%a+)_")
-  assert(#s.npcs == 1 and s.npcs[1].object.section:find(kind, 1, true) == 1, sec .. " is one " .. kind)
+  assert(#s.npcs == (kind == "snork" and 2 or 1), sec .. ": snorks come in pairs, the others alone")
+  for _, m in ipairs(s.npcs) do assert(m.object.section:find(kind, 1, true) == 1, sec .. " is a " .. kind) end
   assert(not groups[s.npcs[1].object.group], "each keeps to its own room")
   groups[s.npcs[1].object.group] = true
   local home
