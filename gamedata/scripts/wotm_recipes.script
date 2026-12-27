@@ -1,0 +1,37 @@
+-- The Regenerator recipes, in the workshop's Devices tab only while their info portion is set.
+-- Appended by hand instead of through craft.ltx: a craft.ltx recipe shows up greyed out for everyone.
+
+local TAB = 1
+
+-- craft = tool (2 = Advanced Tools), recipe (recipe_advanced_0 = always known), item, amount, ...
+RECIPES = {
+	{ sec = "wotm_regenerator_technical", info = "wotm_regenerator_active",
+	  craft = { 2, "recipe_advanced_0", "prt_i_capacitors", 10, "prt_i_copper", 5, "prt_i_scrap", 25, "batteries_exo", 2 } },
+	{ sec = "wotm_regenerator_artifact", info = "wotm_regenerator_plans",
+	  craft = { 2, "recipe_advanced_0", "af_dummy_battery", 1, "mutant_part_heart_bloodsucker", 1, "mutant_part_heart_chimera", 1, "mutant_part_brain_burer", 1 } },
+	{ sec = "wotm_regenerator", info = "wotm_regenerator_plans",
+	  craft = { 2, "recipe_advanced_0", "wotm_regenerator_technical", 1, "wotm_regenerator_artifact", 1 } },
+}
+
+local ours = {}
+for _, r in ipairs(RECIPES) do ours[r.sec] = true end
+
+function on_game_start()
+	local add_recipe = workshop_autoinject.add_recipe
+	local list_recipes = ui_workshop.UIWorkshopCraft.ListRecipes
+
+	-- runs every time the craft tab is opened or refreshed
+	function ui_workshop.UIWorkshopCraft:ListRecipes()
+		list_recipes(self)
+
+		local tab = self.recipes[TAB]
+		for i = #tab, 1, -1 do
+			if ours[tab[i].sec] then table.remove(tab, i) end
+		end
+		for _, r in ipairs(RECIPES) do
+			if has_alife_info(r.info) then
+				add_recipe(self.recipes, TAB, r.craft, 0, r.sec) -- 0: no achievement discount
+			end
+		end
+	end
+end

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_wotm_regenerator_technical">
+		<text>Regenerator: Technical Part</text>
+	</string>
+	<string id="st_wotm_regenerator_technical_descr">
+		<text>Capacitor banks and copper windings on a scrap metal frame, fed by two military battery units. It hums, but without its other half it does nothing.</text>
+	</string>
+	<string id="st_wotm_regenerator_artifact">
+		<text>Regenerator: Artifact Part</text>
+	</string>
+	<string id="st_wotm_regenerator_artifact_descr">
+		<text>A Battery artifact wired into living tissue. Two hearts beat around it in one rhythm, and what is left of a burer's brain keeps them in time.</text>
+	</string>
+	<string id="st_wotm_regenerator">
+		<text>Regenerator Prototype</text>
+	</string>
+	<string id="st_wotm_regenerator_descr">
+		<text>Built from the plans of the C-Consciousness to mend the wounds of the faithful. Nobody has tested it yet.</text>
+	</string>
+</string_table>
