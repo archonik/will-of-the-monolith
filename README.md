@@ -58,7 +58,7 @@ soldiers run to the player and fight every enemy they see on the way:
 
 Every wave is four squads of four, one at each of four spots in a half circle 125 to 230 m around the entrance. Three
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
-there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 150 m from the entrance, or to another
+there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 200 m from the entrance, or to another
 level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid,
 and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the older AK-12
 (`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.

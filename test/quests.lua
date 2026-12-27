@@ -363,11 +363,13 @@ end
 now = now + 200000
 assert(raid() == nil and not info.wotm_raid_won and not offered("wotm_prophet_raid_won"), "the last wave has to die to the last man")
 -- Leaving
-actor_pos = vec(gate.x, gate.y, gate.z - 160)
+actor_pos = vec(gate.x, gate.y, gate.z - 190); raid()
+assert(hud ~= "st_wotm_raid_leaving", "190 m away is still at the entrance")
+actor_pos = vec(gate.x, gate.y, gate.z - 210)
 assert(raid() == nil and hud == "st_wotm_raid_leaving", "a warning first")
 now = now + 29000
 assert(raid() == nil and health == 1, "30 seconds to come back")
-actor_pos = gate; raid(); actor_pos = vec(gate.x, gate.y, gate.z - 160); raid()
+actor_pos = gate; raid(); actor_pos = vec(gate.x, gate.y, gate.z - 210); raid()
 now = now + 29000
 assert(raid() == nil and health == 1, "coming back resets it")
 now = now + 2000

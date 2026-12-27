@@ -175,7 +175,7 @@ local ATTACK = { -- a half circle around the entrance: one squad of every wave a
 local DEVICE = { "wotm_regenerator_device", 395.7031, -0.0028, 14.2724, 175518, 3193, -math.pi / 2 }
 local WAVES = 4
 local START_RADIUS = 40
-local LEAVE_RADIUS, LEAVE_TIME = 150, 30000
+local LEAVE_RADIUS, LEAVE_TIME = 200, 30000
 local FIRST_PAUSE, PAUSE = 60000, 30000 -- before the first wave, before each later one
 local STRAGGLERS = 2 -- the next wave does not wait for them
 
