@@ -171,7 +171,7 @@ local function text() local t = pick("descr"); has_text(t); return t end
 step()
 assert(not next(squads) and target() == "factory", "nothing happens before Jupiter, the marker leads to the factory")
 level_name, actor_pos = "jupiter", vec(467, 27.7, -161) -- where the player arrives from Pripyat
-step() step()
+step() step() step()
 assert(squads.wotm_ecolog_squad and #squads.wotm_ecolog_squad.npcs == 8, "8 ecologists wait first")
 assert(not squads.wotm_snork_1 and not squads.wotm_unisg_squad, "ecologists, then mutants, then UNISG")
 assert(item_at.wotm_plans_technical and item_at.wotm_plans_artifact, "both plans lie in the factory")
@@ -199,7 +199,7 @@ callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {g
 callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {group_id = 5})
 
 inv.wotm_plans_technical = item("wotm_plans_technical")
-step()
+step() step()
 assert(spots.wotm_plans_technical == 0 and spots.wotm_plans_artifact == 1, "a plan in the backpack is off the map")
 inv.wotm_plans_technical, level_name = nil, "pripyat"
 step()
