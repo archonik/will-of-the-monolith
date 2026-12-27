@@ -74,6 +74,8 @@ Boomsticks and Sharpsticks (Mich), the scope lens and the green laser from 3DSS 
 public release. The same file removes a running animation that the older AK-12, this rifle and the AM-17 played for every shot while
 aiming, which swung the gun off the target.
 
+It also turns on the second aim (alt aim) for every version of the older AK-12, for use with night vision.
+
 Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifle out yet; it is meant as quest 3's reward. To try it, in the Execute box:
 
 ```lua
