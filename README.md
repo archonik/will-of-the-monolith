@@ -40,7 +40,7 @@ Both parts were played in game on 2026-12-27. Still to check in game:
 
 - part 1 again: 30,000 RU, the melter and the assembly plans arrive, both plans are marked on the map until picked up, a pair of mutants
   waits at each spot
-- the end of part 2: 20,000 RU and the helmet arrive, the recipes are gone afterwards
+- the recipes are gone from the workshop after part 2
 - leaving the Monolith fails the open quest
 
 ## Regenerator recipes
