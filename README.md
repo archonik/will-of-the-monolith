@@ -71,7 +71,10 @@ GAMMA still has this rifle (`wpn_ak12_custom_mono_kit`), but its scope is broken
 mod gives it a repaired first-person model, `gamedata/meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf`, and 3DSS's
 scope settings in `mod_system_wotm_ak12.ltx`. `tools/ak12.py` builds the model from an installed GAMMA: the old rifle from
 Boomsticks and Sharpsticks (Mich), the scope lens and the green laser from 3DSS for GAMMA. Ask both authors before a
-public release. Nothing hands the rifle out yet; it is meant as quest 3's reward. To try it, in the Execute box:
+public release. The same file removes a running animation that the older AK-12, this rifle and the AM-17 played for every shot while
+aiming, which swung the gun off the target.
+
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifle out yet; it is meant as quest 3's reward. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)

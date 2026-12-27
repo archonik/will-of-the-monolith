@@ -1,6 +1,6 @@
 # Quest 3 "Calibration": X-16 and its reward
 
-Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 modpack where named). Only the unrepaired AK-12 has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
+Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 modpack where named). Only the AK-12 has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
 
 ## The idea
 
@@ -52,7 +52,8 @@ It is already in GAMMA and only kept out of the player's reach.
 - **Tried in game on 2026-12-27**: reloading, sprinting, the silencer and the grenade launcher work. The scope is fully broken and the laser switches on, but its settings do nothing
 - **Scope**: the model has an old flat reticle instead of the lens meshes 3DSS draws its scopes with. 3DSS's `wpn_ak12_m1` carries the same ACOG vertex for vertex, 2.7% smaller, so its lens fits
 - **Laser**: Laser Settings knows a dot by its texture name and this one (`wpn_dot_green`) is not on its list. The dot also sits at 6.5 m instead of 55 m and the beam is 0.4 m long instead of several metres
-- **Repair**: `tools/ak12.py` builds a model with 3DSS's lens and laser, see the README
+- **Shots while aiming**: the gun swung up at every shot, because `anm_shots_aim` of `wpn_ak12_custom_hud` names a running animation. GAMMA removes the line in two files, both hidden by files of the same name in 3DSS and the Weapon Pack
+- **Repair**: `tools/ak12.py` builds a model with 3DSS's lens and laser, see the README. The scope and the laser with its settings work in game; the laser did not until the model's outer size (box and sphere in the root header) covered it
 
 A rebuild from the local SPT install stays possible: SPT has the AK-12 and its parts as Unity bundles. It would mean extracting them, joining the parts in Blender, exporting to the X-Ray format and fitting GAMMA's hand animations, sights and laser again. Those models belong to Battlestate Games, so such a rifle is for private use and must stay out of a public release of this mod.
 
@@ -77,6 +78,6 @@ All of X-16's mutants go while the quest is open, and the unlock is for Monolith
 
 ## Open
 
-1. Is the repaired Monolith AK-12 good enough, or is a rebuild wanted? With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle?
+1. With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle?
 2. Who carries the three items after the unlock, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
 3. What happens to guards still alive when the quest ends? Recommended: they are removed once the player has left X-16, and the smart terrains refill the lab with mutants
