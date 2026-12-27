@@ -11,7 +11,8 @@ Prophet one floor above him, at the fire, and gives the task. Talking to the Pro
 reward. He stays there for the later quests.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
-The file layout follows iTheon's New Tasks. Not tested in game yet.
+The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 up to
+leaving the conversation with the Prophet; saving and loading afterwards is not confirmed yet.
 
 ## Regenerator recipes
 
