@@ -259,7 +259,7 @@ env.arszi_psy = {get_psy_health = function() return psy end, change_psy_health =
 env.sound_object = setmetatable({s2d = 0}, {__call = function() return {play_no_feedback = function() end} end})
 local jolts = 0
 env.level.add_pp_effector = function() jolts = jolts + 1 end
-env.level.set_pp_effector_factor, env.level.add_cam_effector = function() end, function() end
+env.level.add_cam_effector = function() end
 local device, device_data
 env.placeable_furniture = {create_object = function(sec, pos, rot, lvid, gvid) assert(not device, "one Regenerator"); device = {sec = sec, pos = pos, lvid = lvid}; return 77 end}
 env.hf_obj_manager = {update_data = function(id, d) assert(id == 77); device_data = d end}

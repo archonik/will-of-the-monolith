@@ -277,9 +277,8 @@ local last_damage, next_heal, hit_at, limb_points = -math.huge, 0, nil, 0
 
 local function head_hit()
 	level.add_pp_effector("concussion_post_bhs.ppe", 99143, false)
-	level.set_pp_effector_factor(99143, 0.3)
 	level.add_cam_effector("camera_effects\\wake_up.anm", 99144, false, "", 0, true, 0.1)
-	sound_object("bhs\\tinnitusx"):play_no_feedback(db.actor, sound_object.s2d, 0, vector(), 0.5, 1.0)
+	sound_object("bhs\\tinnitusx"):play_no_feedback(db.actor, sound_object.s2d, 0, vector(), 1.0, 1.0)
 	if (arszi_psy.get_psy_health() or 0) > 0.5 then arszi_psy.change_psy_health(-0.05) end
 end
 
