@@ -86,7 +86,10 @@ for _, f in ipairs({"dialogs_wotm", "npc_profile_wotm", "character_desc_wotm"}) 
 -- Quest 1: The Regenerator. Its spots are on Jupiter, and level vertices of another level would be wrong.
 local squads, released, item_at, given, money = {}, {}, {}, {}, 0
 local ini, inv, level_name, actor_pos = read("configs/misc/squad_descr/squad_descr_wotm.ltx"), {}, "pripyat", nil
-local function field(sec, key) return ini:match("%[" .. sec .. "%][^%[]-\n" .. key .. " = ([^\n]+)") end
+local function field(sec, key) -- also from the section it inherits
+  local parent, body = ini:match("%[" .. sec .. "%]:?([%w_]*)([^%[]*)")
+  return body and (body:match("\n" .. key .. " = ([^\n]+)") or field(parent, key))
+end
 local function vec(x, y, z)
   return {x = x, y = y, z = z, distance_to = function(a, b) return math.sqrt((a.x-b.x)^2 + (a.y-b.y)^2 + (a.z-b.z)^2) end}
 end
@@ -254,7 +257,6 @@ assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_plans")
 -- Quest 2: The Raid
 local now, health, hud, army, saved, psy = 0, 1, nil, -500, {}, 1
 env.time_global = function() return now end
-env.math = setmetatable({random = function(a) return a end}, {__index = math})
 env.arszi_psy = {get_psy_health = function() return psy end, change_psy_health = function(d) psy = psy + d end}
 env.sound_object = setmetatable({s2d = 0}, {__call = function() return {play_no_feedback = function() end} end})
 local jolts = 0
@@ -401,12 +403,16 @@ for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and fi
 for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"
 assert(raid() == "fail" and health == 1, "leaving the Monolith fails the raid too")
+assert(not surge(), "still on until the task notices")
+info[assert(quest:match("\non_fail = %%%+([%w_]+)%%\n"), "failing is recorded")] = true
+assert(surge(), "a lost raid doesn't hold emissions back for good")
 faction, squads = "monolith", factory
 
 -- The Regenerator inside the entrance
 assert(device.sec == "wotm_regenerator_device" and device_data.is_world_obj and device_data.is_on, "it is on, and nobody can take it")
 assert(device.pos:distance_to(gate) < 40, "it stands inside the entrance")
-assert(not field(device.sec, "item_section") and not field(device.sec, "ui_on_interaction"), "nobody can take or switch it")
+local body = assert(read("configs/items/items/items_wotm.ltx"):match("%[" .. device.sec .. "%]\n([^%[]+)"), "the Regenerator exists")
+assert(body:find("placeable\\light_altar.ogf", 1, true) and not body:find("item_section") and not body:find("ui_on"), "nobody can take or switch it")
 local function stay(seconds) for _ = 1, seconds do now = now + 1000; callbacks.actor_on_update() end end
 local function near(x) return math.abs(x) < 1e-6 end
 level_name, actor_pos = "l12_stancia", vec(device.pos.x + 11, device.pos.y, device.pos.z)

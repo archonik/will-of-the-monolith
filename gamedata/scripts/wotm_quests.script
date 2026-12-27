@@ -16,7 +16,7 @@ local function left_monolith() -- for good; a disguise is not leaving
 	return true
 end
 
--- status functor of every quest
+-- every quest's status functor is this or calls it
 local function monolith_only()
 	if not left_monolith() then return end
 	disable_info("wotm_regenerator_active")
@@ -61,7 +61,7 @@ local function place_squads(marks)
 	for n, m in ipairs(marks) do
 		local sec, lvid, gvid = m[1], m[5], m[6]
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
-		squad.scripted_target = tostring(squad.id) -- its own target: it never leaves for a smart terrain
+		squad.scripted_target = tostring(squad.id) -- its own target, so it doesn't leave for a smart terrain; see keep_target
 		local members = parse_names(ini_sys:r_string_ex(sec, "npc"))
 		for i, npc in ipairs(members) do
 			-- a circle, so they don't spawn inside each other
@@ -156,7 +156,7 @@ function finish_regenerator()
 	give_info("wotm_regenerator_done")
 end
 
--- Quest 2, all marked in game: section, x, y, z, level vertex, game vertex
+-- Quest 2, all marked in game: x, y, z, level vertex, game vertex
 local CNPP = "l12_stancia"
 local GATE = vector():set(387.4801, 0.3755, -0.7530) -- the entrance
 local GUARDS = {
@@ -179,11 +179,11 @@ local LEAVE_RADIUS, LEAVE_TIME = 150, 30000
 local FIRST_PAUSE, PAUSE = 60000, 30000 -- before the first wave, before each later one
 local STRAGGLERS = 2 -- the next wave does not wait for them
 
--- Not saved: loading a save starts the pause or the leaving time again
+-- Not saved: a player who saves and loads to stay away gains nothing, the raid can only be won at the entrance
 local wave_at, away_since
 
 local function raid_on()
-	return has_alife_info("wotm_raid_started") and not has_alife_info("wotm_raid_won")
+	return has_alife_info("wotm_raid_started") and not has_alife_info("wotm_raid_won") and not has_alife_info("wotm_raid_lost")
 end
 
 local function raid_message(text)

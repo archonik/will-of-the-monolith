@@ -67,7 +67,7 @@
 		<text>The Raid</text>
 	</string>
 	<string id="st_wotm_raid_quest_go">
-		<text>Quest 2, step 1 of 3 (placeholder text). The army is about to attack the main entrance of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, leaving the entrance means death.</text>
+		<text>Quest 2, step 1 of 3 (placeholder text). The army is about to attack the main entrance of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, being more than 150 m away for 30 seconds means death.</text>
 	</string>
 	<string id="st_wotm_raid_quest_defend">
 		<text>Quest 2, step 2 of 3 (placeholder text). Hold the main entrance of the CNPP against 4 waves of 16 soldiers. Do not go more than 150 m away. The Regenerator inside heals you while you stand near it and nobody has hurt you for 5 seconds, but it is hard on your head. The marker shows the nearest soldier. Complete when all of them are dead.</text>
@@ -79,7 +79,7 @@
 		<text>The army is on its way to the entrance. One minute.</text>
 	</string>
 	<string id="st_wotm_raid_wave_1">
-		<text>First wave: 16 soldiers.</text>
+		<text>First wave: 16 soldiers, experienced.</text>
 	</string>
 	<string id="st_wotm_raid_wave_2">
 		<text>Second wave: 16 soldiers, veterans.</text>
@@ -109,6 +109,6 @@
 		<text>The entrance is held.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_won_1">
-		<text>The Monolith has seen it. Take this money and this rifle. (Placeholder: quest 2 is complete, quest 3 is not built yet.)</text>
+		<text>The Monolith has seen it. Take this money, this rifle and ammunition for it. (Placeholder: quest 2 is complete, quest 3 is not built yet.)</text>
 	</string>
 </string_table>
