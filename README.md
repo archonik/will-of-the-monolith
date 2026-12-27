@@ -33,7 +33,9 @@ Leaving the Monolith fails the open quest and ends the quest line for good. A di
 
 The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in `squad_descr_wotm.ltx` and their
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
-otherwise send it to one of its smart terrains. Not played in game yet.
+otherwise send it to one of its smart terrains.
+
+Part 1 was played in game on 2026-12-27, from the offer to the reward. Part 2 was not yet.
 
 ## Regenerator recipes
 
