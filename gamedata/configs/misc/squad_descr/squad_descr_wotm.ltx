@@ -58,7 +58,7 @@ faction = monster
 npc = snork_normal, snork_normal
 story_id = wotm_snork_4
 
-; Quest 2, the front gate of the CNPP. GAMMA's army stops at master, so the ranks are set by wotm_quests.script; the guns
+; Quest 2, the entrance of the CNPP. GAMMA's army stops at master, so the ranks are set by wotm_quests.script; the guns
 ; come from GAMMA's list for the rank, see mod_npc_loadouts_wotm.ltx.
 [wotm_raid_experienced]:sim_default_military_2
 custom_data = scripts\wotm_raid_army.ltx
@@ -73,19 +73,24 @@ wotm_rank = 42000
 custom_data = scripts\wotm_raid_army.ltx
 wotm_rank = 55000
 
-[wotm_raid_guard_outside]:sim_default_monolith_3
-custom_data = scripts\wotm_raid_outside.ltx
-[wotm_raid_guard_inside]:sim_default_monolith_3
-custom_data = scripts\wotm_raid_inside.ltx
+[wotm_raid_guard_master]:sim_default_monolith_4
+custom_data = scripts\wotm_raid_guards.ltx
+[wotm_raid_guard_veteran]:sim_default_monolith_3
+custom_data = scripts\wotm_raid_guards.ltx
 
-[wotm_raid_guards_outside]:online_offline_group
+[wotm_raid_guards_outside1]:online_offline_group
 faction = monolith
-npc = wotm_raid_guard_outside, wotm_raid_guard_outside, wotm_raid_guard_outside
-story_id = wotm_raid_guards_outside
+npc = wotm_raid_guard_master, wotm_raid_guard_veteran
+story_id = wotm_raid_guards_outside1
+
+[wotm_raid_guards_outside2]:online_offline_group
+faction = monolith
+npc = wotm_raid_guard_master, wotm_raid_guard_veteran
+story_id = wotm_raid_guards_outside2
 
 [wotm_raid_guards_inside]:online_offline_group
 faction = monolith
-npc = wotm_raid_guard_inside, wotm_raid_guard_inside, wotm_raid_guard_inside
+npc = wotm_raid_guard_master, wotm_raid_guard_veteran
 story_id = wotm_raid_guards_inside
 
 [wotm_raid_1_1]:online_offline_group
@@ -103,6 +108,11 @@ faction = army
 npc = wotm_raid_experienced, wotm_raid_experienced, wotm_raid_experienced, wotm_raid_experienced
 story_id = wotm_raid_1_3
 
+[wotm_raid_1_4]:online_offline_group
+faction = army
+npc = wotm_raid_experienced, wotm_raid_experienced, wotm_raid_experienced, wotm_raid_experienced
+story_id = wotm_raid_1_4
+
 [wotm_raid_2_1]:online_offline_group
 faction = army
 npc = wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
@@ -118,9 +128,14 @@ faction = army
 npc = wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
 story_id = wotm_raid_2_3
 
+[wotm_raid_2_4]:online_offline_group
+faction = army
+npc = wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
+story_id = wotm_raid_2_4
+
 [wotm_raid_3_1]:online_offline_group
 faction = army
-npc = wotm_raid_master, wotm_raid_master, wotm_raid_veteran, wotm_raid_veteran
+npc = wotm_raid_master, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
 story_id = wotm_raid_3_1
 
 [wotm_raid_3_2]:online_offline_group
@@ -133,9 +148,14 @@ faction = army
 npc = wotm_raid_master, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
 story_id = wotm_raid_3_3
 
+[wotm_raid_3_4]:online_offline_group
+faction = army
+npc = wotm_raid_master, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
+story_id = wotm_raid_3_4
+
 [wotm_raid_4_1]:online_offline_group
 faction = army
-npc = wotm_raid_legend, wotm_raid_legend, wotm_raid_master, wotm_raid_master
+npc = wotm_raid_legend, wotm_raid_master, wotm_raid_master, wotm_raid_master
 story_id = wotm_raid_4_1
 
 [wotm_raid_4_2]:online_offline_group
@@ -147,3 +167,8 @@ story_id = wotm_raid_4_2
 faction = army
 npc = wotm_raid_legend, wotm_raid_master, wotm_raid_master, wotm_raid_master
 story_id = wotm_raid_4_3
+
+[wotm_raid_4_4]:online_offline_group
+faction = army
+npc = wotm_raid_legend, wotm_raid_master, wotm_raid_master, wotm_raid_master
+story_id = wotm_raid_4_4

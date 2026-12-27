@@ -263,7 +263,8 @@ env.relation_registry = {community_goodwill = function(c, id) assert(c == "army"
 env.save_var = function(_, k, v) saved[k] = v end
 env.load_var = function(_, k, d) return saved[k] or d end
 env.get_story_se_object = function(sec) return squads[sec] end
-env.SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost = {id = "gate"}
+env.get_story_object_id = function(sec) return (sec == "wotm_prophet" or squads[sec]) and sec end
+env.SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost4 = {id = "gate"}
 env.db.actor.set_health_ex = function(_, h) health = h end
 
 info.wotm_regenerator_done = nil
@@ -278,33 +279,39 @@ target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "t
 local function surge() local f = {allow = true}; callbacks.on_before_surge(f); callbacks.on_before_psi_storm(f); return f.allow end
 local function count(what) local n = 0; for sec in pairs(squads) do if sec:find(what) then n = n + 1 end end; return n end
 
-level_name, actor_pos = "pripyat", vec(884, 0, -43)
+level_name, actor_pos = "pripyat", vec(387, 0, -1)
 assert(raid() == nil and not next(squads) and target() == "gate" and text() == "st_wotm_raid_quest_go", "the marker leads to the gate")
-level_name, actor_pos = "l12_stancia", vec(918, 0, -412)
+level_name, actor_pos = "l12_stancia", vec(918, 0, -412) -- where the road from Pripyat arrives
 now = now + 100000
-assert(raid() == nil and not next(squads) and surge(), "nothing before the player is at the gate, however long it takes")
+raid(); now = now + 100000
+assert(raid() == nil and not info.wotm_raid_started and count("_%d_%d") == 0 and surge(), "no soldiers before the player is at the gate, however long it takes")
+assert(target() == "wotm_raid_guards_inside", "the marker leads to the entrance")
+for _, post in ipairs({"outside1", "outside2", "inside"}) do
+  local s = squads["wotm_raid_guards_" .. post]
+  assert(#s.npcs == 2, "two guards " .. post)
+  assert(s.npcs[1].object.section == "wotm_raid_guard_master", "one of them a master")
+end
 actor_pos = nil
 for x in read("scripts/wotm_quests.script"):gmatch("local GATE = vector%(%):set%(([^)]+)%)") do local a, b, c = x:match("(%S+), (%S+), (%S+)"); actor_pos = vec(tonumber(a), tonumber(b), tonumber(c)) end
 local gate = actor_pos
 raid()
-assert(#squads.wotm_raid_guards_outside.npcs == 3 and #squads.wotm_raid_guards_inside.npcs == 3, "3 guards outside, 3 inside")
 assert(count("_%d_%d") == 0 and hud == "st_wotm_raid_coming" and text() == "st_wotm_raid_quest_defend" and not surge(), "a warning first, and no emission from now on")
 
 local ranks = {wotm_raid_experienced = {6000, 9999}, wotm_raid_veteran = {16000, 23999}, wotm_raid_master = {35000, 49999}, wotm_raid_legend = {50000, 1e9}} -- GAMMA's ladder
-local expected = {{wotm_raid_experienced = 12}, {wotm_raid_veteran = 12}, {wotm_raid_master = 4, wotm_raid_veteran = 8}, {wotm_raid_legend = 4, wotm_raid_master = 8}}
+local expected = {{wotm_raid_experienced = 16}, {wotm_raid_veteran = 16}, {wotm_raid_master = 4, wotm_raid_veteran = 12}, {wotm_raid_legend = 4, wotm_raid_master = 12}}
 local loadouts = read("configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx")
 local function soldiers(wave)
   local all = {}
-  for n = 1, 3 do for _, m in ipairs(squads["wotm_raid_" .. wave .. "_" .. n].npcs) do all[#all + 1] = m.object end end
+  for n = 1, 4 do for _, m in ipairs(squads["wotm_raid_" .. wave .. "_" .. n].npcs) do all[#all + 1] = m.object end end
   return all
 end
 local pulses = psy
 raid()
 for wave = 1, 4 do
   now = now + 59000; raid()
-  assert(count("_%d_%d") == (wave - 1) * 3, "a minute to reload before wave " .. wave)
+  assert(count("_%d_%d") == (wave - 1) * 4, "a minute to reload before wave " .. wave)
   now = now + 2000; raid(); raid()
-  assert(count("_%d_%d") == wave * 3 and hud == "st_wotm_raid_wave_" .. wave, "wave " .. wave .. " comes, once")
+  assert(count("_%d_%d") == wave * 4 and hud == "st_wotm_raid_wave_" .. wave, "wave " .. wave .. " comes, once")
   local all, kinds, places = soldiers(wave), {}, {}
   for _, o in ipairs(all) do
     kinds[o.section] = (kinds[o.section] or 0) + 1
@@ -313,20 +320,20 @@ for wave = 1, 4 do
     assert(loadouts:find("\n" .. o.section .. " = army_" .. o.section:match("_(%a+)$") .. "\n"), o.section .. " has the guns of that rank")
   end
   for kind, n in pairs(expected[wave]) do assert(kinds[kind] == n, "wave " .. wave .. ": " .. n .. " " .. kind) end
-  assert(#all == 12, "12 soldiers")
-  for n = 1, 3 do
+  assert(#all == 16, "16 soldiers")
+  for n = 1, 4 do
     local s = squads["wotm_raid_" .. wave .. "_" .. n]
-    assert(not places[s.lvid], "three squads, three places"); places[s.lvid] = true
+    assert(not places[s.lvid], "four squads, four places"); places[s.lvid] = true
     local d = s.pos:distance_to(gate)
-    assert(d > 50 and d < 200, "they appear away from the gate, but near enough to fight")
+    assert(d > 50 and d < 250, "they appear away from the gate, but near enough to fight")
   end
   assert(tostring(target()):match("^%d+$"), "the marker shows a soldier")
   army = army - 100
   if wave > 1 then for _, o in ipairs(soldiers(wave - 1)) do o.dead = true end end
-  for i = 1, 9 do all[i].dead = true end
+  for i = 1, 13 do all[i].dead = true end
   for _ = 1, 2 do now = now + 200000; raid() end
-  assert(count("_%d_%d") == wave * 3, "3 left: no new wave")
-  all[10].dead = true; raid()
+  assert(count("_%d_%d") == wave * 4, "3 left: no new wave")
+  all[14].dead = true; raid()
 end
 now = now + 200000
 assert(raid() == nil and not info.wotm_raid_won and not offered("wotm_prophet_raid_won"), "the last wave has to die to the last man")
@@ -360,12 +367,12 @@ money, given = 0, {}
 talk("wotm_prophet_raid_won")
 assert(info[quest_done] and money == 20000 and table.concat(given, " ") == "wpn_ak12_custom" .. (" ammo_5.45x39_fmj"):rep(6), "20,000 RU, the AK-12 and 90 rounds")
 assert(not offered("wotm_prophet_raid_won"), "paid once")
-for sec, file in pairs({wotm_raid_guards_outside = "outside", wotm_raid_guards_inside = "inside"}) do
-  local s = squads[sec]
-  local path = read("configs/scripts/wotm_raid_" .. file .. ".ltx")
-  local at = s.pos
-  assert(path:find("| pos:" .. at.x .. "," .. at.y .. "," .. at.z .. " look:", 1, true), sec .. " goes to the right place")
-  for _, m in ipairs(s.npcs) do assert(field(m.object.section, "custom_data") == "scripts\\wotm_raid_" .. file .. ".ltx", m.object.section .. " knows where") end
+local posts = read("configs/scripts/wotm_raid_guards.ltx")
+for _, post in ipairs({"outside1", "outside2", "inside"}) do
+  local s = squads["wotm_raid_guards_" .. post]
+  assert(posts:find("[beh@" .. post .. "]:beh@base\npt1 = 600000,guard | pos:" .. ("%.4f,%.4f,%.4f"):format(s.pos.x, s.pos.y, s.pos.z) .. " look:", 1, true), post .. ": the guards stand where they were placed")
+  assert(post == "inside" and posts:find(", beh@inside\n", 1, true) or posts:find("{=check_squad_name(wotm_raid_guards_" .. post .. ")} beh@" .. post .. ",", 1, true), post .. " is theirs")
+  for _, m in ipairs(s.npcs) do assert(field(m.object.section, "custom_data") == "scripts\\wotm_raid_guards.ltx", m.object.section .. " knows where") end
 end
 assert(read("configs/scripts/wotm_raid_army.ltx"):find("\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "the soldiers come for the player")
 for wave = 1, 4 do for _, o in ipairs(soldiers(wave)) do assert(field(o.section, "custom_data") == "scripts\\wotm_raid_army.ltx", o.section .. " knows it") end end

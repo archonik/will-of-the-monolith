@@ -46,18 +46,19 @@ finding a dropped plan again after some hours.
 
 ## Quest 2: The Raid
 
-The Prophet sends the player to the front gate of the CNPP. One minute after they arrive, the army attacks. The
+The Prophet sends the player to the main entrance of the CNPP. One minute after they arrive, the army attacks. The
 soldiers run to the player and fight every enemy they see on the way:
 
 | Wave | Soldiers |
 |---|---|
-| 1 | 12 experienced |
-| 2 | 12 veterans |
-| 3 | 4 masters, 8 veterans |
-| 4 | 4 legends, 8 masters |
+| 1 | 16 experienced |
+| 2 | 16 veterans |
+| 3 | 4 masters, 12 veterans |
+| 4 | 4 legends, 12 masters |
 
-Three Monolith guards stand outside the gate and three inside, besides the ones GAMMA keeps there; nobody replaces the
-fallen. The next wave comes one minute after at most 2 soldiers are left. Going more than 150 m from the gate, or to another
+Every wave is four squads of four, one at each of four spots in a half circle 130 to 230 m around the entrance. Three
+pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
+there; nobody replaces the fallen. The next wave comes one minute after at most 2 soldiers are left. Going more than 150 m from the entrance, or to another
 level, for 30 seconds fails the quest and kills the player; losing the guards does not. During the waves the player's ears ring now
 and then, with a little psi damage that stops at half of the psi health. No emission or psi storm starts during the raid,
 and the goodwill the army had at its start comes back at the end. The Prophet pays 20,000 RU, the older AK-12

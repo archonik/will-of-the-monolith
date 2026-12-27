@@ -156,20 +156,21 @@ function finish_regenerator()
 	give_info("wotm_regenerator_done")
 end
 
--- Quest 2: section, x, y, z, level vertex, game vertex. STAND-INS until the spots are marked in game.
+-- Quest 2, all marked in game: section, x, y, z, level vertex, game vertex
 local CNPP = "l12_stancia"
-local GATE = vector():set(884, 0, -43)
+local GATE = vector():set(387.4801, 0.3755, -0.7530) -- the entrance
 local GUARDS = {
-	{ "wotm_raid_guards_outside", 890, 0, -43, 1, 13484 },
-	{ "wotm_raid_guards_inside", 870, 0, -43, 2, 13484 },
+	{ "wotm_raid_guards_outside1", 378.1364, -0.0012, -28.8724, 165983, 3192 },
+	{ "wotm_raid_guards_outside2", 435.4443, -0.1028, -40.2002, 194009, 3113 },
+	{ "wotm_raid_guards_inside", 387.3612, 0.3752, 25.5927, 171313, 3193 },
 }
-local ATTACK = { -- where the soldiers appear: each wave's three squads take the next three
-	{ 1000, 0, -43, 3, 13484 },
-	{ 1000, 0, -53, 4, 13484 },
-	{ 1000, 0, -63, 5, 13484 },
-	{ 1000, 0, -73, 6, 13484 },
+local ATTACK = { -- a half circle around the entrance: one squad of every wave appears at each
+	{ 546.8823, -0.0009, -56.1679, 246559, 3110 },
+	{ 463.2920, -0.0021, -214.9307, 207217, 3150 },
+	{ 400.1371, -0.0010, -224.8975, 177091, 3154 },
+	{ 267.6382, -0.0006, -42.4256, 112737, 3189 },
 }
-local WAVES, SQUADS = 4, 3
+local WAVES = 4
 local START_RADIUS = 40
 local LEAVE_RADIUS, LEAVE_TIME = 150, 30000
 local PAUSE = 60000 -- before each wave
@@ -189,7 +190,7 @@ end
 
 local function each_soldier(f)
 	for wave = 1, WAVES do
-		for n = 1, SQUADS do
+		for n = 1, #ATTACK do
 			local squad = get_story_se_object("wotm_raid_" .. wave .. "_" .. n)
 			if squad then
 				for k in squad:squad_members() do
@@ -227,8 +228,12 @@ local function raid_step()
 	if has_alife_info("wotm_raid_won") then return end
 	local now = time_global()
 	if not has_alife_info("wotm_raid_started") then
-		if level.name() ~= CNPP or db.actor:position():distance_to(GATE) > START_RADIUS then return end
-		place_squads(GUARDS)
+		if level.name() ~= CNPP then return end
+		if not has_alife_info("wotm_raid_guards_placed") then
+			place_squads(GUARDS)
+			give_info("wotm_raid_guards_placed")
+		end
+		if db.actor:position():distance_to(GATE) > START_RADIUS then return end
 		save_var(db.actor, "wotm_army_goodwill", relation_registry.community_goodwill("army", 0))
 		give_info("wotm_raid_started")
 		raid_message("st_wotm_raid_coming")
@@ -257,8 +262,7 @@ local function raid_step()
 	if now < wave_at then return end
 	wave_at = nil
 	local squads = {}
-	for n = 1, SQUADS do
-		local spot = ATTACK[(wave * SQUADS + n - 1) % #ATTACK + 1]
+	for n, spot in ipairs(ATTACK) do
 		squads[n] = { "wotm_raid_" .. wave + 1 .. "_" .. n, unpack(spot) }
 	end
 	place_squads(squads)
@@ -275,7 +279,8 @@ local function raid_target() -- the nearest soldier, so the last ones are easy t
 			if dist < near then id, near = soldier.id, dist end
 		end)
 	end
-	return id or SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost.id
+	-- the guards inside stand right behind the entrance; GAMMA's post is 44 m in front of it
+	return id or get_story_object_id("wotm_raid_guards_inside") or SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost4.id
 end
 
 function start_raid()

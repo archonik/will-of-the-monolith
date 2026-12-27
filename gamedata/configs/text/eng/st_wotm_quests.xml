@@ -67,34 +67,34 @@
 		<text>The Raid</text>
 	</string>
 	<string id="st_wotm_raid_quest_go">
-		<text>Quest 2, step 1 of 3 (placeholder text). The army is about to attack the front gate of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, leaving the gate means death.</text>
+		<text>Quest 2, step 1 of 3 (placeholder text). The army is about to attack the main entrance of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, leaving the entrance means death.</text>
 	</string>
 	<string id="st_wotm_raid_quest_defend">
-		<text>Quest 2, step 2 of 3 (placeholder text). Hold the front gate of the CNPP against 4 waves of 12 soldiers. Do not go more than 150 m away. The marker shows the nearest soldier. Complete when all of them are dead.</text>
+		<text>Quest 2, step 2 of 3 (placeholder text). Hold the main entrance of the CNPP against 4 waves of 16 soldiers. Do not go more than 150 m away. The marker shows the nearest soldier. Complete when all of them are dead.</text>
 	</string>
 	<string id="st_wotm_raid_quest_return">
 		<text>Quest 2, step 3 of 3 (placeholder text). The raid is beaten. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_raid_coming">
-		<text>The army is on its way to the gate. One minute.</text>
+		<text>The army is on its way to the entrance. One minute.</text>
 	</string>
 	<string id="st_wotm_raid_wave_1">
-		<text>First wave: 12 soldiers.</text>
+		<text>First wave: 16 soldiers.</text>
 	</string>
 	<string id="st_wotm_raid_wave_2">
-		<text>Second wave: 12 soldiers, veterans.</text>
+		<text>Second wave: 16 soldiers, veterans.</text>
 	</string>
 	<string id="st_wotm_raid_wave_3">
-		<text>Third wave: 12 soldiers, veterans and masters.</text>
+		<text>Third wave: 16 soldiers, veterans and masters.</text>
 	</string>
 	<string id="st_wotm_raid_wave_4">
-		<text>Last wave: 12 soldiers, masters and legends.</text>
+		<text>Last wave: 16 soldiers, masters and legends.</text>
 	</string>
 	<string id="st_wotm_raid_won">
-		<text>The gate is held. Return to the Prophet.</text>
+		<text>The entrance is held. Return to the Prophet.</text>
 	</string>
 	<string id="st_wotm_raid_leaving">
-		<text>You are leaving the gate. Go back within 30 seconds, or the Monolith takes your life.</text>
+		<text>You are leaving the entrance. Go back within 30 seconds, or the Monolith takes your life.</text>
 	</string>
 	<string id="st_wotm_raid_deserted">
 		<text>You have no will of your own.</text>
@@ -103,10 +103,10 @@
 		<text>What is the next task?</text>
 	</string>
 	<string id="st_wotm_prophet_raid_1">
-		<text>The army is marching on the power plant. Hold the front gate with your brothers. Whoever leaves it dies.</text>
+		<text>The army is marching on the power plant. Hold the main entrance with your brothers. Whoever leaves it dies.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_won_0">
-		<text>The gate is held.</text>
+		<text>The entrance is held.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_won_1">
 		<text>The Monolith has seen it. Take this money and this rifle. (Placeholder: quest 2 is complete, quest 3 is not built yet.)</text>
