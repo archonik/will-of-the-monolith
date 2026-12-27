@@ -36,10 +36,7 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
 otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27. Still to check in game:
-
-- the recipes are gone from the workshop after part 2
-- leaving the Monolith fails the open quest
+Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith fails the open quest.
 
 ## Regenerator recipes
 
