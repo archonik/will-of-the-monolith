@@ -175,7 +175,7 @@ local DEVICE = { "wotm_regenerator_device", 396.0031, -0.0028, 14.2724, 175518, 
 local WAVES = 4
 local START_RADIUS = 40
 local LEAVE_RADIUS, LEAVE_TIME = 150, 30000
-local PAUSE = 60000 -- before each wave
+local FIRST_PAUSE, PAUSE = 60000, 30000 -- before the first wave, before each later one
 local STRAGGLERS = 2 -- the next wave does not wait for them
 
 -- Not saved: loading a save starts the pause or the leaving time again
@@ -255,7 +255,7 @@ local function raid_step()
 		return
 	end
 	if alive > STRAGGLERS then return end
-	wave_at = wave_at or now + PAUSE
+	wave_at = wave_at or now + (wave == 0 and FIRST_PAUSE or PAUSE)
 	if now < wave_at then return end
 	wave_at = nil
 	local squads = {}

@@ -58,7 +58,7 @@ soldiers run to the player and fight every enemy they see on the way:
 
 Every wave is four squads of four, one at each of four spots in a half circle 130 to 230 m around the entrance. Three
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
-there; nobody replaces the fallen. The next wave comes one minute after at most 2 soldiers are left. Going more than 150 m from the entrance, or to another
+there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 150 m from the entrance, or to another
 level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid,
 and the goodwill the army had at its start comes back at the end. The Prophet pays 20,000 RU, the older AK-12
 (`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
@@ -70,7 +70,9 @@ pre-heal), without it twice GAMMA's health rate. Every 30 seconds near it bring 
 little psi damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
 
 GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
-GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`). Not played in game yet.
+GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`).
+The raid was played in game on 2026-12-27, from the Prophet to his payment, before the Regenerator stood there and with a minute between
+the waves.
 
 ## Regenerator recipes
 

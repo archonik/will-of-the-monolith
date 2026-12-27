@@ -331,8 +331,8 @@ local function soldiers(wave)
 end
 raid()
 for wave = 1, 4 do
-  now = now + 59000; raid()
-  assert(count("_%d_%d") == (wave - 1) * 4, "a minute to reload before wave " .. wave)
+  now = now + (wave == 1 and 59000 or 29000); raid()
+  assert(count("_%d_%d") == (wave - 1) * 4, "a minute before the first wave, 30 seconds before wave " .. wave)
   now = now + 2000; raid(); raid()
   assert(count("_%d_%d") == wave * 4 and hud == "st_wotm_raid_wave_" .. wave, "wave " .. wave .. " comes, once")
   local all, kinds, places = soldiers(wave), {}, {}
