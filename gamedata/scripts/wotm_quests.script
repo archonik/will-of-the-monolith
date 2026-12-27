@@ -120,6 +120,7 @@ function start_regenerator()
 end
 
 function finish_regenerator()
+	dialogs.relocate_money(db.actor, 30000, "in")
 	take_items()
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")

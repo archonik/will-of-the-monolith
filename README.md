@@ -26,8 +26,7 @@ Artefacts Melter, which the Battery needs and only ecologists sell, and "The Art
 | both halves are picked up | 6 UNISG on patrol at the way out |
 
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
-switches the recipes off and takes what is left of the plans and parts. There is no further reward yet: that waits until
-the fights are tested.
+switches the recipes off, takes what is left of the plans and parts, and pays 30,000 RU.
 
 Leaving the Monolith fails the open quest and ends the quest line for good. A disguise does not count as leaving.
 

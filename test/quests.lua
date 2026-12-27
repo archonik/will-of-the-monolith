@@ -82,7 +82,7 @@ local sys = read("configs/mod_system_wotm.ltx")
 for _, f in ipairs({"dialogs_wotm", "npc_profile_wotm", "character_desc_wotm"}) do assert(sys:find("= " .. f .. "\n"), f .. " is loaded") end
 
 -- Quest 1: The Regenerator. Its spots are on Jupiter, and level vertices of another level would be wrong.
-local squads, released, item_at, given = {}, {}, {}, {}
+local squads, released, item_at, given, money = {}, {}, {}, {}, 0
 local ini, inv, level_name, actor_pos = read("configs/misc/squad_descr/squad_descr_wotm.ltx"), {}, "pripyat", nil
 local function field(sec, key) return ini:match("%[" .. sec .. "%][^%[]-\n" .. key .. " = ([^\n]+)") end
 local function vec(x, y, z)
@@ -110,6 +110,7 @@ env.disable_info = function(i) info[i] = nil end
 env.get_story_se_item = function(sec) assert(item_at[sec], sec .. " exists"); return {id = sec} end
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
+env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
 env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); given[#given + 1] = sec end
 env.news_manager = {relocate_item = function() end}
 env.alife_release = function(o) released[o:section()] = true end
@@ -191,7 +192,7 @@ assert(target() == "wotm_prophet" and text() == "st_wotm_regenerator_quest_deliv
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(#given == 2, "nothing more at the end")
+assert(#given == 2 and money == 30000, "30,000 RU at the end, no more items")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_regenerator"), "once")
 
