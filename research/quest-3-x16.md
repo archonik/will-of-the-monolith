@@ -66,7 +66,9 @@ A rebuild from the local SPT install stays possible: SPT has the AK-12 and its p
 - CQBSS with red dot: the old model turns the scope in its mount, so the lens is placed by the old glass
 - SUSAT: no twin, so it is 3DSS's whole scope
 
-The aim positions are calculated. The red dots of this rifle (16 models) give the gun's place while aiming to within 0.6 mm; the old scope positions tilted it by up to 2.6 degrees, which the overlay hid. The eye's distance follows 3DSS's AK-12 M1, measured from the Monolith's Light's ACOG (58 mm).
+The aim positions are calculated. The red dots of this rifle (16 models) give the gun's place while aiming to within 0.6 mm; the old scope positions tilted it by up to 2.6 degrees, which the overlay hid. The eye's distance follows 3DSS's AK-12 M1, measured from the Monolith's Light's ACOG (58 mm). Tried in game on 2026-12-27: centred, on target, zoom works.
+
+The 16 red dots draw their reticle with an old shader (`lfo_light_dot_weapons`), so it can't be swapped (seen on the EOTech XPS3, always green). 3DSS has the same sight with a swappable one for 11: EOTech 552 and XPS3, C-More, OKP-2, AC10632, Docter, Mepro, Aimpoint T1 (high and low), CompM4s, Kemper. No match by name and shape yet for Aimpoint PRO, EKP-8-18, DeltaPoint, RMR and Rakurs.
 
 ### A thermal sight for the Monolith's Light
 
