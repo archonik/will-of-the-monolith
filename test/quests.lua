@@ -216,7 +216,7 @@ assert(not offered("wotm_prophet_deliver"), "a player with his own melter still 
 inv.wotm_regenerator = nil
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_plans_read")
-assert(info[quest_done] and money == 30000 and #given == 1 and given[1] == "itm_artefactskit", "30,000 RU, and the melter for the Battery")
+assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "itm_artefactskit wotm_plans_assembly", "30,000 RU, the melter for the Battery and the third plans")
 assert(not offered("wotm_prophet_plans_read"), "paid once")
 assert(info.wotm_regenerator_active, "the recipes stay for part 2")
 
@@ -231,7 +231,7 @@ assert(pick("target") == "wotm_prophet" and text() == "st_wotm_regenerator_quest
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(money == 50000 and #given == 2 and given[2] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
+assert(money == 50000 and #given == 3 and given[3] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_plans"), "once")
 

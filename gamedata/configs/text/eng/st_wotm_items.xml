@@ -4,13 +4,13 @@
 		<text>Regenerator: Technical Part</text>
 	</string>
 	<string id="st_wotm_regenerator_technical_descr">
-		<text>Capacitor banks and copper windings on a scrap metal frame, fed by two military battery units. It hums, but without its other half it does nothing.</text>
+		<text>The housing: capacitor banks and copper windings in a scrap metal frame, fed by two military battery units. It hums, but the chamber in the middle is empty.</text>
 	</string>
 	<string id="st_wotm_regenerator_artifact">
 		<text>Regenerator: Artifact Part</text>
 	</string>
 	<string id="st_wotm_regenerator_artifact_descr">
-		<text>A Battery artifact wired into living tissue. Two hearts beat around it in one rhythm, and what is left of a burer's brain keeps them in time.</text>
+		<text>The core: a Battery artifact wired into living tissue, sealed in a glass tube that glows yellow. Two hearts beat around it in one rhythm, and what is left of a burer's brain keeps them in time.</text>
 	</string>
 	<string id="st_wotm_regenerator">
 		<text>Regenerator Prototype</text>
@@ -28,7 +28,13 @@
 		<text>Regenerator Plans: Artifact Half</text>
 	</string>
 	<string id="st_wotm_plans_artifact_descr">
-		<text>The missing half of the plans. Anatomical sketches of mutants, an artifact drawn where the heart should be, and notes on joining it to the machine.</text>
+		<text>The missing half of the plans. Anatomical sketches of mutants, an artifact drawn where the heart should be, and a warning not to let it stop beating.</text>
+	</string>
+	<string id="st_wotm_plans_assembly">
+		<text>Regenerator Plans: Assembly</text>
+	</string>
+	<string id="st_wotm_plans_assembly_descr">
+		<text>The Prophet's own hand. A few pages on seating the core in the housing and waking the machine without stopping either heart.</text>
 	</string>
 	<string id="st_wotm_plans_read">
 		<text>You study the plans until you know them by heart. New recipes are available in the workshop.</text>

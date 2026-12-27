@@ -40,7 +40,7 @@
 		<text>The Regenerator</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_craft">
-		<text>Quest 1, part 2, step 1 of 2 (placeholder text). Craft the Technical Part, the Artifact Part and the Regenerator Prototype in a workshop (Devices tab, Advanced Tools). The Artifact Part needs a Battery, which is made with the melter. Complete when you carry the prototype.</text>
+		<text>Quest 1, part 2, step 1 of 2 (placeholder text). Read the assembly plans, then craft the Technical Part, the Artifact Part and the Regenerator Prototype in a workshop (Devices tab, Advanced Tools). The Artifact Part needs a Battery, which is made with the melter. Complete when you carry the prototype.</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_deliver">
 		<text>Quest 1, part 2, step 2 of 2 (placeholder text). Bring the Regenerator Prototype to the Prophet in the Palace of Culture. Complete when you have handed it over.</text>
@@ -55,7 +55,7 @@
 		<text>I have read the plans.</text>
 	</string>
 	<string id="st_wotm_prophet_plans_read_1">
-		<text>Then you can build it. Take this money and this melter; you will need a Battery. (Placeholder: part 1 is complete, part 2 starts.)</text>
+		<text>Then you can build it. Take this money, this melter and these assembly plans; you will need a Battery. (Placeholder: part 1 is complete, part 2 starts.)</text>
 	</string>
 	<string id="st_wotm_prophet_deliver_0">
 		<text>The Regenerator is finished.</text>

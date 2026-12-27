@@ -1,12 +1,16 @@
-; Icons and models are placeholders from the base game.
+; The Regenerator is the psi-light of GAMMA's Hideout Furniture with a yellow light, like in Stalker 2: the Technical Part
+; is its housing, the Artifact Part the tube inside. ui_wotm.dds: 0,0 Regenerator, 2,0 housing, 4,0 core.
 
 [wotm_regenerator_technical]:tch_quest
-visual          = dynamics\equipments\quest\box_transistors.ogf
+visual          = dynamics\placeable\light_altar.ogf
 description     = st_wotm_regenerator_technical_descr
 inv_name        = st_wotm_regenerator_technical
 inv_name_short  = st_wotm_regenerator_technical
-inv_grid_x      = 4
-inv_grid_y      = 46
+icons_texture   = ui\ui_wotm
+inv_grid_width  = 2
+inv_grid_height = 2
+inv_grid_x      = 2
+inv_grid_y      = 0
 inv_weight      = 6
 quest_item      = true
 
@@ -15,19 +19,23 @@ visual          = dynamics\artefacts\af_dummy_battery.ogf
 description     = st_wotm_regenerator_artifact_descr
 inv_name        = st_wotm_regenerator_artifact
 inv_name_short  = st_wotm_regenerator_artifact
-inv_grid_x      = 9
-inv_grid_y      = 71
+icons_texture   = ui\ui_wotm
+inv_grid_height = 2
+inv_grid_x      = 4
+inv_grid_y      = 0
 inv_weight      = 3
 quest_item      = true
 
 [wotm_regenerator]:tch_quest
-visual          = dynamics\equipments\quest\scanner_artefact.ogf
+visual          = dynamics\placeable\light_altar.ogf
 description     = st_wotm_regenerator_descr
 inv_name        = st_wotm_regenerator
 inv_name_short  = st_wotm_regenerator
+icons_texture   = ui\ui_wotm
+inv_grid_width  = 2
 inv_grid_height = 2
-inv_grid_x      = 1
-inv_grid_y      = 11
+inv_grid_x      = 0
+inv_grid_y      = 0
 inv_weight      = 9
 quest_item      = true
 
@@ -50,6 +58,19 @@ description     = st_wotm_plans_artifact_descr
 inv_name        = st_wotm_plans_artifact
 inv_name_short  = st_wotm_plans_artifact
 inv_grid_x      = 1
+inv_grid_y      = 14
+quest_item      = true
+snd_on_take     = paper
+use1_functor        = item_recipe.menu_read
+use1_action_functor = wotm_recipes.read_plans
+use1_allow_db       = true
+
+[wotm_plans_assembly]:tch_quest
+visual          = dynamics\equipments\quest\notes_writing_book_2.ogf
+description     = st_wotm_plans_assembly_descr
+inv_name        = st_wotm_plans_assembly
+inv_name_short  = st_wotm_plans_assembly
+inv_grid_x      = 2
 inv_grid_y      = 14
 quest_item      = true
 snd_on_take     = paper

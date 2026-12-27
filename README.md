@@ -17,7 +17,8 @@ Prophet, saved, and loaded again.
 ## Quest 1: The Regenerator
 
 1. The Regenerator Plans: the Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the
-   plans. Once both are read, he pays 30,000 RU and an Artefacts Melter, which the Battery needs and only ecologists sell.
+   plans. Once both are read, he pays 30,000 RU, an Artefacts Melter, which the Battery needs and only ecologists sell, and the
+   assembly plans.
 2. The Regenerator: build the prototype and bring it to him, for 20,000 RU and an "Apocalypse" Helmet.
 
 | When | What appears |
@@ -51,13 +52,17 @@ portion `wotm_regenerator_active`):
 |---|---|---|
 | `wotm_plans_technical` | Technical Part | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
 | `wotm_plans_artifact` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
-| `wotm_plans_artifact` | Regenerator Prototype | both parts |
+| `wotm_plans_assembly` | Regenerator Prototype | both parts |
 
 The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
 recipe parchment with their recipes.
 
 `gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and the parchment's `LoadRecipes`, and adds
-the lines with `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.
+the lines with `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA. The
+prototype and the Technical Part also use the psi-light model of GAMMA's `245- Hideout Furniture`.
+
+`gamedata/textures/ui/ui_wotm.dds` holds their icons, edited from the psi-light icon of Hideout Furniture (Aoldri) and the
+bloodsucker heart icon of New mutants icons parts (TDLemon). Ask both authors before a public release.
 
 ## Install
 

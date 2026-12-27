@@ -7,6 +7,7 @@ local info, released, message, parchment, inventory = {}, nil, nil, nil, nil
 local Parchment = {LoadRecipes = function(self) table.insert(self.recipes, {sec = "gamma"}) end}
 local UI = {}
 function UI:ListRecipes() self.listed = (self.listed or 0) + 1 end
+local load_recipes, list_recipes = Parchment.LoadRecipes, UI.ListRecipes
 
 local env = setmetatable({
   has_alife_info = function(i) return info[i] or false end,
@@ -32,7 +33,11 @@ local env = setmetatable({
 local chunk = assert(loadfile("gamedata/scripts/wotm_recipes.script"))
 setfenv(chunk, env)
 chunk()
+env.on_game_start() -- without the icon mod
+env.z_item_icon_info = {functor_table_readable = {}}
+Parchment.LoadRecipes, UI.ListRecipes = load_recipes, list_recipes
 env.on_game_start()
+assert(env.z_item_icon_info.functor_table_readable["wotm_recipes.read_plans"], "the plans' icons say unread, like GAMMA's recipes")
 
 local ui = setmetatable({recipes = {{{sec = "a"}, {sec = "b"}, {sec = "c"}}, {{sec = "d"}}}}, {__index = UI})
 local function shown()
@@ -58,11 +63,13 @@ info.wotm_regenerator_active = true
 assert(shown() == "a b c", "the quest alone teaches nothing")
 read_item("wotm_plans_technical", TECH .. " 10")
 assert(shown() == "a b c " .. TECH, "the Monolith's half of the plans: technical part only")
-read_item("wotm_plans_artifact", ART .. " 1 " .. REG .. " 1")
+read_item("wotm_plans_artifact", ART .. " 1")
+assert(shown() == table.concat({"a b c", TECH, ART}, " "), "both halves teach the parts, not how to join them")
+read_item("wotm_plans_assembly", REG .. " 1")
 env.item_recipe.start("recipe_basic_1")
 assert(#parchment.recipes == 1, "GAMMA's own recipe books show nothing of ours")
 local all = table.concat({"a b c", TECH, ART, REG}, " ")
-assert(shown() == all, "the found half unlocks the artifact part and the assembly")
+assert(shown() == all, "the third plans unlock the assembly")
 assert(shown() == all, "reopening the workshop adds nothing twice")
 
 -- The amounts the design fixes; the achievement that saves one part elsewhere must not change them.
@@ -85,9 +92,9 @@ end
 info.wotm_regenerator_active = nil
 assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order, though the plans stay read")
 
--- Every result and both plans exist as quest items with its texts. With an i_arty kind the Technical
+-- Every result and all three plans exist as quest items with its texts. With an i_arty kind the Technical
 -- Part would eat its ingredients and give nothing: the workshop creates artefacts only from artefact ingredients.
-want.wotm_plans_technical, want.wotm_plans_artifact = true, true
+want.wotm_plans_technical, want.wotm_plans_artifact, want.wotm_plans_assembly = true, true, true
 for sec in pairs(want) do
   local body = (items .. "\n["):match("%[" .. sec .. "%]:tch_quest(\n.-)\n%[")
   assert(body, sec .. " is a tch_quest item")
@@ -105,4 +112,17 @@ for sec in pairs(want) do
   end
 end
 assert(texts:find('id="st_wotm_plans_read"', 1, true), "the message has a text")
+
+-- Every icon of ours lies inside our own sheet.
+local dds = read("gamedata/textures/ui/ui_wotm.dds")
+local function u32(o) local a, b, c, d = dds:byte(o + 1, o + 4); return a + b * 256 + c * 65536 + d * 16777216 end
+local height, width, icons = u32(12), u32(16), 0
+for body in items:gmatch("%b[]:tch_quest(\n[^%[]+)") do
+  if body:find("\nicons_texture%s*= ui\\ui_wotm\n") then
+    local function grid(k) return tonumber(body:match("\ninv_grid_" .. k .. "%s*= (%d+)") or 1) * 50 end
+    assert(grid("x") + grid("width") <= width and grid("y") + grid("height") <= height, "an icon is off the sheet")
+    icons = icons + 1
+  end
+end
+assert(icons == 3, "the prototype and its two parts have their own icons")
 print("ok")
