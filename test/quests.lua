@@ -3,6 +3,7 @@
 -- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
+local psi_storm_started
 local info, story, faction, spawned, tasks = {}, true, "monolith", {}, {}
 local env = setmetatable({
   IsStoryMode = function() return story end,
@@ -14,6 +15,7 @@ local env = setmetatable({
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
   has_alife_info = function(i) return info[i] or false end,
   RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {},
+  psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
@@ -286,7 +288,17 @@ assert(tasks[4] == "wotm_raid_quest<wotm_prophet" and not offered("wotm_prophet_
 open("wotm_raid_quest")
 local raid = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the raid runs")
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows the raid")
-local function surge() local f = {allow = true}; callbacks.on_before_surge(f); callbacks.on_before_psi_storm(f); return f.allow end
+local storm_running = false
+env.level.get_time_factor = function() return 6 end
+env.xr_conditions = {surge_started = function() return storm_running end}
+local function surge() -- whether an emission and a psi storm may start
+  local f = {allow = true}; callbacks.on_before_surge(f)
+  local storm; local m = setmetatable({skip_psi_storm = function(s) assert(s.game_time_factor == 6); storm = false end}, {__index = env.psi_storm_manager.CPsiStormManager})
+  psi_storm_started = function() storm = true end
+  m:start()
+  assert(storm == f.allow, "psi storms are treated like emissions")
+  return storm
+end
 local function count(what) local n = 0; for sec in pairs(squads) do if sec:find(what) then n = n + 1 end end; return n end
 
 level_name, actor_pos = "pripyat", vec(387, 0, -1)
@@ -304,7 +316,9 @@ end
 actor_pos = nil
 for x in read("scripts/wotm_quests.script"):gmatch("local GATE = vector%(%):set%(([^)]+)%)") do local a, b, c = x:match("(%S+), (%S+), (%S+)"); actor_pos = vec(tonumber(a), tonumber(b), tonumber(c)) end
 local gate = actor_pos
-raid()
+storm_running = true; raid()
+assert(not info.wotm_raid_started, "a storm that is already on ends first")
+storm_running = false; raid()
 assert(count("_%d_%d") == 0 and hud == "st_wotm_raid_coming" and text() == "st_wotm_raid_quest_defend" and not surge(), "a warning first, and no emission from now on")
 
 local ranks = {wotm_raid_experienced = {6000, 9999}, wotm_raid_veteran = {16000, 23999}, wotm_raid_master = {35000, 49999}, wotm_raid_legend = {50000, 1e9}} -- GAMMA's ladder
@@ -380,6 +394,9 @@ for _, post in ipairs({"outside1", "outside2", "inside"}) do
 end
 assert(read("configs/scripts/wotm_raid_army.ltx"):find("\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "the soldiers come for the player")
 for wave = 1, 4 do for _, o in ipairs(soldiers(wave)) do assert(field(o.section, "custom_data") == "scripts\\wotm_raid_army.ltx", o.section .. " knows it") end end
+for sec, s in pairs(squads) do s.scripted_target = nil; s.section_name = function() return sec end; callbacks.squad_on_update(s) end -- an emission ended
+local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}; callbacks.squad_on_update(other)
+assert(not other.scripted_target, "GAMMA's squads are left alone")
 for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
 for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"

@@ -231,7 +231,7 @@ local function raid_step()
 			place_device()
 			give_info("wotm_raid_guards_placed")
 		end
-		if db.actor:position():distance_to(GATE) > START_RADIUS then return end
+		if db.actor:position():distance_to(GATE) > START_RADIUS or xr_conditions.surge_started() then return end -- also a psi storm
 		save_var(db.actor, "wotm_army_goodwill", relation_registry.community_goodwill("army", 0))
 		give_info("wotm_raid_started")
 		raid_message("st_wotm_raid_coming")
@@ -348,6 +348,19 @@ local function no_surge(flags)
 	if raid_on() then flags.allow = false end
 end
 
+-- GAMMA's psi storms don't ask on_before_psi_storm
+local start_psi_storm = psi_storm_manager.CPsiStormManager.start
+function psi_storm_manager.CPsiStormManager:start(manual)
+	if not raid_on() then return start_psi_storm(self, manual) end
+	self.game_time_factor = level.get_time_factor() -- skipping sets it back to this
+	self:skip_psi_storm()
+end
+
+-- GAMMA's emission_guard_patch clears every numeric target after an emission
+local function keep_target(squad)
+	if not squad.scripted_target and squad:section_name():find("^wotm_") then squad.scripted_target = tostring(squad.id) end
+end
+
 -- between quests no task is open to notice it
 local function watch_faction()
 	if has_alife_info("wotm_prophet_called") then left_monolith() end
@@ -375,7 +388,7 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_update", regenerator_step)
 	RegisterScriptCallback("actor_on_before_hit", function() last_damage = time_global() end)
 	RegisterScriptCallback("on_before_surge", no_surge)
-	RegisterScriptCallback("on_before_psi_storm", no_surge)
+	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
