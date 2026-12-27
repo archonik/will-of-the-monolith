@@ -71,8 +71,8 @@ little psi damage that stops at half of the psi health. It is Hideout Furniture'
 
 GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
 GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`).
-The raid was played in game on 2026-12-27, from the Prophet to his payment, before the Regenerator stood there and with a minute between
-the waves.
+Played in game on 2026-12-27 from the Prophet to his payment, with the healing, the blocked psi storm, the returned goodwill and
+both ways of leaving, on foot and through the entrance of the CNPP.
 
 ## Regenerator recipes
 
