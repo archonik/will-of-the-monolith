@@ -35,7 +35,12 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
 otherwise send it to one of its smart terrains.
 
-Part 1 was played in game on 2026-12-27, from the offer to the reward. Part 2 was not yet.
+Part 1 was played in game on 2026-12-27, from the offer to the reward. Still to check in game:
+
+- part 1 again: 30,000 RU and the melter arrive, both plans are marked on the map until picked up, a pair of mutants
+  waits at each spot
+- part 2: the prototype can be built and handed over, 20,000 RU and the helmet arrive, the recipes are gone afterwards
+- leaving the Monolith fails the open quest
 
 ## Regenerator recipes
 
