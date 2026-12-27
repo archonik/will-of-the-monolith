@@ -77,6 +77,7 @@ local profile, char = read("configs/gameplay/npc_profile_wotm.xml"), read("confi
 assert(npc:find("\ncharacter_profile = wotm_prophet\n") and profile:find('<character id="wotm_prophet">', 1, true), "profile")
 assert(profile:find("<specific_character>wotm_prophet<", 1, true) and char:find('<specific_character id="wotm_prophet"', 1, true), "character")
 assert(char:find("<actor_dialog>wotm_prophet_meet<", 1, true), "the Prophet has his dialogue")
+assert(char:find("<actor_dialog>actor_break_dialog<", 1, true), "the player can end the conversation")
 has_text(char:match("<name>([%w_]+)"))
 has_text(char:match("<bio>([%w_]+)"))
 local sys = read("configs/mod_system_wotm.ltx")
