@@ -114,17 +114,21 @@ function start_plans()
 	task_manager.get_task_manager():give_task("wotm_plans_quest", get_story_object_id("wotm_prophet"))
 end
 
+local function reward(money, item)
+	dialogs.relocate_money(db.actor, money, "in")
+	alife_create_item(item, db.actor)
+	news_manager.relocate_item(db.actor, "in", item, 1)
+end
+
 function finish_plans()
-	dialogs.relocate_money(db.actor, 30000, "in")
-	-- the Battery needs the melter, which only ecologists sell
-	alife_create_item("itm_artefactskit", db.actor)
-	news_manager.relocate_item(db.actor, "in", "itm_artefactskit", 1)
+	reward(30000, "itm_artefactskit") -- the Battery needs the melter, which only ecologists sell
 	give_info("wotm_plans_done")
 	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
 end
 
 function finish_regenerator()
 	take_items()
+	reward(20000, "helm_metro") -- "Apocalypse" Helmet
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")
 end

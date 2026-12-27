@@ -220,7 +220,7 @@ assert(pick("target") == "wotm_prophet" and text() == "st_wotm_regenerator_quest
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(#given == 1 and money == 30000, "nothing more at the end")
+assert(money == 50000 and #given == 2 and given[2] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_plans"), "once")
 

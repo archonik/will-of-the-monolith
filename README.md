@@ -18,7 +18,7 @@ Prophet, saved, and loaded again.
 
 1. The Regenerator Plans: the Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the
    plans. Once both are read, he pays 30,000 RU and an Artefacts Melter, which the Battery needs and only ecologists sell.
-2. The Regenerator: build the prototype and bring it to him. No reward is decided yet.
+2. The Regenerator: build the prototype and bring it to him, for 20,000 RU and an "Apocalypse" Helmet.
 
 | When | What appears |
 |---|---|
