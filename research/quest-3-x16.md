@@ -5,7 +5,7 @@ Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 
 ## The idea
 
 - X-16 (`l08u_brainlab`) is full of ecologists protected by mercenaries, about 1.5 times the Brain Scorcher's garrison, only while the quest is open
-- The reward is the Monolith's own AK-12. Finishing the quest also lets the AK-12, the Monolith AK-12 and its kit drop in every later playthrough as a Monolith
+- The reward is the Tactical Kit, which turns the AK-12 from the CNPP raid (quest 2) into the "Monolith's Light". Finishing the quest also lets the AK-12, the Monolith AK-12 and its kit drop in every later playthrough as a Monolith
 
 ## How many enemies
 
@@ -57,6 +57,17 @@ It is already in GAMMA and only kept out of the player's reach.
 
 A rebuild from the local SPT install stays possible: SPT has the AK-12 and its parts as Unity bundles. It would mean extracting them, joining the parts in Blender, exporting to the X-Ray format and fitting GAMMA's hand animations, sights and laser again. Those models belong to Battlestate Games, so such a rifle is for private use and must stay out of a public release of this mod.
 
+### The plain AK-12
+
+`wpn_ak12_custom` is the CNPP raid's reward (user, 2026-12-27), so its scopes have to work. None of its scope models has a 3DSS lens. Of the ten magnified scopes, compared with 3DSS's models on other guns:
+
+| Scopes | Same scope in a 3DSS model | Repair |
+|---|---|---|
+| ACOG, ACOG with red dot, CQBSS, CQBSS with red dot, PN23, March F | yes, exact apart from its size | lens moved over, as in `tools/ak12.py` |
+| SpecterDR, SpecterDR with red dot, Gauss sight, SUSAT | no match found | swap in 3DSS's whole scope, or take them off the rifle's list |
+
+The red dots were not checked in game. The second aim and the scopes on the rifle's icon are fixed in `mod_system_wotm_ak12.ltx`.
+
 ### With GOAT
 
 GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not tried) puts attachments on rails instead of building them into the model. It fits the kit well:
@@ -78,6 +89,7 @@ All of X-16's mutants go while the quest is open, and the unlock is for Monolith
 
 ## Open
 
-1. With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle?
+1. With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle? The rewards now rest on the old one
+   - The kit fits only `wpn_ak12_custom`, which nobody sells: what does a player get who no longer has the raid's rifle?
 2. Who carries the three items after the unlock, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
 3. What happens to guards still alive when the quest ends? Recommended: they are removed once the player has left X-16, and the smart terrains refill the lab with mutants
