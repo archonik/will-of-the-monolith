@@ -1,0 +1,9 @@
+; The soldiers run to the front gate of the CNPP and hold it; the leader goes ahead, the rest follow
+[logic]
+active = beh@army
+
+[beh@army]
+target = {!is_squad_commander} commander, waypoint
+walk_dist = 500
+walk_anim = assault
+pt1 = 600000,guard | pos:884,0,-43 look:885,0,-43

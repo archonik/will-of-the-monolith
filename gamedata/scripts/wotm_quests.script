@@ -70,6 +70,8 @@ local function place_squads(marks)
 		end
 		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
 			change_team_squad_group(k.object, k.object.team, k.object.squad, n + 1)
+			local rank = ini_sys:r_float_ex(k.object:section_name(), "wotm_rank")
+			if rank then k.object:set_rank(rank) end
 		end
 	end
 end
@@ -154,6 +156,144 @@ function finish_regenerator()
 	give_info("wotm_regenerator_done")
 end
 
+-- Quest 2: section, x, y, z, level vertex, game vertex. STAND-INS until the spots are marked in game.
+local CNPP = "l12_stancia"
+local GATE = vector():set(884, 0, -43) -- also pt1 of wotm_raid_army.ltx
+local GUARDS = {
+	{ "wotm_raid_guards_outside", 890, 0, -43, 1, 13484 },
+	{ "wotm_raid_guards_inside", 870, 0, -43, 2, 13484 },
+}
+local ATTACK = { -- where the soldiers appear: each wave's three squads take the next three
+	{ 1000, 0, -43, 3, 13484 },
+	{ 1000, 0, -53, 4, 13484 },
+	{ 1000, 0, -63, 5, 13484 },
+	{ 1000, 0, -73, 6, 13484 },
+}
+local WAVES, SQUADS = 4, 3
+local START_RADIUS = 40
+local LEAVE_RADIUS, LEAVE_TIME = 150, 30000
+local PAUSE = 60000 -- before each wave
+local STRAGGLERS = 2 -- the next wave does not wait for them
+local PULSE_MIN, PULSE_MAX = 60000, 120000
+
+-- Not saved: loading a save starts the pause or the leaving time again
+local wave_at, away_since, pulse_at
+
+local function raid_on()
+	return has_alife_info("wotm_raid_started") and not has_alife_info("wotm_raid_won")
+end
+
+local function raid_message(text)
+	news_manager.send_tip(db.actor, game.translate_string(text), 0, nil, 10000)
+end
+
+local function each_soldier(f)
+	for wave = 1, WAVES do
+		for n = 1, SQUADS do
+			local squad = get_story_se_object("wotm_raid_" .. wave .. "_" .. n)
+			if squad then
+				for k in squad:squad_members() do
+					if k.object and k.object:alive() then f(k.object) end
+				end
+			end
+		end
+	end
+end
+
+-- The Regenerator is flawed: ringing ears and a little psi damage, never enough to kill
+local function pulse(now)
+	pulse_at = pulse_at or now + math.random(PULSE_MIN, PULSE_MAX)
+	if now < pulse_at then return end
+	pulse_at = nil
+	level.add_pp_effector("concussion_post_bhs.ppe", 99143, false)
+	sound_object("bhs\\tinnitusx"):play_no_feedback(db.actor, sound_object.s2d, 0, vector(), 1.0, 1.0)
+	if arszi_psy.get_psy_health() > 0.5 then arszi_psy.change_psy_health(-0.05) end
+end
+
+local function away(now) -- true once the player has deserted
+	if level.name() == CNPP and db.actor:position():distance_to(GATE) < LEAVE_RADIUS then
+		away_since = nil
+		return false
+	end
+	if not away_since then
+		away_since = now
+		actor_menu.set_msg(1, game.translate_string("st_wotm_raid_leaving"), 10)
+	end
+	return now - away_since > LEAVE_TIME
+end
+
+local function raid_step()
+	if monolith_only() then return "fail" end
+	if has_alife_info("wotm_raid_won") then return end
+	local now = time_global()
+	if not has_alife_info("wotm_raid_started") then
+		if level.name() ~= CNPP or db.actor:position():distance_to(GATE) > START_RADIUS then return end
+		place_squads(GUARDS)
+		save_var(db.actor, "wotm_army_goodwill", relation_registry.community_goodwill("army", 0))
+		give_info("wotm_raid_started")
+		raid_message("st_wotm_raid_coming")
+		return
+	end
+	if away(now) then
+		actor_menu.set_msg(1, game.translate_string("st_wotm_raid_deserted"), 10)
+		db.actor:set_health_ex(0)
+		return "fail"
+	end
+	if level.name() ~= CNPP then return end
+
+	local wave, alive = 0, 0
+	while has_alife_info("wotm_raid_wave_" .. wave + 1) do wave = wave + 1 end
+	each_soldier(function() alive = alive + 1 end)
+	if wave > 0 then pulse(now) end
+	if wave == WAVES then
+		if alive > 0 then return end
+		relation_registry.set_community_goodwill("army", 0, load_var(db.actor, "wotm_army_goodwill", 0)) -- these kills are free
+		give_info("wotm_raid_won")
+		raid_message("st_wotm_raid_won")
+		return
+	end
+	if alive > STRAGGLERS then return end
+	wave_at = wave_at or now + PAUSE
+	if now < wave_at then return end
+	wave_at = nil
+	local squads = {}
+	for n = 1, SQUADS do
+		local spot = ATTACK[(wave * SQUADS + n - 1) % #ATTACK + 1]
+		squads[n] = { "wotm_raid_" .. wave + 1 .. "_" .. n, unpack(spot) }
+	end
+	place_squads(squads)
+	give_info("wotm_raid_wave_" .. wave + 1)
+	raid_message("st_wotm_raid_wave_" .. wave + 1)
+end
+
+local function raid_target() -- the nearest soldier, so the last ones are easy to find
+	if has_alife_info("wotm_raid_won") then return get_story_object_id("wotm_prophet") end
+	local id, near = nil, math.huge
+	if level.name() == CNPP then
+		each_soldier(function(soldier)
+			local dist = soldier.position:distance_to(db.actor:position())
+			if dist < near then id, near = soldier.id, dist end
+		end)
+	end
+	return id or SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost.id
+end
+
+function start_raid()
+	give_info("wotm_raid_given")
+	task_manager.get_task_manager():give_task("wotm_raid_quest", get_story_object_id("wotm_prophet"))
+end
+
+function finish_raid()
+	reward(20000, { "wpn_ak12_custom" })
+	for _ = 1, 6 do alife_create_item("ammo_5.45x39_fmj", db.actor) end -- 15 rounds each
+	news_manager.relocate_item(db.actor, "in", "ammo_5.45x39_fmj", 90)
+	give_info("wotm_raid_done")
+end
+
+local function no_surge(flags)
+	if raid_on() then flags.allow = false end
+end
+
 -- between quests no task is open to notice it
 local function watch_faction()
 	if has_alife_info("wotm_prophet_called") then left_monolith() end
@@ -176,6 +316,10 @@ function on_game_start()
 	task_status_functor.wotm_monolith_only = monolith_only
 	task_status_functor.wotm_plans_step = plans_step
 	task_functor.wotm_plans_target = plans_target
+	task_status_functor.wotm_raid_step = raid_step
+	task_functor.wotm_raid_target = raid_target
+	RegisterScriptCallback("on_before_surge", no_surge)
+	RegisterScriptCallback("on_before_psi_storm", no_surge)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)

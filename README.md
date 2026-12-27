@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
 Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
-two quests. The design is in
+three quests. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -44,6 +44,27 @@ otherwise send it to one of its smart terrains.
 Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith, and
 finding a dropped plan again after some hours.
 
+## Quest 2: The Raid
+
+The Prophet sends the player to the front gate of the CNPP. One minute after they arrive, the army attacks:
+
+| Wave | Soldiers |
+|---|---|
+| 1 | 12 experienced |
+| 2 | 12 veterans |
+| 3 | 4 masters, 8 veterans |
+| 4 | 4 legends, 8 masters |
+
+Three Monolith guards stand outside the gate and three inside, besides the ones GAMMA keeps there; nobody replaces the
+fallen. The next wave comes one minute after at most 2 soldiers are left. Going more than 150 m from the gate, or to another
+level, for 30 seconds fails the quest and kills the player; losing the guards does not. During the waves the player's ears ring now
+and then, with a little psi damage that stops at half of the psi health. No emission or psi storm starts during the raid,
+and the goodwill the army had at its start comes back at the end. The Prophet pays 20,000 RU, the older AK-12
+(`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
+
+GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
+GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`). Not played in game yet.
+
 ## Regenerator recipes
 
 In the workshop's Devices tab, with Advanced Tools, once the plans are read and only while the quest is active (info
@@ -81,7 +102,7 @@ own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has 
 the pictures are centred, the shots land where they aim and the zoom works. The red dots are still the old ones, whose
 reticle can't be changed.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifles out yet: the CNPP raid (quest 2) is meant to pay the older AK-12, X-16 (quest 3) the Tactical Kit that turns it into this one. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3, not built yet) is meant to pay the Tactical Kit that turns it into this one. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
