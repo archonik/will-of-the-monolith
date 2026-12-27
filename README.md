@@ -26,8 +26,8 @@ items himself.
 | both halves are picked up | 6 UNISG on patrol at the way out |
 
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
-switches the recipes off, takes what is left of the plans and parts, and pays 30,000 RU (a placeholder until the fights
-are tested).
+switches the recipes off, takes what is left of the plans and parts, and pays one Artefacts Melter and 30,000 RU (the
+money is a placeholder until the fights are tested).
 
 The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in `squad_descr_wotm.ltx` and their
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would

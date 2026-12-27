@@ -52,7 +52,7 @@ assert(tasks[1] == "wotm_seek_the_prophet<lider_monolith_haron", "Charon gives t
 assert(not offered("wotm_charon_seek"), "a second talk would spawn a second Prophet")
 
 local task = read("configs/misc/task/tm_wotm.ltx")
-assert(task:find("[wotm_seek_the_prophet]", 1, true) and task:find("\nstoryline = true\n"), "a yellow story quest")
+assert(task:match("%[wotm_seek_the_prophet%]([^%[]+)"):find("\nstoryline = true\n"), "a yellow story quest")
 assert(task:find("\ntarget = wotm_prophet\n"), "the marker leads to the Prophet")
 has_text(task:match("\ntitle = ([%w_]+)"))
 has_text(task:match("\ndescr = ([%w_]+)"))
@@ -81,7 +81,7 @@ local sys = read("configs/mod_system_wotm.ltx")
 for _, f in ipairs({"dialogs_wotm", "npc_profile_wotm", "character_desc_wotm"}) do assert(sys:find("= " .. f .. "\n"), f .. " is loaded") end
 
 -- Quest 1: The Regenerator. Its spots are on Jupiter, and level vertices of another level would be wrong.
-local squads, released, money, item_at = {}, {}, 0, {}
+local squads, released, money, item_at, given = {}, {}, 0, {}, {}
 local ini, inv, level_name, actor_pos = read("configs/misc/squad_descr/squad_descr_wotm.ltx"), {}, "pripyat", nil
 local function field(sec, key) return ini:match("%[" .. sec .. "%][^%[]-\n" .. key .. " = ([^\n]+)") end
 local function vec(x, y, z)
@@ -111,6 +111,8 @@ env.get_story_se_item = function(sec) assert(item_at[sec], sec .. " exists"); re
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
 env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
+env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); given[#given + 1] = sec end
+env.news_manager = {relocate_item = function() end}
 env.alife_release = function(o) released[o:section()] = true end
 env.RegisterScriptCallback = function(name, f) callbacks[name] = f end
 local function item(sec) return {section = function() return sec end} end
@@ -189,7 +191,7 @@ assert(target() == "wotm_prophet" and text() == "st_wotm_regenerator_quest_deliv
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(money == 30000, "30,000 RU")
+assert(money == 30000 and #given == 1 and given[1] == "itm_artefactskit", "30,000 RU and one Artefacts Melter")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_regenerator"), "once")
 

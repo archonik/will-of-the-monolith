@@ -102,6 +102,8 @@ function finish_regenerator()
 	end, db.actor)
 	for _, obj in ipairs(ours) do alife_release(obj) end
 	dialogs.relocate_money(db.actor, 30000, "in")
+	alife_create_item("itm_artefactskit", db.actor)
+	news_manager.relocate_item(db.actor, "in", "itm_artefactskit", 1)
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")
 end
