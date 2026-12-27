@@ -2,7 +2,7 @@ function is_story_monolith()
 	return IsStoryMode() and get_actor_true_community() == "monolith" and not has_alife_info("wotm_left_monolith")
 end
 
-local function take_items() -- parts, plans, prototype: quest items can't be dropped or sold
+local function take_items() -- parts, plans, prototype: traders don't buy quest items
 	local ours = {}
 	db.actor:iterate_inventory(function(_, obj)
 		if obj:section():find("^wotm_") then ours[#ours + 1] = obj end
