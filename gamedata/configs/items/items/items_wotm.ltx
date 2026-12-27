@@ -77,3 +77,23 @@ snd_on_take     = paper
 use1_functor        = item_recipe.menu_read
 use1_action_functor = wotm_recipes.read_plans
 use1_allow_db       = true
+
+; The working Regenerator at the CNPP: Hideout Furniture's psi-light, always on. Without its ui_ lines and item, nobody can
+; switch it off, refuel it or take it along.
+[wotm_regenerator_device]
+class            = SO_HLAMP
+visual           = dynamics\placeable\light_altar.ogf
+script_binding   = bind_light_furniture.init
+placeable_type   = light
+light_section    = wotm_regenerator_light
+fuel_duration    = 2400
+snd_turn_on      = ambient\special\marsh_click_1
+snd_turn_off     = ambient\special\marsh_click_2
+snd_on           = ambient\special\device_hum_2
+hide_bone_off    = bone_light
+
+[wotm_regenerator_light]
+type             = 1
+color            = 1.0, 0.75, 0.3, 1.0
+range            = 15
+main_bone        = bone_light

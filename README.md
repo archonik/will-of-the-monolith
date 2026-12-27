@@ -59,10 +59,15 @@ soldiers run to the player and fight every enemy they see on the way:
 Every wave is four squads of four, one at each of four spots in a half circle 130 to 230 m around the entrance. Three
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
 there; nobody replaces the fallen. The next wave comes one minute after at most 2 soldiers are left. Going more than 150 m from the entrance, or to another
-level, for 30 seconds fails the quest and kills the player; losing the guards does not. During the waves the player's ears ring now
-and then, with a little psi damage that stops at half of the psi health. No emission or psi storm starts during the raid,
+level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid,
 and the goodwill the army had at its start comes back at the end. The Prophet pays 20,000 RU, the older AK-12
 (`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
+
+The Regenerator stands inside the entrance, from the player's first visit on, and stays after the raid. Within 10 m of it the
+player heals at twice the campfire's rate, unless they were hurt in the last 5 seconds: with
+[campfire-regen](https://git.bolicek.cz/stalker/campfire-regen) twice its options (health, limbs, psi; not its permanent
+pre-heal), without it twice GAMMA's health rate. Every 30 seconds near it bring a jolt to the head: ringing ears, a short shake and blur, and a
+little psi damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
 
 GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
 GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`). Not played in game yet.

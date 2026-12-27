@@ -255,7 +255,17 @@ env.time_global = function() return now end
 env.math = setmetatable({random = function(a) return a end}, {__index = math})
 env.arszi_psy = {get_psy_health = function() return psy end, change_psy_health = function(d) psy = psy + d end}
 env.sound_object = setmetatable({s2d = 0}, {__call = function() return {play_no_feedback = function() end} end})
-env.level.add_pp_effector = function() end
+local jolts = 0
+env.level.add_pp_effector = function() jolts = jolts + 1 end
+env.level.set_pp_effector_factor, env.level.add_cam_effector = function() end, function() end
+local device, device_data
+env.placeable_furniture = {create_object = function(sec, pos, rot, lvid, gvid) assert(not device, "one Regenerator"); device = {sec = sec, pos = pos, lvid = lvid}; return 77 end}
+env.hf_obj_manager = {update_data = function(id, d) assert(id == 77); device_data = d end}
+local healed, limbs, options = 0, {}, nil
+env.zzz_player_injuries = {maxhp = {head = 10, torso = 20}, health = {head = 9, torso = 5}}
+env.utils_obj = {save_var = function(_, k, v) limbs[k] = v end}
+env.db.actor.change_health = function(_, h) healed = healed + h end
+env.db.actor.bleeding = 0
 env.actor_menu = {set_msg = function(_, s) has_text(s); hud = s end}
 env.game = {translate_string = function(s) has_text(s); return s end}
 env.news_manager.send_tip = function(_, s) hud = s end
@@ -305,7 +315,6 @@ local function soldiers(wave)
   for n = 1, 4 do for _, m in ipairs(squads["wotm_raid_" .. wave .. "_" .. n].npcs) do all[#all + 1] = m.object end end
   return all
 end
-local pulses = psy
 raid()
 for wave = 1, 4 do
   now = now + 59000; raid()
@@ -337,11 +346,6 @@ for wave = 1, 4 do
 end
 now = now + 200000
 assert(raid() == nil and not info.wotm_raid_won and not offered("wotm_prophet_raid_won"), "the last wave has to die to the last man")
-assert(psy < pulses and psy > 0, "the flawed Regenerator hurts a little")
-psy = 0.5
-for _ = 1, 20 do now = now + 200000; raid() end
-assert(psy == 0.5, "but never kills")
-
 -- Leaving
 actor_pos = vec(gate.x, gate.y, gate.z - 160)
 assert(raid() == nil and hud == "st_wotm_raid_leaving", "a warning first")
@@ -381,6 +385,37 @@ for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm
 info.wotm_raid_won, faction = nil, "stalker"
 assert(raid() == "fail" and health == 1, "leaving the Monolith fails the raid too")
 faction, squads = "monolith", factory
+
+-- The Regenerator inside the entrance
+assert(device.sec == "wotm_regenerator_device" and device_data.is_world_obj and device_data.is_on, "it is on, and nobody can take it")
+assert(device.pos:distance_to(gate) < 40, "it stands inside the entrance")
+assert(not field(device.sec, "item_section") and not field(device.sec, "ui_on_interaction"), "nobody can take or switch it")
+local function stay(seconds) for _ = 1, seconds do now = now + 1000; callbacks.actor_on_update() end end
+local function near(x) return math.abs(x) < 1e-6 end
+level_name, actor_pos = "l12_stancia", vec(device.pos.x + 11, device.pos.y, device.pos.z)
+healed, jolts, psy = 0, 0, 1
+stay(100)
+assert(healed == 0 and jolts == 0, "nothing 11 m away")
+actor_pos = vec(device.pos.x + 9, device.pos.y, device.pos.z)
+stay(10)
+assert(near(healed - 10 * 0.004) and not next(limbs), "without campfire-regen: twice GAMMA's campfire, health only")
+stay(19); assert(jolts == 0, "30 seconds first")
+stay(3); assert(jolts == 1 and near(psy - 0.95), "then a jolt, with a little psi damage")
+stay(30); assert(jolts == 2, "every 30 seconds")
+stay(20); actor_pos = vec(0, 0, 0); stay(20); actor_pos = vec(device.pos.x + 9, device.pos.y, device.pos.z)
+jolts = 0; stay(25); assert(jolts == 0, "stepping away starts the 30 seconds again")
+psy = 0.5; stay(300); assert(psy == 0.5, "it never kills")
+env.cozy_campfire_mcm = {get_config = function(k) return ({health_regen = 0.03, limb_regen = 0.1, psy_regen = 0.01})[k] end}
+healed, psy = 0, 0.2
+stay(5)
+assert(near(healed - 5 * 0.06) and near(psy - 0.3), "with campfire-regen: twice its options")
+assert(limbs["health.head"] == 10 and limbs["health.torso"] == 6, "limbs too, up to their maximum")
+healed = 0; callbacks.actor_on_before_hit(); stay(4)
+assert(healed == 0, "no healing within 5 seconds of a hit")
+stay(1); assert(healed > 0, "then it goes on")
+env.db.actor.bleeding, healed = 0.1, 0; stay(20); assert(healed == 0, "bleeding is damage too")
+env.db.actor.bleeding = 0
+local on = level_name; level_name = "pripyat"; stay(20); assert(healed == 0, "only at the CNPP"); level_name = on
 
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.
 open("wotm_regenerator_quest")
