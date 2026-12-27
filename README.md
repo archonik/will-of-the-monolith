@@ -76,6 +76,20 @@ GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`).
 Played in game on 2026-12-27 from the Prophet to his payment, with the healing, the blocked psi storm, the returned goodwill and
 both ways of leaving, on foot and through the entrance of the CNPP.
 
+## Repeat raids: Defend CNPP Entrance
+
+After quest 2, Charon offers the raid again as an ordinary task, in his dialogue and on the PDA's task board, 5 days after the
+last one ended. It runs like quest 2, with these differences:
+
+- The attackers are loners, UNISG, mercenaries, Duty or the army, picked at random when the player arrives at the CNPP
+- Three waves of 16: 4 masters and 12 veterans, then 4 legends and 12 masters, then 16 legends
+- A guard post whose pair fell has a new pair when the player arrives
+- Leaving loses the raid and 200 goodwill with the Monolith, but does not kill; cancelling the task after the attack has
+  begun costs the same
+- Charon pays 40,000 RU, 2 army medkits and Ibuprofen, and no goodwill
+
+It has not been played in game yet.
+
 ## Regenerator recipes
 
 In the workshop's Devices tab, with Advanced Tools, once the plans are read and only while the quest is active (info
