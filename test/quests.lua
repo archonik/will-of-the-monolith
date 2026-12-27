@@ -122,6 +122,10 @@ env.get_story_se_item = function(sec) assert(item_at[sec], sec .. " exists"); re
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
 env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
+local goodwill, told = {monolith = 0, greh = 0}, 0
+env.game_relations = {change_factions_community_num = function(c, id, n) assert(id == 0); goodwill[c] = goodwill[c] + n end}
+env.dialogs_mlr = {show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end}
+local function liked(times) return goodwill.monolith == times * 150 and goodwill.greh == times * 150 and told == times * 2 end
 env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); given[#given + 1] = sec end
 env.news_manager = {relocate_item = function() end}
 env.alife_release = function(o) released[o:section()] = true end
@@ -236,6 +240,7 @@ inv.wotm_regenerator = nil
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_plans_read")
 assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "itm_artefactskit wotm_plans_assembly", "30,000 RU, the melter for the Battery and the third plans")
+assert(liked(1), "150 goodwill with the Monolith and with Sin for the plans")
 assert(not offered("wotm_prophet_plans_read"), "paid once")
 assert(info.wotm_regenerator_active, "the recipes stay for part 2")
 
@@ -251,6 +256,7 @@ assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
 assert(money == 50000 and #given == 3 and given[3] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
+assert(liked(2), "and for the Regenerator")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_plans"), "once")
 
@@ -388,6 +394,7 @@ assert(raid() == nil and raid() == nil and health == 1, "the player may leave no
 money, given = 0, {}
 talk("wotm_prophet_raid_won")
 assert(info[quest_done] and money == 20000 and table.concat(given, " ") == "wpn_ak12_custom" .. (" ammo_5.45x39_fmj"):rep(6), "20,000 RU, the AK-12 and 90 rounds")
+assert(liked(3), "and for the raid")
 assert(not offered("wotm_prophet_raid_won"), "paid once")
 local posts = read("configs/scripts/wotm_raid_guards.ltx")
 for _, post in ipairs({"outside1", "outside2", "inside"}) do

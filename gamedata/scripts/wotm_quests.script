@@ -141,6 +141,11 @@ local function reward(money, items)
 		alife_create_item(sec, db.actor)
 		news_manager.relocate_item(db.actor, "in", sec, 1)
 	end
+	for _, faction in ipairs({ "monolith", "greh" }) do -- greh is Sin
+		-- not GAMMA's inc_faction_goodwill_to_actor: that also takes goodwill from a random enemy faction
+		game_relations.change_factions_community_num(faction, db.actor:id(), 150)
+		dialogs_mlr.show_goodwill_change_message(faction, nil, nil, true)
+	end
 end
 
 function finish_plans()

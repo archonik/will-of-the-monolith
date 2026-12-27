@@ -24,6 +24,8 @@ Prophet, saved, and loaded again.
    assembly plans.
 2. The Regenerator: build the prototype and bring it to him, for 20,000 RU and an "Apocalypse" Helmet.
 
+Each of the two payments, and the one for quest 2, also brings 150 goodwill with the Monolith and 150 with Sin.
+
 | When | What appears |
 |---|---|
 | the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
