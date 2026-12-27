@@ -12,7 +12,7 @@ without a reward. He stays there for the later quests.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
-Prophet, and saved; loading that save is not confirmed yet.
+Prophet, saved, and loaded again.
 
 ## Quest 1: The Regenerator
 
