@@ -16,6 +16,7 @@
 	</dialog>
 
 	<dialog id="wotm_prophet_meet">
+		<precondition>wotm_quests.is_story_monolith</precondition>
 		<has_info>wotm_prophet_called</has_info>
 		<dont_has_info>wotm_prophet_met</dont_has_info>
 		<phrase_list>
@@ -26,6 +27,56 @@
 			<phrase id="1">
 				<text>st_wotm_prophet_meet_1</text>
 				<give_info>wotm_prophet_met</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_plans">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_prophet_met</has_info>
+		<dont_has_info>wotm_regenerator_active</dont_has_info>
+		<dont_has_info>wotm_regenerator_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_plans_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_plans_1</text>
+				<action>wotm_quests.start_plans</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_plans_read">
+		<has_info>wotm_regenerator_active</has_info>
+		<has_info>wotm_plans_technical</has_info>
+		<has_info>wotm_plans_artifact</has_info>
+		<dont_has_info>wotm_plans_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_plans_read_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_plans_read_1</text>
+				<action>wotm_quests.finish_plans</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_deliver">
+		<precondition>wotm_quests.has_regenerator</precondition>
+		<has_info>wotm_plans_done</has_info>
+		<has_info>wotm_regenerator_active</has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_deliver_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_deliver_1</text>
+				<action>wotm_quests.finish_regenerator</action>
 			</phrase>
 		</phrase_list>
 	</dialog>
