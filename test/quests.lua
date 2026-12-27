@@ -360,13 +360,15 @@ money, given = 0, {}
 talk("wotm_prophet_raid_won")
 assert(info[quest_done] and money == 20000 and table.concat(given, " ") == "wpn_ak12_custom" .. (" ammo_5.45x39_fmj"):rep(6), "20,000 RU, the AK-12 and 90 rounds")
 assert(not offered("wotm_prophet_raid_won"), "paid once")
-for sec, file in pairs({wotm_raid_guards_outside = "outside", wotm_raid_guards_inside = "inside", wotm_raid_1_1 = "army"}) do
+for sec, file in pairs({wotm_raid_guards_outside = "outside", wotm_raid_guards_inside = "inside"}) do
   local s = squads[sec]
   local path = read("configs/scripts/wotm_raid_" .. file .. ".ltx")
-  local at = file == "army" and gate or s.pos
+  local at = s.pos
   assert(path:find("| pos:" .. at.x .. "," .. at.y .. "," .. at.z .. " look:", 1, true), sec .. " goes to the right place")
   for _, m in ipairs(s.npcs) do assert(field(m.object.section, "custom_data") == "scripts\\wotm_raid_" .. file .. ".ltx", m.object.section .. " knows where") end
 end
+assert(read("configs/scripts/wotm_raid_army.ltx"):find("\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "the soldiers come for the player")
+for wave = 1, 4 do for _, o in ipairs(soldiers(wave)) do assert(field(o.section, "custom_data") == "scripts\\wotm_raid_army.ltx", o.section .. " knows it") end end
 for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
 for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"

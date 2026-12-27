@@ -158,7 +158,7 @@ end
 
 -- Quest 2: section, x, y, z, level vertex, game vertex. STAND-INS until the spots are marked in game.
 local CNPP = "l12_stancia"
-local GATE = vector():set(884, 0, -43) -- also pt1 of wotm_raid_army.ltx
+local GATE = vector():set(884, 0, -43)
 local GUARDS = {
 	{ "wotm_raid_guards_outside", 890, 0, -43, 1, 13484 },
 	{ "wotm_raid_guards_inside", 870, 0, -43, 2, 13484 },

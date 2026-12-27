@@ -46,7 +46,8 @@ finding a dropped plan again after some hours.
 
 ## Quest 2: The Raid
 
-The Prophet sends the player to the front gate of the CNPP. One minute after they arrive, the army attacks:
+The Prophet sends the player to the front gate of the CNPP. One minute after they arrive, the army attacks. The
+soldiers run to the player and fight every enemy they see on the way:
 
 | Wave | Soldiers |
 |---|---|
