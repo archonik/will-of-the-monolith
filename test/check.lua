@@ -10,7 +10,7 @@ function UI:ListRecipes() self.listed = (self.listed or 0) + 1 end
 local env = setmetatable({
   has_alife_info = function(i) return info[i] or false end,
   ui_workshop = {UIWorkshopCraft = UI},
-  -- as in G.A.M.M.A. Arti Recipes Overhaul: 1 to 3 ingredients need 6 fields up to 10, others are dropped silently
+  -- as in G.A.M.M.A. Arti Recipes Overhaul: only 6, 8 or 10 fields (2 to 4 ingredients), others are dropped silently
   workshop_autoinject = {add_recipe = function(recipes, tab, t, ach, sec)
     if #t ~= 6 and #t ~= 8 and #t ~= 10 then return end
     local r = {sec = sec, tool = tonumber(t[1]), rsp = t[2]}
@@ -59,16 +59,20 @@ for _, r in ipairs(ui.recipes[1]) do
   end
 end
 
-info.wotm_regenerator_active, info.wotm_regenerator_plans = nil, nil
-assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order")
+info.wotm_regenerator_active = nil
+assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order, even with the plans still found")
 
--- Every result exists as a quest item with its texts. An i_arty kind would make the workshop eat the parts and
--- give nothing, because it creates artefacts only from artefact ingredients.
+-- Every result exists as a quest item with its texts. With an i_arty kind the Technical
+-- Part would eat its ingredients and give nothing: the workshop creates artefacts only from artefact ingredients.
 for sec in pairs(want) do
-  local body = items:match("%[" .. sec .. "%]:tch_quest\n(.-)\n%f[%[%z]") or items:match("%[" .. sec .. "%]:tch_quest\n(.*)")
+  local body = (items .. "\n["):match("%[" .. sec .. "%]:tch_quest(\n.-)\n%[")
   assert(body, sec .. " is a tch_quest item")
   assert(not body:find("kind"), sec .. " keeps the i_quest kind")
-  assert(body:find("quest_item%s*= true"), sec .. " cannot be sold")
-  for key in body:gmatch("= (st_wotm[%w_]+)") do assert(texts:find('id="' .. key .. '"', 1, true), key .. " has a text") end
+  assert(body:find("\nquest_item%s*= true"), sec .. " cannot be sold")
+  for _, field in ipairs({"inv_name", "inv_name_short", "description"}) do
+    local key = body:match("\n" .. field .. "%s*= (st_wotm[%w_]+)")
+    assert(key, sec .. " has its own " .. field)
+    assert(texts:match('id="' .. key .. '">%s*<text>[^<]'), key .. " has a text")
+  end
 end
 print("ok")

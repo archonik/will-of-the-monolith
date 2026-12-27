@@ -6,13 +6,13 @@ Regenerator recipes, without the quest that will switch them on. The design is i
 
 ## Regenerator recipes
 
-In the workshop's Devices tab, with Advanced Tools, and only while their info portion is set:
+In the workshop's Devices tab, with Advanced Tools, and only while the quest is active:
 
-| Info portion | Recipe | Ingredients |
+| Info portions | Recipe | Ingredients |
 |---|---|---|
 | `wotm_regenerator_active` | Technical Part | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
-| `wotm_regenerator_plans` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
-| `wotm_regenerator_plans` | Regenerator Prototype | both parts |
+| `wotm_regenerator_active` and `wotm_regenerator_plans` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
+| `wotm_regenerator_active` and `wotm_regenerator_plans` | Regenerator Prototype | both parts |
 
 `gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds the lines with
 `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.
@@ -24,14 +24,14 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: the recipes appear with their info portions, survive saving and loading,
-craft, and go when the portions are removed. Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0),
-the Execute box, one line at a time. It needs debug mode (`-dbg`).
+Tested on 2026-12-27 on a new Monolith save: the recipes appear with their info portions, craft, and go when the
+portions are removed. Not tested yet: loading a save made with them on. Until the quest exists, switch them by hand:
+debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a time. It needs debug mode (`-dbg`).
 
 ```lua
 give_info("wotm_regenerator_active")
 give_info("wotm_regenerator_plans")
-disable_info("wotm_regenerator_active") disable_info("wotm_regenerator_plans")
+disable_info("wotm_regenerator_active")
 ```
 
 The ingredients and the tools:
