@@ -6,13 +6,13 @@ quest, and the Regenerator recipes without the quest that will switch them on. T
 
 ## Quest 0: Seek the Prophet
 
-Charon, in the basement of the Palace of Culture, always has the line for a story-mode Monolith player. It places the
-Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it, without a
-reward. He stays there for the later quests.
+Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
+quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
+without a reward. He stays there for the later quests.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
-The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 up to
-leaving the conversation with the Prophet; saving and loading afterwards is not confirmed yet.
+The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
+Prophet, and saved; loading that save is not confirmed yet.
 
 ## Regenerator recipes
 
