@@ -4,4 +4,23 @@ storyline = true
 title = st_wotm_seek_the_prophet_name
 descr = st_wotm_seek_the_prophet_text
 target = wotm_prophet
+status_functor = wotm_monolith_only
 condlist_0 = {+wotm_prophet_met} complete
+
+[wotm_plans_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_plans_quest_name
+descr = {+wotm_plans_technical +wotm_plans_artifact} st_wotm_plans_quest_return, {+wotm_plans_found} st_wotm_plans_quest_read, st_wotm_plans_quest_search
+target_functor = wotm_plans_target
+status_functor = wotm_plans_step
+condlist_0 = {+wotm_plans_done} complete
+
+[wotm_regenerator_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_regenerator_quest_name
+descr = {=actor_has_item(wotm_regenerator)} st_wotm_regenerator_quest_deliver, st_wotm_regenerator_quest_craft
+target = {=actor_has_item(wotm_regenerator)} wotm_prophet
+status_functor = wotm_monolith_only
+condlist_0 = {+wotm_regenerator_done} complete
