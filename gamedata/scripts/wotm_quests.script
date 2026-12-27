@@ -1,0 +1,17 @@
+function is_story_monolith()
+	return IsStoryMode() and get_actor_true_community() == "monolith"
+end
+
+-- Charon's normal "any work?" list picks a random task 75% of the time, so the quest has its own dialogue
+function call_prophet()
+	alife_create("wotm_prophet", vector():set(-17.2063, 0.1437, 203.5494), 81941, 2985)
+	give_info("wotm_prophet_called")
+	task_manager.get_task_manager():give_task("wotm_seek_the_prophet", get_story_object_id("lider_monolith_haron"))
+end
+
+function on_game_start()
+	-- GAMMA's ballistics apply damage themselves, past the logic's invulnerable flag
+	if grok_bo and grok_bo.invincible_npcs_sections then
+		grok_bo.invincible_npcs_sections.wotm_prophet = true
+	end
+end

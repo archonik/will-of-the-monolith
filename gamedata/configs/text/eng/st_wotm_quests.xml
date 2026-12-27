@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_wotm_prophet_name">
+		<text>Prophet</text>
+	</string>
+	<string id="st_wotm_prophet_bio">
+		<text>No information is available.</text>
+	</string>
+	<string id="st_wotm_seek_the_prophet_name">
+		<text>Seek the Prophet</text>
+	</string>
+	<string id="st_wotm_seek_the_prophet_text">
+		<text>Quest 0 (placeholder text). Go to the Prophet: Palace of Culture, one floor above Charon, at the fire. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_charon_seek_0">
+		<text>Do you have orders for me, Charon?</text>
+	</string>
+	<string id="st_wotm_charon_seek_1">
+		<text>There is a person I want you to see immediately. Treat him as you would an envoy of the Monolith. He is one floor above us, at the fire.</text>
+	</string>
+	<string id="st_wotm_prophet_meet_0">
+		<text>Charon sent me to you.</text>
+	</string>
+	<string id="st_wotm_prophet_meet_1">
+		<text>I am the Prophet. (Placeholder: quest 0 is complete, quest 1 is not built yet.)</text>
+	</string>
+</string_table>

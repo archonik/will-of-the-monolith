@@ -1,0 +1,9 @@
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		if not xml_file_name:find("character_desc_pripyat.xml", 1, true) then return end
+		local charon = xml_obj:query("specific_character[id=lider_monolith_haron]")[1]
+		if charon then
+			xml_obj:insertFromXMLString("<actor_dialog>wotm_charon_seek</actor_dialog>", charon, #charon.kids)
+		end
+	end)
+end

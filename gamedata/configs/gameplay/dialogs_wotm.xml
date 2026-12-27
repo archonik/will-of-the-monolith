@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<game_dialogs>
+	<dialog id="wotm_charon_seek">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<dont_has_info>wotm_prophet_called</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_charon_seek_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_charon_seek_1</text>
+				<action>wotm_quests.call_prophet</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_meet">
+		<has_info>wotm_prophet_called</has_info>
+		<dont_has_info>wotm_prophet_met</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_meet_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_meet_1</text>
+				<give_info>wotm_prophet_met</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
+</game_dialogs>

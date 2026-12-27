@@ -1,8 +1,18 @@
 # The Will of the Monolith
 
-Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far only the
-Regenerator recipes, without the quest that will switch them on. The design is in
+Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
+quest, and the Regenerator recipes without the quest that will switch them on. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
+
+## Quest 0: Seek the Prophet
+
+Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
+quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
+without a reward. He stays there for the later quests.
+
+`gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
+The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
+Prophet, and saved; loading that save is not confirmed yet.
 
 ## Regenerator recipes
 
@@ -28,8 +38,8 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: reading the plans opens the parchment and adds the recipes, and they
-survive saving and loading. Crafting, and the recipes going when the quest ends, were tested before the plans became items.
+Tested on 2026-12-27 on a new Monolith save: reading the plans (from the menu or by double-click) opens the
+parchment and adds the recipes; they survive saving and loading, craft, and go when the quest's info portion is removed.
 
 Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
 time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
@@ -55,5 +65,5 @@ wotm_give("mutant_part_brain_burer")
 ## Check
 
 ```bash
-nix-shell -p luajit --command 'luajit test/check.lua'
+nix-shell -p luajit --command 'luajit test/check.lua && luajit test/quests.lua'
 ```
