@@ -75,9 +75,11 @@ public release. The same file removes a running animation that the older AK-12, 
 aiming, which swung the gun off the target.
 
 It also turns on the second aim (alt aim) for every version of the older AK-12, for use with night vision. Its
-scopes get 3DSS's small pictures on the rifle's icon.
+scopes get 3DSS's small pictures on the rifle's icon. Its ten magnified scopes had only the old black overlay; they now have
+3DSS's lens and zoom, on models of their own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has no twin
+there. The scopes are not tried in game yet.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifle out yet; it is meant as quest 3's reward. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifles out yet: the CNPP raid (quest 2) is meant to pay the older AK-12, X-16 (quest 3) the Tactical Kit that turns it into this one. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)

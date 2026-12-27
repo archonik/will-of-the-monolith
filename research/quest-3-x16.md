@@ -59,19 +59,18 @@ A rebuild from the local SPT install stays possible: SPT has the AK-12 and its p
 
 ### The plain AK-12
 
-`wpn_ak12_custom` is the CNPP raid's reward (user, 2026-12-27), so its scopes have to work. None of its scope models has a 3DSS lens. Of the ten magnified scopes, compared with 3DSS's models on other guns:
+`wpn_ak12_custom` is the CNPP raid's reward (user, 2026-12-27), so its scopes have to work. In game all its magnified scopes showed the old black overlay (user, 2026-12-27): none of the models had a 3DSS lens. `tools/ak12.py` now puts one into each of the ten:
 
-| Scopes | Same scope in a 3DSS model | Repair |
-|---|---|---|
-| ACOG, ACOG with red dot, CQBSS, CQBSS with red dot, PN23, March F, Gauss sight (from `wpn_gauss_hud`) | yes, exact apart from its size | lens moved over, as in `tools/ak12.py` |
-| SpecterDR, SpecterDR with red dot | yes, 78% of the points exact, the rest reworked | the same; fit it by its points, since the outlines differ |
-| SUSAT | no, 3DSS has a new model | swap in 3DSS's whole scope, or take it off the rifle's list |
+- ACOG, CQBSS, PN23, March F and Gauss sight: 3DSS has the same scope at another size
+- SpecterDR: the same, with parts reworked, so it is fitted by the points that agree
+- CQBSS with red dot: the old model turns the scope in its mount, so the lens is placed by the old glass
+- SUSAT: no twin, so it is 3DSS's whole scope
 
-The red dots were not checked in game. The second aim and the scopes on the rifle's icon are fixed in `mod_system_wotm_ak12.ltx`.
+The aim positions are calculated. The red dots of this rifle (16 models) give the gun's place while aiming to within 0.6 mm; the old scope positions tilted it by up to 2.6 degrees, which the overlay hid. The eye's distance follows 3DSS's AK-12 M1, measured from the Monolith's Light's ACOG (58 mm).
 
 ### A thermal sight for the Monolith's Light
 
-Read from the files on 2026-12-27, not tried. The AUG's Spectre kit flips a 3x magnifier, not a thermal sight; the flipping itself (`magnifier_switch`, an "on" and an "off" section with a model each, paired in `magnifier_switch_mappings`) is the same for both.
+Read from the files on 2026-12-27, not tried. The AUG has two kits: Spectre flips a 3x magnifier, Infiltrator a Voodoo thermal in front of an ACOG, which is the setup wanted here (`wpn_aug_freedom_infiltrator_tactical_kit`: `s3ds_image_type = 2`, and `0` in its `_off` section). Both flip through `magnifier_switch`, paired in `magnifier_switch_mappings`.
 
 - **Clip-on that flips aside**: the Voodoo thermal of `atacr_voodoo` / `atacr_voodoo_off`. 82 mm long, and the rail has 115 mm free between the ACOG and the laser unit; clamped to the rail (its top is at y 79 mm), its lens is about 26 mm above it and the ACOG's 32 mm, so it needs a 6 mm riser. `[Kmack] SIG LVAW` has it in the one-bone format `tools/ak12.py` reads, in front of the scope and flipped to the right. Needs a second model of the rifle and Kmack's permission, no new base model
 - **Settings only**: `s3ds_image_type = 2` with `s3ds_thermal_palettes = off, white_hot, black_hot` on the rifle makes the ACOG itself switch between a normal and a thermal picture. The switch key then steps the palettes instead of the reticle's colours
