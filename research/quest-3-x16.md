@@ -69,6 +69,15 @@ A rebuild from the local SPT install stays possible: SPT has the AK-12 and its p
 
 The red dots were not checked in game. The second aim and the scopes on the rifle's icon are fixed in `mod_system_wotm_ak12.ltx`.
 
+### A thermal sight for the Monolith's Light
+
+Read from the files on 2026-12-27, not tried. The AUG's Spectre kit flips a 3x magnifier, not a thermal sight; the flipping itself (`magnifier_switch`, an "on" and an "off" section with a model each, paired in `magnifier_switch_mappings`) is the same for both.
+
+- **Clip-on that flips aside**: the Voodoo thermal of `atacr_voodoo` / `atacr_voodoo_off`. 82 mm long, and the rail has 115 mm free between the ACOG and the laser unit; its lens then sits at the ACOG's height. `[Kmack] SIG LVAW` has it in the one-bone format `tools/ak12.py` reads, in front of the scope and flipped to the right. Needs a second model of the rifle and Kmack's permission, no new base model
+- **Settings only**: `s3ds_image_type = 2` with `s3ds_thermal_palettes = off, white_hot, black_hot` on the rifle makes the ACOG itself switch between a normal and a thermal picture. The switch key then steps the palettes instead of the reticle's colours
+
+Editing by hand works too: blender-xray (PavelBlend, 2.47.0) lists import and export for `.ogf` and `.omf`. The bones and their names have to stay as they are, because GAMMA's hand animations use them.
+
 ### With GOAT
 
 GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not tried) puts attachments on rails instead of building them into the model. It fits the kit well:
