@@ -7,8 +7,8 @@ quest, and the Regenerator recipes without the quest that will switch them on. T
 ## Quest 0: Seek the Prophet
 
 Charon, in the basement of the Palace of Culture, always has the line for a story-mode Monolith player. It places the
-Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it and hands over the starter
-kit: 1 Basic Tools, 2 Artefacts Melters and 20,000 RU. He stays there for the later quests.
+Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it, and he hands over
+one Artefacts Melter. He stays there for the later quests.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Not tested in game yet.

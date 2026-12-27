@@ -1,9 +1,9 @@
 -- Usage: luajit test/quests.lua (from the repo root)
 -- Plays quest 0 against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and the
--- Prophet's kit is given once. The game skips a misspelled name silently, so every name is followed to its file.
+-- Prophet's melter is given once. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
-local info, story, faction, spawned, tasks, bag, money = {}, true, "monolith", {}, {}, {}, 0
+local info, story, faction, spawned, tasks, bag = {}, true, "monolith", {}, {}, {}
 local env = setmetatable({
   db = {actor = "actor"},
   IsStoryMode = function() return story end,
@@ -15,7 +15,6 @@ local env = setmetatable({
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
   alife_create_item = function(sec, owner) assert(owner == "actor"); bag[sec] = (bag[sec] or 0) + 1 end,
   news_manager = {relocate_item = function() end},
-  dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
@@ -63,8 +62,9 @@ assert(done and not info[done], "still open before the meeting")
 
 talk("wotm_prophet_meet")
 assert(info[done], "the meeting completes the quest")
-assert(bag.itm_basickit == 1 and bag.itm_artefactskit == 2 and money == 20000, "the starter kit of the design")
-assert(not offered("wotm_prophet_meet"), "the kit is given once")
+assert(next(bag) == "itm_artefactskit" and next(bag, "itm_artefactskit") == nil and bag.itm_artefactskit == 1,
+  "one Artefacts Melter and nothing else")
+assert(not offered("wotm_prophet_meet"), "the melter is given once")
 
 -- He gives every later main quest, so he must exist, be found by the marker and stay alive.
 local npc = read("configs/misc/squad_descr/squad_descr_wotm.ltx")
