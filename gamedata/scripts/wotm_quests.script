@@ -9,12 +9,6 @@ function call_prophet()
 	task_manager.get_task_manager():give_task("wotm_seek_the_prophet", get_story_object_id("lider_monolith_haron"))
 end
 
-function meet_prophet()
-	give_info("wotm_prophet_met")
-	alife_create_item("itm_artefactskit", db.actor)
-	news_manager.relocate_item(db.actor, "in", "itm_artefactskit", 1)
-end
-
 function on_game_start()
 	-- GAMMA's ballistics apply damage themselves, past the logic's invulnerable flag
 	if grok_bo and grok_bo.invincible_npcs_sections then

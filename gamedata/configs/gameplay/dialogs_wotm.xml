@@ -25,7 +25,7 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_meet_1</text>
-				<action>wotm_quests.meet_prophet</action>
+				<give_info>wotm_prophet_met</give_info>
 			</phrase>
 		</phrase_list>
 	</dialog>

@@ -1,11 +1,10 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quest 0 against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and the
--- Prophet's melter is given once. The game skips a misspelled name silently, so every name is followed to its file.
+-- Plays quest 0 against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and meeting
+-- him ends the quest. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
-local info, story, faction, spawned, tasks, bag = {}, true, "monolith", {}, {}, {}
+local info, story, faction, spawned, tasks = {}, true, "monolith", {}, {}
 local env = setmetatable({
-  db = {actor = "actor"},
   IsStoryMode = function() return story end,
   get_actor_true_community = function() return faction end,
   give_info = function(i) info[i] = true end,
@@ -13,8 +12,6 @@ local env = setmetatable({
   alife_create = function(sec, pos) table.insert(spawned, sec .. "@" .. pos) end,
   get_story_object_id = function(sid) return sid end,
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
-  alife_create_item = function(sec, owner) assert(owner == "actor"); bag[sec] = (bag[sec] or 0) + 1 end,
-  news_manager = {relocate_item = function() end},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
@@ -36,6 +33,7 @@ local function talk(id)
     local phrase = assert(d:match('<phrase id="' .. n .. '">(.-)</phrase>'), id .. " phrase " .. n)
     has_text(phrase:match("<text>([%w_]+)"))
     for f in phrase:gmatch("<action>wotm_quests%.([%w_]+)") do env[f]() end
+    for i in phrase:gmatch("<give_info>([%w_]+)") do info[i] = true end
     n = phrase:match("<next>(%d+)")
   end
 end
@@ -62,9 +60,7 @@ assert(done and not info[done], "still open before the meeting")
 
 talk("wotm_prophet_meet")
 assert(info[done], "the meeting completes the quest")
-assert(next(bag) == "itm_artefactskit" and next(bag, "itm_artefactskit") == nil and bag.itm_artefactskit == 1,
-  "one Artefacts Melter and nothing else")
-assert(not offered("wotm_prophet_meet"), "the melter is given once")
+assert(not offered("wotm_prophet_meet"), "he introduces himself once")
 
 -- He gives every later main quest, so he must exist, be found by the marker and stay alive.
 local npc = read("configs/misc/squad_descr/squad_descr_wotm.ltx")
