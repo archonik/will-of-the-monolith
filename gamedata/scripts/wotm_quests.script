@@ -170,8 +170,9 @@ local ATTACK = { -- a half circle around the entrance: one squad of every wave a
 	{ 400.1371, -0.0010, -224.8975, 177091, 3154 },
 	{ 267.6382, -0.0006, -42.4256, 112737, 3189 },
 }
--- The last number turns it, in radians: a model at 0 faces -z, Hideout Furniture turns it towards the player like this
-local DEVICE = { "wotm_regenerator_device", 396.0031, -0.0028, 14.2724, 175518, 3193, -1.2115 }
+-- The mark, 30 cm further from the wall behind it. The last number turns it, in radians: at 0 it faces -z, here -x, away
+-- from the wall
+local DEVICE = { "wotm_regenerator_device", 395.7031, -0.0028, 14.2724, 175518, 3193, -math.pi / 2 }
 local WAVES = 4
 local START_RADIUS = 40
 local LEAVE_RADIUS, LEAVE_TIME = 150, 30000
