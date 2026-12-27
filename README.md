@@ -1,8 +1,17 @@
 # The Will of the Monolith
 
-Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far only the
-Regenerator recipes, without the quest that will switch them on. The design is in
+Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
+quest, and the Regenerator recipes without the quest that will switch them on. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
+
+## Quest 0: Seek the Prophet
+
+Charon, in the basement of the Palace of Culture, always has the line for a story-mode Monolith player. It places the
+Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it and hands over the starter
+kit: 1 Basic Tools, 2 Artefacts Melters and 20,000 RU. He stays there for the later quests.
+
+`gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
+The file layout follows iTheon's New Tasks. Not tested in game yet.
 
 ## Regenerator recipes
 
@@ -55,5 +64,5 @@ wotm_give("mutant_part_brain_burer")
 ## Check
 
 ```bash
-nix-shell -p luajit --command 'luajit test/check.lua'
+nix-shell -p luajit --command 'luajit test/check.lua && luajit test/quests.lua'
 ```

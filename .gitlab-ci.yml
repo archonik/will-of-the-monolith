@@ -16,6 +16,7 @@ check:
   script:
     - apk add --no-cache luajit
     - luajit test/check.lua
+    - luajit test/quests.lua
 
 build:
   stage: build
