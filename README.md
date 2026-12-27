@@ -4,6 +4,9 @@ Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith star
 two quests. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
+Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
+supported yet either.
+
 ## Quest 0: Seek the Prophet
 
 Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
@@ -38,7 +41,8 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
 otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith fails the open quest.
+Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith, and
+finding a dropped plan again after some hours.
 
 ## Regenerator recipes
 
