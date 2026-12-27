@@ -3,7 +3,8 @@
 -- the recipes are a quest reward, and a leftover or reordered entry would show in every player's game.
 local function read(path) local f = assert(io.open(path)); local s = f:read("*a"); f:close(); return s end
 
-local info, released, message = {}, nil, nil
+local info, released, message, parchment = {}, nil, nil, nil
+local Parchment = {LoadRecipes = function(self) table.insert(self.recipes, {sec = "gamma"}) end}
 local UI = {}
 function UI:ListRecipes() self.listed = (self.listed or 0) + 1 end
 
@@ -13,6 +14,11 @@ local env = setmetatable({
   alife_release = function(obj) released = obj end,
   actor_menu = {set_msg = function(_, s) message = s end},
   game = {translate_string = function(s) return s end},
+  hide_hud_inventory = function() end,
+  item_recipe = {UIRecipe = Parchment, start = function(sec)
+    parchment = {recipes = {}, section = sec}
+    Parchment.LoadRecipes(parchment)
+  end},
   ui_workshop = {UIWorkshopCraft = UI},
   -- as in G.A.M.M.A. Arti Recipes Overhaul: only 6, 8 or 10 fields (2 to 4 ingredients), others are dropped silently
   workshop_autoinject = {add_recipe = function(recipes, tab, t, ach, sec)
@@ -39,16 +45,19 @@ local TECH, ART, REG = "wotm_regenerator_technical", "wotm_regenerator_artifact"
 
 assert(shown() == "a b c", "nothing of ours before the quest")
 assert(ui.listed == 1, "GAMMA's own ListRecipes still runs")
-local function read_item(sec)
+local function read_item(sec, on_parchment)
   local obj = {section = function() return sec end}
   env.read_plans(obj)
   assert(released == obj and message == "st_wotm_plans_read", "reading uses the plans up and says so")
+  local s = {}
+  for i, r in ipairs(parchment.recipes) do s[i] = r.sec .. " " .. #r end
+  assert(table.concat(s, " ") == "gamma 0 " .. on_parchment, "the parchment shows these plans' recipes with their ingredients")
 end
 info.wotm_regenerator_active = true
 assert(shown() == "a b c", "the quest alone teaches nothing")
-read_item("wotm_plans_technical")
+read_item("wotm_plans_technical", TECH .. " 4")
 assert(shown() == "a b c " .. TECH, "the Monolith's half of the plans: technical part only")
-read_item("wotm_plans_artifact")
+read_item("wotm_plans_artifact", ART .. " 4 " .. REG .. " 2")
 local all = table.concat({"a b c", TECH, ART, REG}, " ")
 assert(shown() == all, "the found half unlocks the artifact part and the assembly")
 assert(shown() == all, "reopening the workshop adds nothing twice")

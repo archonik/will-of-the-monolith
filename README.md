@@ -15,7 +15,8 @@ portion `wotm_regenerator_active`):
 | `wotm_plans_artifact` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
 | `wotm_plans_artifact` | Regenerator Prototype | both parts |
 
-The plans are items with a Read action, which uses them up and sets the info portion of the same name.
+The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
+recipe parchment with their recipes.
 
 `gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds the lines with
 `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.

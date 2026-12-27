@@ -20,14 +20,26 @@ for _, r in ipairs(RECIPES) do ours[r.sec] = true end
 
 -- use1_action_functor of the plans: the info portion is named after the item
 function read_plans(obj)
-	give_info(obj:section())
+	local sec = obj:section()
+	give_info(sec)
 	alife_release(obj)
+	hide_hud_inventory()
+	item_recipe.start(sec)
 	actor_menu.set_msg(1, game.translate_string("st_wotm_plans_read"), 4)
 end
 
 function on_game_start()
 	local add_recipe = workshop_autoinject.add_recipe
 	local list_recipes = ui_workshop.UIWorkshopCraft.ListRecipes
+	local load_recipes = item_recipe.UIRecipe.LoadRecipes
+
+	-- the parchment that opens on reading a recipe
+	function item_recipe.UIRecipe:LoadRecipes()
+		load_recipes(self)
+		for _, r in ipairs(RECIPES) do
+			if r.plans == self.section then add_recipe({ self.recipes }, 1, r.craft, 0, r.sec) end
+		end
+	end
 
 	-- runs every time the craft tab is opened or refreshed
 	function ui_workshop.UIWorkshopCraft:ListRecipes()
