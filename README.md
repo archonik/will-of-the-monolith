@@ -31,6 +31,18 @@ recipe parchment with their recipes.
 `gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and the parchment's `LoadRecipes`, and adds
 the lines with `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.
 
+## AK-12 "Monolith's Light"
+
+GAMMA still has this rifle (`wpn_ak12_custom_mono_kit`), but its scope is broken and the laser settings do nothing. The
+mod gives it a repaired first-person model, `gamedata/meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf`, and 3DSS's
+scope settings in `mod_system_wotm_ak12.ltx`. `tools/ak12.py` builds the model from an installed GAMMA: the old rifle from
+Boomsticks and Sharpsticks (Mich), the scope lens and the green laser from 3DSS for GAMMA. Ask both authors before a
+public release. Nothing hands the rifle out yet; it is meant as quest 3's reward. To try it, in the Execute box:
+
+```lua
+alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
+```
+
 ## Install
 
 Copy `gamedata` into `GAMMA/mods/The Will of the Monolith` (or install the release zip in MO2) and enable it. It
