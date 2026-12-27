@@ -180,7 +180,7 @@ assert(not squads.wotm_snork_1, "no mutants while the player fights at the ecolo
 actor_pos = vec(359.5, 27.5, -320.9)
 step() step()
 local groups = {}
-for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1", "wotm_snork_2", "wotm_snork_3", "wotm_snork_4", "wotm_psysucker_1"}) do
+for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1", "wotm_snork_2", "wotm_snork_3", "wotm_snork_4"}) do
   local s = assert(squads[sec], sec .. " waits inside")
   local kind = sec:match("wotm_(%a+)_")
   assert(#s.npcs == 2, sec .. ": two at every mark")

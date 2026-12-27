@@ -24,7 +24,7 @@ Prophet, saved, and loaded again.
 | When | What appears |
 |---|---|
 | the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
-| the player goes past them, within 90 m of the middle of the factory | 4 bloodsuckers, 8 snorks and 2 psysuckers, a pair around each of 7 spots inside |
+| the player goes past them, within 90 m of the middle of the factory | 4 bloodsuckers and 8 snorks, a pair around each of 6 spots inside |
 | both halves are picked up | 4 UNISG on patrol at the way out |
 
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
@@ -38,8 +38,6 @@ otherwise send it to one of its smart terrains.
 
 Both parts were played in game on 2026-12-27. Still to check in game:
 
-- part 1 again: 30,000 RU, the melter and the assembly plans arrive, both plans are marked on the map until picked up, a pair of mutants
-  waits at each spot
 - the recipes are gone from the workshop after part 2
 - leaving the Monolith fails the open quest
 
