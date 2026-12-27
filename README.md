@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
 Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
-two quests. The design is in
+three quests. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -24,6 +24,8 @@ Prophet, saved, and loaded again.
    assembly plans.
 2. The Regenerator: build the prototype and bring it to him, for 20,000 RU and an "Apocalypse" Helmet.
 
+Each of the two payments, and the one for quest 2, also brings 150 goodwill with the Monolith and 150 with Sin.
+
 | When | What appears |
 |---|---|
 | the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
@@ -43,6 +45,36 @@ otherwise send it to one of its smart terrains.
 
 Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith, and
 finding a dropped plan again after some hours.
+
+## Quest 2: The Raid
+
+The Prophet sends the player to the main entrance of the CNPP. One minute after they arrive, the army attacks. The
+soldiers run to the player and fight every enemy they see on the way:
+
+| Wave | Soldiers |
+|---|---|
+| 1 | 16 experienced |
+| 2 | 16 veterans |
+| 3 | 4 masters, 12 veterans |
+| 4 | 4 legends, 12 masters |
+
+Every wave is four squads of four, one at each of four spots in a half circle 125 to 230 m around the entrance. Three
+pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
+there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 200 m from the entrance, or to another
+level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid,
+and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the older AK-12
+(`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
+
+The Regenerator stands inside the entrance, from the player's first visit on, and stays after the raid. Within 10 m of it the
+player heals at twice the campfire's rate, unless they were hurt in the last 5 seconds: with
+[campfire-regen](https://git.bolicek.cz/stalker/campfire-regen) twice its options (health, limbs, psi; not its permanent
+pre-heal), without it twice GAMMA's health rate. Every 30 seconds near it bring a jolt to the head: ringing ears, a short shake and blur, and a
+little psi damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
+
+GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
+GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`).
+Played in game on 2026-12-27 from the Prophet to his payment, with the healing, the blocked psi storm, the returned goodwill and
+both ways of leaving, on foot and through the entrance of the CNPP.
 
 ## Regenerator recipes
 
@@ -81,7 +113,7 @@ own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has 
 the pictures are centred, the shots land where they aim and the zoom works. The red dots are still the old ones, whose
 reticle can't be changed.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifles out yet: the CNPP raid (quest 2) is meant to pay the older AK-12, X-16 (quest 3) the Tactical Kit that turns it into this one. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3, not built yet) is meant to pay the Tactical Kit that turns it into this one. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)

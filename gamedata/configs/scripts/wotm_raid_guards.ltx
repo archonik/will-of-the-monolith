@@ -1,0 +1,16 @@
+; Three pairs of Monolith guards at the entrance of the CNPP, two outside and one inside; the leader stands on the spot
+[logic]
+active = {=check_squad_name(wotm_raid_guards_outside1)} beh@outside1, {=check_squad_name(wotm_raid_guards_outside2)} beh@outside2, beh@inside
+
+[beh@base]
+target = {!is_squad_commander} commander, waypoint
+walk_dist = 500
+
+[beh@outside1]:beh@base
+pt1 = 600000,guard | pos:378.1364,-0.0012,-28.8724 look:378.7301,-0.0012,-29.6771
+
+[beh@outside2]:beh@base
+pt1 = 600000,guard | pos:435.4443,-0.1028,-40.2002 look:436.2413,-0.1028,-40.8041
+
+[beh@inside]:beh@base
+pt1 = 600000,guard | pos:387.3612,0.3752,25.5927 look:387.5786,0.3752,24.6166

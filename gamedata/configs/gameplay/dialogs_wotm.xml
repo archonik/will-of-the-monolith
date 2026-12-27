@@ -80,4 +80,36 @@
 			</phrase>
 		</phrase_list>
 	</dialog>
+
+	<dialog id="wotm_prophet_raid">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_regenerator_done</has_info>
+		<dont_has_info>wotm_raid_given</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_raid_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_raid_1</text>
+				<action>wotm_quests.start_raid</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_raid_won">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_raid_won</has_info>
+		<dont_has_info>wotm_raid_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_raid_won_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_raid_won_1</text>
+				<action>wotm_quests.finish_raid</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
 </game_dialogs>

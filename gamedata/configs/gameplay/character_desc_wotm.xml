@@ -18,6 +18,8 @@
 		<actor_dialog>wotm_prophet_plans</actor_dialog>
 		<actor_dialog>wotm_prophet_plans_read</actor_dialog>
 		<actor_dialog>wotm_prophet_deliver</actor_dialog>
+		<actor_dialog>wotm_prophet_raid</actor_dialog>
+		<actor_dialog>wotm_prophet_raid_won</actor_dialog>
 		<actor_dialog>actor_break_dialog</actor_dialog>
 	</specific_character>
 </xml>

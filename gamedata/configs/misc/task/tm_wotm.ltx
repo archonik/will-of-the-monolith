@@ -24,3 +24,13 @@ descr = {=actor_has_item(wotm_regenerator)} st_wotm_regenerator_quest_deliver, s
 target = {=actor_has_item(wotm_regenerator)} wotm_prophet
 status_functor = wotm_monolith_only
 condlist_0 = {+wotm_regenerator_done} complete
+
+[wotm_raid_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_raid_quest_name
+descr = {+wotm_raid_won} st_wotm_raid_quest_return, {+wotm_raid_started} st_wotm_raid_quest_defend, st_wotm_raid_quest_go
+target_functor = wotm_raid_target
+status_functor = wotm_raid_step
+condlist_0 = {+wotm_raid_done} complete
+on_fail = %+wotm_raid_lost%

@@ -1,8 +1,9 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 and 1 against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
--- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype. The game skips a misspelled name silently, so every name is followed to its file.
+-- Plays quests 0 to 2 against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
+-- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
+local psi_storm_started
 local info, story, faction, spawned, tasks = {}, true, "monolith", {}, {}
 local env = setmetatable({
   IsStoryMode = function() return story end,
@@ -14,6 +15,7 @@ local env = setmetatable({
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
   has_alife_info = function(i) return info[i] or false end,
   RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {},
+  psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
@@ -84,7 +86,10 @@ for _, f in ipairs({"dialogs_wotm", "npc_profile_wotm", "character_desc_wotm"}) 
 -- Quest 1: The Regenerator. Its spots are on Jupiter, and level vertices of another level would be wrong.
 local squads, released, item_at, given, money = {}, {}, {}, {}, 0
 local ini, inv, level_name, actor_pos = read("configs/misc/squad_descr/squad_descr_wotm.ltx"), {}, "pripyat", nil
-local function field(sec, key) return ini:match("%[" .. sec .. "%][^%[]-\n" .. key .. " = ([^\n]+)") end
+local function field(sec, key) -- also from the section it inherits
+  local parent, body = ini:match("%[" .. sec .. "%]:?([%w_]*)([^%[]*)")
+  return body and (body:match("\n" .. key .. " = ([^\n]+)") or field(parent, key))
+end
 local function vec(x, y, z)
   return {x = x, y = y, z = z, distance_to = function(a, b) return math.sqrt((a.x-b.x)^2 + (a.y-b.y)^2 + (a.z-b.z)^2) end}
 end
@@ -98,17 +103,18 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == "jupiter" and lvid and gvid, sec .. " is placed on Jupiter")
+  assert(level_name == (sec:find("^wotm_raid") and "l12_stancia" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return end
   next_id = next_id + 1
   local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
-  function squad:add_new_member_forced(npc, _, v) table.insert(self.npcs, {object = {section = npc, team = 0, squad = 0}}); table.insert(self.at, v) end
+  function squad:add_new_member_forced(npc, _, v) table.insert(self.npcs, {object = {section = npc, team = 0, squad = 0, id = self.id * 100 + #self.npcs, position = self.pos,
+    section_name = function() return npc end, alive = function(o) return not o.dead end, set_rank = function(o, rank) o.rank = rank end}}); table.insert(self.at, v) end
   function squad:squad_members() local i = 0; return function() i = i + 1; return self.npcs[i] end end
   assert(not squads[sec], sec .. " comes once")
   squads[sec] = squad
   return squad
 end
-env.ini_sys = {r_string_ex = function(_, sec, key) return field(sec, key) end}
+env.ini_sys = {r_string_ex = function(_, sec, key) return field(sec, key) end, r_float_ex = function(_, sec, key) return tonumber(field(sec, key)) end}
 env.parse_names = function(s) local t = {}; for n in s:gmatch("[%w_]+") do t[#t + 1] = n end; return t end
 env.change_team_squad_group = function(o, _, _, group) o.group = group end
 env.disable_info = function(i) info[i] = nil end
@@ -116,6 +122,10 @@ env.get_story_se_item = function(sec) assert(item_at[sec], sec .. " exists"); re
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
 env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
+local goodwill, told = {monolith = 0, greh = 0}, 0
+env.game_relations = {change_factions_community_num = function(c, id, n) assert(id == 0); goodwill[c] = goodwill[c] + n end}
+env.dialogs_mlr = {show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end}
+local function liked(times) return goodwill.monolith == times * 150 and goodwill.greh == times * 150 and told == times * 2 end
 env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); given[#given + 1] = sec end
 env.news_manager = {relocate_item = function() end}
 env.alife_release = function(o) released[o:section()] = true end
@@ -126,6 +136,7 @@ env.ResetTimeEvent = function(_, act) assert(events[act], act .. " goes on") end
 env.release_item_manager = {unmark_item = function(id) kept[id] = true end}
 local function item(sec) return {section = function() return sec end} end
 env.db = {actor = {
+  id = function() return 0 end,
   object = function(_, sec) return inv[sec] end,
   position = function() return actor_pos end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
@@ -230,6 +241,7 @@ inv.wotm_regenerator = nil
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_plans_read")
 assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "itm_artefactskit wotm_plans_assembly", "30,000 RU, the melter for the Battery and the third plans")
+assert(liked(1), "150 goodwill with the Monolith and with Sin for the plans")
 assert(not offered("wotm_prophet_plans_read"), "paid once")
 assert(info.wotm_regenerator_active, "the recipes stay for part 2")
 
@@ -245,10 +257,201 @@ assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
 assert(money == 50000 and #given == 3 and given[3] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
+assert(liked(2), "and for the Regenerator")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_plans"), "once")
 
+-- Quest 2: The Raid
+local now, health, hud, army, saved, psy = 0, 1, nil, -500, {}, 1
+env.time_global = function() return now end
+env.arszi_psy = {get_psy_health = function() return psy end, change_psy_health = function(d) psy = psy + d end}
+env.sound_object = setmetatable({s2d = 0}, {__call = function() return {play_no_feedback = function() end} end})
+local jolts = 0
+env.level.add_pp_effector = function() jolts = jolts + 1 end
+env.level.add_cam_effector = function() end
+local device, device_data
+env.placeable_furniture = {create_object = function(sec, pos, rot, lvid, gvid) assert(not device, "one Regenerator"); device = {sec = sec, pos = pos, lvid = lvid}; return 77 end}
+env.hf_obj_manager = {update_data = function(id, d) assert(id == 77); device_data = d end}
+local healed, limbs, options = 0, {}, nil
+env.zzz_player_injuries = {maxhp = {head = 10, torso = 20}, health = {head = 9, torso = 5}}
+env.utils_obj = {save_var = function(_, k, v) limbs[k] = v end}
+env.db.actor.change_health = function(_, h) healed = healed + h end
+env.db.actor.bleeding = 0
+env.actor_menu = {set_msg = function(_, s) has_text(s); hud = s end}
+env.game = {translate_string = function(s) has_text(s); return s end}
+env.news_manager.send_tip = function(_, s) hud = s end
+env.relation_registry = {community_goodwill = function(c, id) assert(c == "army" and id == 0); return army end, set_community_goodwill = function(c, id, n) assert(c == "army" and id == 0); army = n end}
+env.save_var = function(_, k, v) saved[k] = v end
+env.load_var = function(_, k, d) return saved[k] or d end
+env.get_story_se_object = function(sec) return squads[sec] end
+env.get_story_object_id = function(sec) return (sec == "wotm_prophet" or squads[sec]) and sec end
+env.SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost4 = {id = "gate"}
+env.db.actor.set_health_ex = function(_, h) health = h end
+
+info.wotm_regenerator_done = nil
+assert(not offered("wotm_prophet_raid"), "quest 1 comes first")
+local factory = squads
+info.wotm_regenerator_done, squads = true, {}
+talk("wotm_prophet_raid")
+assert(tasks[4] == "wotm_raid_quest<wotm_prophet" and not offered("wotm_prophet_raid"), "the Prophet sends the player once")
+open("wotm_raid_quest")
+local raid = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the raid runs")
+target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows the raid")
+local storm_running = false
+env.level.get_time_factor = function() return 6 end
+env.xr_conditions = {surge_started = function() return storm_running end}
+local function surge() -- whether an emission and a psi storm may start
+  local f = {allow = true}; callbacks.on_before_surge(f)
+  local storm; local m = setmetatable({skip_psi_storm = function(s) assert(s.game_time_factor == 6); storm = false end}, {__index = env.psi_storm_manager.CPsiStormManager})
+  psi_storm_started = function() storm = true end
+  m:start()
+  assert(storm == f.allow, "psi storms are treated like emissions")
+  return storm
+end
+local function count(what) local n = 0; for sec in pairs(squads) do if sec:find(what) then n = n + 1 end end; return n end
+
+level_name, actor_pos = "pripyat", vec(387, 0, -1)
+assert(raid() == nil and not next(squads) and target() == "gate" and text() == "st_wotm_raid_quest_go", "the marker leads to the gate")
+level_name, actor_pos = "l12_stancia", vec(918, 0, -412) -- where the road from Pripyat arrives
+now = now + 100000
+raid(); now = now + 100000
+assert(raid() == nil and not info.wotm_raid_started and count("_%d_%d") == 0 and surge(), "no soldiers before the player is at the gate, however long it takes")
+assert(target() == "wotm_raid_guards_inside", "the marker leads to the entrance")
+for _, post in ipairs({"outside1", "outside2", "inside"}) do
+  local s = squads["wotm_raid_guards_" .. post]
+  assert(#s.npcs == 2, "two guards " .. post)
+  assert(s.npcs[1].object.section == "wotm_raid_guard_master", "one of them a master")
+end
+actor_pos = nil
+for x in read("scripts/wotm_quests.script"):gmatch("local GATE = vector%(%):set%(([^)]+)%)") do local a, b, c = x:match("(%S+), (%S+), (%S+)"); actor_pos = vec(tonumber(a), tonumber(b), tonumber(c)) end
+local gate = actor_pos
+storm_running = true; raid()
+assert(not info.wotm_raid_started, "a storm that is already on ends first")
+storm_running = false; raid()
+assert(count("_%d_%d") == 0 and hud == "st_wotm_raid_coming" and text() == "st_wotm_raid_quest_defend" and not surge(), "a warning first, and no emission from now on")
+
+local ranks = {wotm_raid_experienced = {6000, 9999}, wotm_raid_veteran = {16000, 23999}, wotm_raid_master = {35000, 49999}, wotm_raid_legend = {50000, 1e9}} -- GAMMA's ladder
+local expected = {{wotm_raid_experienced = 16}, {wotm_raid_veteran = 16}, {wotm_raid_master = 4, wotm_raid_veteran = 12}, {wotm_raid_legend = 4, wotm_raid_master = 12}}
+local loadouts = read("configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx")
+local function soldiers(wave)
+  local all = {}
+  for n = 1, 4 do for _, m in ipairs(squads["wotm_raid_" .. wave .. "_" .. n].npcs) do all[#all + 1] = m.object end end
+  return all
+end
+raid()
+for wave = 1, 4 do
+  now = now + (wave == 1 and 59000 or 29000); raid()
+  assert(count("_%d_%d") == (wave - 1) * 4, "a minute before the first wave, 30 seconds before wave " .. wave)
+  now = now + 2000; raid(); raid()
+  assert(count("_%d_%d") == wave * 4 and hud == "st_wotm_raid_wave_" .. wave, "wave " .. wave .. " comes, once")
+  local all, kinds, places = soldiers(wave), {}, {}
+  for _, o in ipairs(all) do
+    kinds[o.section] = (kinds[o.section] or 0) + 1
+    local r = ranks[o.section]
+    assert(o.rank and o.rank >= r[1] and o.rank <= r[2], o.section .. " has the rank it is named for")
+    assert(loadouts:find("\n" .. o.section .. " = army_" .. o.section:match("_(%a+)$") .. "\n"), o.section .. " has the guns of that rank")
+  end
+  for kind, n in pairs(expected[wave]) do assert(kinds[kind] == n, "wave " .. wave .. ": " .. n .. " " .. kind) end
+  assert(#all == 16, "16 soldiers")
+  for n = 1, 4 do
+    local s = squads["wotm_raid_" .. wave .. "_" .. n]
+    assert(not places[s.lvid], "four squads, four places"); places[s.lvid] = true
+    local d = s.pos:distance_to(gate)
+    assert(d > 50 and d < 250, "they appear away from the gate, but near enough to fight")
+  end
+  assert(tostring(target()):match("^%d+$"), "the marker shows a soldier")
+  army = army - 100
+  if wave > 1 then for _, o in ipairs(soldiers(wave - 1)) do o.dead = true end end
+  for i = 1, 13 do all[i].dead = true end
+  for _ = 1, 2 do now = now + 200000; raid() end
+  assert(count("_%d_%d") == wave * 4, "3 left: no new wave")
+  all[14].dead = true; raid()
+end
+now = now + 200000
+assert(raid() == nil and not info.wotm_raid_won and not offered("wotm_prophet_raid_won"), "the last wave has to die to the last man")
+-- Leaving
+actor_pos = vec(gate.x, gate.y, gate.z - 190); raid()
+assert(hud ~= "st_wotm_raid_leaving", "190 m away is still at the entrance")
+actor_pos = vec(gate.x, gate.y, gate.z - 210)
+assert(raid() == nil and hud == "st_wotm_raid_leaving", "a warning first")
+now = now + 29000
+assert(raid() == nil and health == 1, "30 seconds to come back")
+actor_pos = gate; raid(); actor_pos = vec(gate.x, gate.y, gate.z - 210); raid()
+now = now + 29000
+assert(raid() == nil and health == 1, "coming back resets it")
+now = now + 2000
+assert(raid() == "fail" and health == 0 and hud == "st_wotm_raid_deserted", "a deserter dies")
+health, actor_pos = 1, gate; raid(); level_name = "pripyat"; raid(); now = now + 31000
+assert(raid() == "fail" and health == 0, "another level is no way out")
+health, level_name = 1, "l12_stancia"
+raid()
+
+for _, s in pairs(squads) do for _, m in ipairs(s.npcs) do m.object.dead = true end end
+raid()
+assert(info.wotm_raid_won and army == -500 and surge(), "the raid is beaten, its kills cost nothing with the army, emissions are back")
+assert(target() == "wotm_prophet" and text() == "st_wotm_raid_quest_return" and not info[quest_done], "back to the Prophet")
+level_name, actor_pos, now = "pripyat", vec(0, 0, 0), now + 100000
+assert(raid() == nil and raid() == nil and health == 1, "the player may leave now")
+money, given = 0, {}
+talk("wotm_prophet_raid_won")
+assert(info[quest_done] and money == 20000 and table.concat(given, " ") == "wpn_ak12_custom" .. (" ammo_5.45x39_fmj"):rep(6), "20,000 RU, the AK-12 and 90 rounds")
+assert(liked(3), "and for the raid")
+assert(not offered("wotm_prophet_raid_won"), "paid once")
+local posts = read("configs/scripts/wotm_raid_guards.ltx")
+for _, post in ipairs({"outside1", "outside2", "inside"}) do
+  local s = squads["wotm_raid_guards_" .. post]
+  assert(posts:find("[beh@" .. post .. "]:beh@base\npt1 = 600000,guard | pos:" .. ("%.4f,%.4f,%.4f"):format(s.pos.x, s.pos.y, s.pos.z) .. " look:", 1, true), post .. ": the guards stand where they were placed")
+  assert(post == "inside" and posts:find(", beh@inside\n", 1, true) or posts:find("{=check_squad_name(wotm_raid_guards_" .. post .. ")} beh@" .. post .. ",", 1, true), post .. " is theirs")
+  for _, m in ipairs(s.npcs) do assert(field(m.object.section, "custom_data") == "scripts\\wotm_raid_guards.ltx", m.object.section .. " knows where") end
+end
+assert(read("configs/scripts/wotm_raid_army.ltx"):find("\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "the soldiers come for the player")
+for wave = 1, 4 do for _, o in ipairs(soldiers(wave)) do assert(field(o.section, "custom_data") == "scripts\\wotm_raid_army.ltx", o.section .. " knows it") end end
+for sec, s in pairs(squads) do s.scripted_target = nil; s.section_name = function() return sec end; callbacks.squad_on_update(s) end -- an emission ended
+local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}; callbacks.squad_on_update(other)
+assert(not other.scripted_target, "GAMMA's squads are left alone")
+for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
+for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+info.wotm_raid_won, faction = nil, "stalker"
+assert(raid() == "fail" and health == 1, "leaving the Monolith fails the raid too")
+assert(not surge(), "still on until the task notices")
+info[assert(quest:match("\non_fail = %%%+([%w_]+)%%\n"), "failing is recorded")] = true
+assert(surge(), "a lost raid doesn't hold emissions back for good")
+faction, squads = "monolith", factory
+
+-- The Regenerator inside the entrance
+assert(device.sec == "wotm_regenerator_device" and device_data.is_world_obj and device_data.is_on, "it is on, and nobody can take it")
+assert(device.pos:distance_to(gate) < 40, "it stands inside the entrance")
+local body = assert(read("configs/items/items/items_wotm.ltx"):match("%[" .. device.sec .. "%]\n([^%[]+)"), "the Regenerator exists")
+assert(body:find("placeable\\light_altar.ogf", 1, true) and not body:find("item_section") and not body:find("ui_on"), "nobody can take or switch it")
+local function stay(seconds) for _ = 1, seconds do now = now + 1000; callbacks.actor_on_update() end end
+local function near(x) return math.abs(x) < 1e-6 end
+level_name, actor_pos = "l12_stancia", vec(device.pos.x + 11, device.pos.y, device.pos.z)
+healed, jolts, psy = 0, 0, 1
+stay(100)
+assert(healed == 0 and jolts == 0, "nothing 11 m away")
+actor_pos = vec(device.pos.x + 9, device.pos.y, device.pos.z)
+stay(10)
+assert(near(healed - 10 * 0.004) and not next(limbs), "without campfire-regen: twice GAMMA's campfire, health only")
+stay(19); assert(jolts == 0, "30 seconds first")
+stay(3); assert(jolts == 1 and near(psy - 0.95), "then a jolt, with a little psi damage")
+stay(30); assert(jolts == 2, "every 30 seconds")
+stay(20); actor_pos = vec(0, 0, 0); stay(20); actor_pos = vec(device.pos.x + 9, device.pos.y, device.pos.z)
+jolts = 0; stay(25); assert(jolts == 0, "stepping away starts the 30 seconds again")
+psy = 0.5; stay(300); assert(psy == 0.5, "it never kills")
+env.cozy_campfire_mcm = {get_config = function(k) return ({health_regen = 0.03, limb_regen = 0.1, psy_regen = 0.01})[k] end}
+healed, psy = 0, 0.2
+stay(5)
+assert(near(healed - 5 * 0.06) and near(psy - 0.3), "with campfire-regen: twice its options")
+assert(limbs["health.head"] == 10 and limbs["health.torso"] == 6, "limbs too, up to their maximum")
+healed = 0; callbacks.actor_on_before_hit(); stay(4)
+assert(healed == 0, "no healing within 5 seconds of a hit")
+stay(1); assert(healed > 0, "then it goes on")
+env.db.actor.bleeding, healed = 0.1, 0; stay(20); assert(healed == 0, "bleeding is damage too")
+env.db.actor.bleeding = 0
+local on = level_name; level_name = "pripyat"; stay(20); assert(healed == 0, "only at the CNPP"); level_name = on
+
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.
+open("wotm_regenerator_quest")
 local first = env.task_status_functor[task:match("%[wotm_seek_the_prophet%][^%[]-\nstatus_functor = ([%w_]+)")]
 assert(step() == nil and first() == nil, "a Monolith keeps his quests")
 assert(quest:match("\nstatus_functor = ([%w_]+)") == "wotm_monolith_only", "part 2 fails the same way")
