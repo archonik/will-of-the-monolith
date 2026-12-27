@@ -28,10 +28,12 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save, before the plans became items: the recipes appear, craft, and go when the
-info portions are removed. Not tested yet: reading the plans, and loading a save made with the recipes on. Until the
-quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a time. It
-needs debug mode (`-dbg`).
+Tested on 2026-12-27 on a new Monolith save: reading the plans opens the parchment and adds the recipes, and they survive
+saving and loading. Crafting, and the recipes going when the quest ends, were tested before the plans became items.
+
+Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
+time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
+console command `flush` writes the log to disk while the game runs.
 
 ```lua
 give_info("wotm_regenerator_active")
