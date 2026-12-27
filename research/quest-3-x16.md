@@ -61,12 +61,12 @@ A rebuild from the local SPT install stays possible: SPT has the AK-12 and its p
 
 `wpn_ak12_custom` is the CNPP raid's reward (user, 2026-12-27), so its scopes have to work. In game all its magnified scopes showed the old black overlay (user, 2026-12-27): none of the models had a 3DSS lens. `tools/ak12.py` now puts one into each of the ten:
 
-- ACOG, CQBSS, PN23, March F and Gauss sight: 3DSS has the same scope at another size
+- ACOG, CQBSS, PN23, March F and Gauss sight: 3DSS has the same scope, all but the PN23 at another size
 - SpecterDR: the same, with parts reworked, so it is fitted by the points that agree
 - CQBSS with red dot: the old model turns the scope in its mount, so the lens is placed by the old glass
 - SUSAT: no twin, so it is 3DSS's whole scope
 
-The aim positions are calculated. The red dots of this rifle (16 models) give the gun's place while aiming to within 0.6 mm; the old scope positions tilted it by up to 2.6 degrees, which the overlay hid. The eye's distance follows 3DSS's AK-12 M1, measured from the Monolith's Light's ACOG (58 mm). Tried in game on 2026-12-27: centred, on target, zoom works.
+The aim positions are calculated. The red dots of this rifle (16 models) give the gun's place while aiming to within 0.6 mm; the old scope positions tilted it by up to 2.6 degrees, which the overlay hid. The eye's distance follows 3DSS's AK-12 M1, measured from the Monolith's Light's ACOG (58 mm); the Gauss sight is closer (46 mm), because its lens is smaller than the M1's. Tried in game on 2026-12-27: centred, on target, zoom works.
 
 The 16 red dots draw their reticle with an old shader (`lfo_light_dot_weapons`), so it can't be swapped (seen on the EOTech XPS3, always green). 3DSS has the same sight with a swappable one for 11: EOTech 552 and XPS3, C-More, OKP-2, AC10632, Docter, Mepro, Aimpoint T1 (high and low), CompM4s, Kemper. No match by name and shape yet for Aimpoint PRO, EKP-8-18, DeltaPoint, RMR and Rakurs.
 
@@ -80,6 +80,8 @@ Read from the files on 2026-12-27, not tried. The AUG has two kits: Spectre flip
 Editing by hand works too: blender-xray (PavelBlend, 2.47.0) lists import and export for `.ogf` and `.omf`. The bones and their names have to stay as they are, because GAMMA's hand animations use them.
 
 ### With GOAT
+First check all of this rifle's models and animations again (user, 2026-12-27): GOAT may make the red dots' repair above needless.
+
 
 GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not tried) puts attachments on rails instead of building them into the model. It fits the kit well:
 

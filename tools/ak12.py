@@ -91,7 +91,7 @@ def resized(header, points):  # the box and the sphere that the game culls by
 def moved(mesh, scale, shift):
     v = vertices(mesh)
     v["pos"] = v["pos"] * scale + shift
-    v["bone"] = body
+    v["bone"] = 0  # wpn_body, see save()
     parts = dict(mesh)
     parts[HEADER] = resized(parts[HEADER], v["pos"])
     parts[VERTICES] = parts[VERTICES][:8] + v.tobytes()
@@ -143,6 +143,7 @@ def donated(name):  # 3DSS's meshes, and among them the lens
 
 
 def save(name, rifle, kept):
+    assert bones(rifle)[0] == "wpn_body"
     parts = dict(rifle)
     corners = [np.frombuffer(h, "<f4", 6, 4).reshape(2, 3) for h in [parts[HEADER]] + [dict(m)[HEADER] for m in kept]]
     parts[HEADER] = resized(parts[HEADER], np.concatenate(corners))
@@ -165,7 +166,6 @@ def without_lens(meshes):
 
 for name, (donor, our_texture, their_texture) in SCOPES.items():
     rifle, meshes = load(RIFLE / f"wpn_ak12_custom_{name}_hud.ogf")
-    body = bones(rifle).index("wpn_body")
     theirs, lens = donated(donor)
     scale, shift = fit(positions(one(meshes, our_texture)), positions(one(theirs, their_texture)))
     save(f"wotm_ak12_{name}_hud.ogf", rifle, without_lens(meshes) + [moved(m, scale, shift) for m in lens])
@@ -173,18 +173,16 @@ for name, (donor, our_texture, their_texture) in SCOPES.items():
 theirs, lens = donated(M1 + "leupold")
 _, plain = load(RIFLE / "wpn_ak12_custom_leupold_hud.ogf")
 rifle, meshes = load(RIFLE / "wpn_ak12_custom_mark8_rmr_hud.ogf")
-body = bones(rifle).index("wpn_body")
 assert np.allclose(np.ptp(old_glass(meshes), 0), np.ptp(old_glass(plain), 0), atol=1e-4)
 scale, shift = fit(positions(one(plain, CQBSS)), positions(one(theirs, CQBSS)))
 shift = shift + middle(old_glass(meshes)) - middle(old_glass(plain))  # the same scope, turned in its mount
 save("wotm_ak12_mark8_rmr_hud.ogf", rifle, without_lens(meshes) + [moved(m, scale, shift) for m in lens])
 
-theirs, lens = donated(M1 + "acog")
+acog, acog_lens = donated(M1 + "acog")
 rifle, meshes = load(RIFLE / "wpn_ak12_custom_acog_hud.ogf")
-scale, shift = fit(positions(one(meshes, ACOG)), positions(one(theirs, ACOG)))  # from the M1's rail to ours
+scale, shift = fit(positions(one(meshes, ACOG)), positions(one(acog, ACOG)))  # from the M1's rail to ours
 
 rifle, meshes = load(RIFLE / "wpn_ak12_custom_susat_hud.ogf")
-body = bones(rifle).index("wpn_body")
 new, new_lens = donated(M1 + "susat")
 old = [one(meshes, "wpn_scope_susat"), one(meshes, "wpn_addon_scope_acog_mount")]
 scope = [one(new, "scope_susat_new"), one(new, "specterdr_black_diff")] + new_lens
@@ -192,8 +190,7 @@ save("wotm_ak12_susat_hud.ogf", rifle,
      [m for m in without_lens(meshes) if m not in old] + [moved(m, scale, shift) for m in scope])
 
 rifle, meshes = load(RIFLE / "wpn_ak12_custom_mono_kit_hud.ogf")
-body = bones(rifle).index("wpn_body")
-scale, shift = fit(positions(one(meshes, ACOG)), positions(one(theirs, ACOG)))
+scale, shift = fit(positions(one(meshes, ACOG)), positions(one(acog, ACOG)))
 _, ksg = load(DSS / "anomaly_weapons/wpn_ksg23/wpn_ksg23_acog_hud.ogf")
 old_beam = vertices(one(meshes, "wpn_pfx_laser_beam_green"))["pos"]
 beam, dot = one(ksg, "laserbeam_green"), one(ksg, "laserdot_green")
@@ -201,6 +198,7 @@ muzzle = vertices(one(meshes, "wpn_silencer_hexagon12"))["pos"]
 beam_at, dot_at = vertices(beam)["pos"], vertices(dot)["pos"]
 to_emitter = np.append((middle(old_beam) - middle(beam_at))[:2], old_beam[:, 2].min() - beam_at[:, 2].min())
 to_barrel = np.append((middle(muzzle) - middle(dot_at))[:2], 0)
-kept = [m for m in without_lens(meshes) if texture(m) not in ("wpn\\wpn_dot_green", "wpn\\wpn_pfx_laser_beam_green")]
-save("wotm_ak12_hud.ogf", rifle, kept + [moved(m, scale, shift) for m in lens]
+old_laser = [one(meshes, "wpn_dot_green"), one(meshes, "wpn_pfx_laser_beam_green")]
+kept = [m for m in without_lens(meshes) if m not in old_laser]
+save("wotm_ak12_hud.ogf", rifle, kept + [moved(m, scale, shift) for m in acog_lens]
      + [moved(beam, 1, to_emitter), moved(dot, 1, to_barrel)])

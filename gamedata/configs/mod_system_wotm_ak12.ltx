@@ -21,7 +21,7 @@ item_visual = dynamics\weapons\wotm_ak12\wotm_ak12_hud.ogf
 ; files, but 3DSS and the Weapon Pack hide both behind files of the same name. Also fixes the Monolith's Light and the AM-17
 ![wpn_ak12_custom_hud]
 !anm_shots_aim
-; second aim on every version, for night vision: the gun held at 45 degrees. The numbers are the rifle's own, from its scopes
+; second aim on every version, for night vision: the gun held at 45 degrees (the SpecterDR keeps its own, upright). The numbers are the rifle's own, from its scopes
 ; with a second sight on them
 aim_hud_offset_alt_pos      = -0.073, -0.0553, -0.03
 aim_hud_offset_alt_pos_16x9 = -0.073, -0.0553, -0.03
@@ -80,7 +80,8 @@ use_alt_aim_hud = true
 1icon_layer = kemper_x
 
 ; the magnified scopes: 3DSS's lens and zoom instead of the old black overlay. The models are built by tools/ak12.py. The aim
-; puts each lens in the middle of the view and the gun straight, at 3DSS's distance from the eye
+; puts each lens in the middle of the view and the gun straight, as far from the eye as on 3DSS's AK-12 M1 (the smaller Gauss
+; sight closer, to look as large)
 ![wpn_ak12_custom_acog]
 scope_texture         =
 scope_zoom_factor     = 42.86
@@ -161,6 +162,7 @@ aim_hud_offset_rot_16x9 = -0.0137, -0.0263, 0
 
 ![wpn_ak12_custom_pn23]
 scope_texture         =
+nv_scope_status       = 0 ; the old night-vision overlay; the new lens has its own
 scope_zoom_factor     = 20
 scope_dynamic_zoom    = on
 ![wpn_ak12_custom_pn23_hud]
