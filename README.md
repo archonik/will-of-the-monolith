@@ -28,8 +28,8 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: reading the plans opens the parchment and adds the recipes, and they
-survive saving and loading. Crafting, and the recipes going when the quest ends, were tested before the plans became items.
+Tested on 2026-12-27 on a new Monolith save: reading the plans (from the menu or by double-click) opens the
+parchment and adds the recipes; they survive saving and loading, craft, and go when the quest's info portion is removed.
 
 Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
 time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
