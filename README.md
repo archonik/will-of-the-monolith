@@ -65,6 +65,24 @@ prototype and the Technical Part also use the psi-light model of GAMMA's `245- H
 `gamedata/textures/ui/ui_wotm.dds` holds their icons, edited from the psi-light icon of Hideout Furniture (Aoldri) and the
 bloodsucker heart icon of New mutants icons parts (TDLemon). Ask both authors before a public release.
 
+## AK-12 "Monolith's Light"
+
+GAMMA still has this rifle (`wpn_ak12_custom_mono_kit`), but its scope is broken and the laser settings do nothing. The
+mod gives it a repaired first-person model, `gamedata/meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf`, and 3DSS's
+scope settings in `mod_system_wotm_ak12.ltx`. `tools/ak12.py` builds the model from an installed GAMMA: the old rifle from
+Boomsticks and Sharpsticks (Mich), the scope lens and the green laser from 3DSS for GAMMA. Ask both authors before a
+public release. The same file removes a running animation that the older AK-12, this rifle and the AM-17 played for every shot while
+aiming, which swung the gun off the target.
+
+It also turns on the second aim (alt aim) for every version of the older AK-12, for use with night vision. Its
+scopes get 3DSS's small pictures on the rifle's icon.
+
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Nothing hands the rifle out yet; it is meant as quest 3's reward. To try it, in the Execute box:
+
+```lua
+alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
+```
+
 ## Install
 
 Copy `gamedata` into `GAMMA/mods/The Will of the Monolith` (or install the release zip in MO2) and enable it. It
