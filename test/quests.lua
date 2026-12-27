@@ -20,7 +20,7 @@ local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
 setfenv(chunk, env)()
 env.on_game_start()
 
-local dialogs, texts = read("configs/gameplay/dialogs_wotm.xml"), read("configs/text/eng/st_wotm_quests.xml")
+local dialogs, texts = read("configs/gameplay/dialogs_wotm.xml"), read("configs/text/eng/st_wotm_quests.xml") .. read("configs/text/eng/st_wotm_items.xml")
 local function has_text(key) assert(texts:match('id="' .. key .. '">%s*<text>[^<]'), key .. " has a text") end
 local function offered(id)
   local d = assert(dialogs:match('<dialog id="' .. id .. '">(.-)</dialog>'), id .. " exists")
@@ -91,7 +91,12 @@ end
 local callbacks = {}
 local next_id = 100
 env.vector = function() return {set = function(_, x, y, z) return vec(x, y, z) end, setHP = function(_, h) return h end} end
-env.level = {name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
+local spots = {}
+env.level = {
+  map_has_object_spot = function(id, spot) assert(spot == "storyline_task_location", "yellow"); return spots[id] or 0 end,
+  map_add_object_spot = function(id, _, hint) has_text(hint); spots[id] = (spots[id] or 0) + 1 end,
+  map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
+  name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
   assert(level_name == "jupiter" and lvid and gvid, sec .. " is placed on Jupiter")
   if not field(sec, "faction") then item_at[sec] = pos; return end
@@ -167,6 +172,7 @@ assert(squads.wotm_ecolog_squad and #squads.wotm_ecolog_squad.npcs == 8, "8 ecol
 assert(not squads.wotm_snork_1 and not squads.wotm_unisg_squad, "ecologists, then mutants, then UNISG")
 assert(item_at.wotm_plans_technical and item_at.wotm_plans_artifact, "both plans lie in the factory")
 assert(target() == "wotm_plans_technical" and text() == "st_wotm_plans_quest_search", "search for them")
+assert(spots.wotm_plans_technical == 1 and spots.wotm_plans_artifact == 1, "both plans are on the map, whichever the player reaches first")
 
 actor_pos = vec(443.4, 26.5, -256.3)
 step()
@@ -177,7 +183,7 @@ local groups = {}
 for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1", "wotm_snork_2", "wotm_snork_3", "wotm_snork_4", "wotm_psysucker_1"}) do
   local s = assert(squads[sec], sec .. " waits inside")
   local kind = sec:match("wotm_(%a+)_")
-  assert(#s.npcs == (kind == "snork" and 2 or 1), sec .. ": snorks come in pairs, the others alone")
+  assert(#s.npcs == 2, sec .. ": two at every mark")
   for _, m in ipairs(s.npcs) do assert(m.object.section:find(kind, 1, true) == 1, sec .. " is a " .. kind) end
   assert(not groups[s.npcs[1].object.group], "each keeps to its own room")
   groups[s.npcs[1].object.group] = true
@@ -190,8 +196,12 @@ callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {g
 
 inv.wotm_plans_technical = item("wotm_plans_technical")
 step()
+assert(spots.wotm_plans_technical == 0 and spots.wotm_plans_artifact == 1, "a plan in the backpack is off the map")
 assert(target() == "wotm_plans_artifact" and not squads.wotm_unisg_squad, "one plan is not enough")
 inv.wotm_plans_technical, info.wotm_plans_technical = nil, true -- read before the second one is found
+item_at.wotm_plans_technical = nil
+step()
+assert(spots.wotm_plans_technical == 0, "a read plan stays off the map")
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 step() step()
 assert(squads.wotm_unisg_squad and #squads.wotm_unisg_squad.npcs == 6, "then 6 UNISG block the exit")

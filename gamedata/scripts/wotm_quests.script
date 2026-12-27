@@ -76,6 +76,22 @@ local function has_plans(sec)
 	return db.actor:object(sec) ~= nil or has_alife_info(sec) -- reading them uses them up
 end
 
+-- a task marks one target only, and the player may come to either plan first
+local function mark_plans()
+	for _, p in ipairs(PLANS) do
+		local item = not has_alife_info(p[1]) and get_story_se_item(p[1])
+		if item then
+			local marked = level.map_has_object_spot(item.id, "storyline_task_location") ~= 0
+			local carried = db.actor:object(p[1]) ~= nil
+			if carried and marked then
+				level.map_remove_object_spot(item.id, "storyline_task_location")
+			elseif not carried and not marked then
+				level.map_add_object_spot(item.id, "storyline_task_location", "st_" .. p[1])
+			end
+		end
+	end
+end
+
 -- the task manager calls this about once a second while the quest is open
 local function plans_step()
 	local failed = monolith_only()
@@ -85,6 +101,7 @@ local function plans_step()
 		for _, p in ipairs(PLANS) do alife_create(p[1], vector():set(p[2], p[3], p[4]), p[5], p[6]) end
 		give_info("wotm_factory_ready")
 	end
+	mark_plans()
 	if not has_alife_info("wotm_mutants_ready") and db.actor:position():distance_to(FACTORY) < FACTORY_RADIUS then
 		place_squads(MUTANTS)
 		give_info("wotm_mutants_ready")
