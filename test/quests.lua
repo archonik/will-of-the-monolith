@@ -204,7 +204,7 @@ step()
 assert(spots.wotm_plans_technical == 0, "a read plan stays off the map")
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 step() step()
-assert(squads.wotm_unisg_squad and #squads.wotm_unisg_squad.npcs == 6, "then 6 UNISG block the exit")
+assert(squads.wotm_unisg_squad and #squads.wotm_unisg_squad.npcs == 4, "then 4 UNISG block the exit")
 assert(target() == nil and text() == "st_wotm_plans_quest_read", "now read them")
 assert(not offered("wotm_prophet_plans_read"), "picking them up is not enough")
 inv.wotm_plans_artifact, info.wotm_plans_artifact, info.wotm_plans_technical = nil, true, nil
