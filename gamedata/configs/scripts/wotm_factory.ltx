@@ -1,0 +1,14 @@
+; The two squads at the Jupiter factory: the leader walks the marked spots there and back, the rest follow.
+[logic]
+active = {=npc_community(isg)} beh@unisg, beh@ecolog
+
+[beh@base]
+target = {!is_squad_commander} commander, waypoint
+walk_dist = 500
+path_end = reverse
+
+[beh@ecolog]:beh@base
+pt1 = 15000,guard | pos:397.2056,26.8888,-253.9999
+
+[beh@unisg]:beh@base
+pt1 = 15000,guard | pos:447.5463,26.8663,-320.1339

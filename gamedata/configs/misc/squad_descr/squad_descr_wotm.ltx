@@ -3,3 +3,62 @@ character_profile = wotm_prophet
 community = monolith
 story_id = wotm_prophet
 custom_data = scripts\wotm_prophet.ltx
+
+; Quest 1, Jupiter factory. wotm_quests.script places them; the story_id keeps GAMMA from removing them.
+[wotm_ecolog_squad]:online_offline_group
+faction = ecolog
+npc = wotm_ecolog_1, wotm_ecolog_1, wotm_ecolog_1, wotm_ecolog_2, wotm_ecolog_2, wotm_ecolog_2, wotm_ecolog_4, wotm_ecolog_4
+story_id = wotm_ecolog_squad
+
+[wotm_unisg_squad]:online_offline_group
+faction = isg
+npc = wotm_unisg_2, wotm_unisg_2, wotm_unisg_3, wotm_unisg_3, wotm_unisg_3, wotm_unisg_4
+story_id = wotm_unisg_squad
+
+[wotm_ecolog_1]:sim_default_ecolog_1
+custom_data = scripts\wotm_factory.ltx
+[wotm_ecolog_2]:sim_default_ecolog_2
+custom_data = scripts\wotm_factory.ltx
+[wotm_ecolog_4]:sim_default_ecolog_4
+custom_data = scripts\wotm_factory.ltx
+[wotm_unisg_2]:sim_default_isg_2
+custom_data = scripts\wotm_factory.ltx
+[wotm_unisg_3]:sim_default_isg_3
+custom_data = scripts\wotm_factory.ltx
+[wotm_unisg_4]:sim_default_isg_4
+custom_data = scripts\wotm_factory.ltx
+
+[wotm_bloodsucker_1]:online_offline_group
+faction = monster
+npc = bloodsucker_red_normal
+story_id = wotm_bloodsucker_1
+
+[wotm_bloodsucker_2]:online_offline_group
+faction = monster
+npc = bloodsucker_red_normal
+story_id = wotm_bloodsucker_2
+
+[wotm_snork_1]:online_offline_group
+faction = monster
+npc = snork_normal
+story_id = wotm_snork_1
+
+[wotm_snork_2]:online_offline_group
+faction = monster
+npc = snork_normal
+story_id = wotm_snork_2
+
+[wotm_snork_3]:online_offline_group
+faction = monster
+npc = snork_normal
+story_id = wotm_snork_3
+
+[wotm_snork_4]:online_offline_group
+faction = monster
+npc = snork_normal
+story_id = wotm_snork_4
+
+[wotm_psysucker_1]:online_offline_group
+faction = monster
+npc = psysucker_2_normal
+story_id = wotm_psysucker_1

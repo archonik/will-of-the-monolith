@@ -15,6 +15,8 @@
 		<supplies></supplies>
 #include "gameplay\character_criticals.xml"
 		<actor_dialog>wotm_prophet_meet</actor_dialog>
+		<actor_dialog>wotm_prophet_regenerator</actor_dialog>
+		<actor_dialog>wotm_prophet_deliver</actor_dialog>
 		<actor_dialog>actor_break_dialog</actor_dialog>
 	</specific_character>
 </xml>

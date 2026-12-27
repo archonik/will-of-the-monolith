@@ -9,7 +9,112 @@ function call_prophet()
 	task_manager.get_task_manager():give_task("wotm_seek_the_prophet", get_story_object_id("lider_monolith_haron"))
 end
 
+-- Quest 1. Every spot was marked in game: section, x, y, z, level vertex, game vertex.
+local ECOLOGISTS = {
+	{ "wotm_ecolog_squad", 397.2056, 26.8888, -253.9999, 1341015, 4777 },
+}
+local PLANS = {
+	{ "wotm_plans_technical", 324.5790, 32.4242, -302.5825, 1234541, 4517 },
+	{ "wotm_plans_artifact", 343.8113, 28.3946, -370.9762, 1266370, 4772 },
+}
+local MUTANTS = {
+	{ "wotm_bloodsucker_1", 314.9972, 27.5437, -301.5806, 1222856, 4517 },
+	{ "wotm_bloodsucker_2", 300.7183, 27.5419, -304.7311, 1204240, 4517 },
+	{ "wotm_snork_1", 344.5496, 27.5409, -366.6326, 1265338, 4772 },
+	{ "wotm_snork_2", 343.1805, 27.5441, -362.1592, 1263224, 4772 },
+	{ "wotm_snork_3", 343.7617, 27.5440, -381.1895, 1264283, 4771 },
+	{ "wotm_snork_4", 340.8537, 27.5515, -371.2229, 1260090, 4772 },
+	{ "wotm_psysucker_1", 361.3778, 27.5431, -365.3152, 1289399, 4773 },
+}
+local UNISG = {
+	{ "wotm_unisg_squad", 447.5463, 26.8663, -320.1339, 1425803, 4697 },
+}
+local FACTORY = vector():set(336, 27.5, -337) -- halfway between the two plans
+local FACTORY_RADIUS = 90 -- inside the ecologists' spot, and over 50 m from every plan
+
+local mutant_home = {}
+for _, m in ipairs(MUTANTS) do mutant_home[m[1]] = m[5] end
+
+local function place_squads(marks)
+	for n, m in ipairs(marks) do
+		local sec, lvid, gvid = m[1], m[5], m[6]
+		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
+		squad.scripted_target = tostring(squad.id) -- its own target: it never leaves for a smart terrain
+		local members = parse_names(ini_sys:r_string_ex(sec, "npc"))
+		for i, npc in ipairs(members) do
+			local v = lvid
+			if #members > 1 then -- a circle, so they don't spawn inside each other
+				v = level.vertex_in_direction(lvid, vector():setHP(2 * math.pi * i / #members, 0), 3)
+			end
+			squad:add_new_member_forced(npc, level.vertex_position(v), v, gvid)
+		end
+		for k in squad:squad_members() do -- mutants in one engine group would follow a leader out of their room
+			change_team_squad_group(k.object, k.object.team, k.object.squad, n + 1)
+		end
+	end
+end
+
+local function has_plans(sec)
+	return db.actor:object(sec) ~= nil or has_alife_info(sec) -- reading them uses them up
+end
+
+-- the task manager calls this about once a second while the quest is open
+local function regenerator_step()
+	if level.name() ~= "jupiter" then return end
+	if not has_alife_info("wotm_factory_ready") then
+		place_squads(ECOLOGISTS)
+		for _, p in ipairs(PLANS) do alife_create(p[1], vector():set(p[2], p[3], p[4]), p[5], p[6]) end
+		give_info("wotm_factory_ready")
+	end
+	if not has_alife_info("wotm_mutants_ready") and db.actor:position():distance_to(FACTORY) < FACTORY_RADIUS then
+		place_squads(MUTANTS)
+		give_info("wotm_mutants_ready")
+	end
+	if not has_alife_info("wotm_plans_found") and has_plans(PLANS[1][1]) and has_plans(PLANS[2][1]) then
+		place_squads(UNISG)
+		give_info("wotm_plans_found")
+	end
+end
+
+local function regenerator_target()
+	if has_regenerator() then return get_story_object_id("wotm_prophet") end
+	if has_alife_info("wotm_plans_found") then return end
+	for _, p in ipairs(PLANS) do
+		local item = has_alife_info("wotm_factory_ready") and not has_plans(p[1]) and get_story_se_item(p[1])
+		if item then return item.id end
+	end
+	return SIMBOARD.smarts_by_names.jup_b219.id -- the factory
+end
+
+function has_regenerator()
+	return db.actor:object("wotm_regenerator") ~= nil
+end
+
+function start_regenerator()
+	give_info("wotm_regenerator_active")
+	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
+end
+
+function finish_regenerator()
+	local ours = {} -- the prototype, and spare parts or plans: quest items can't be dropped or sold
+	db.actor:iterate_inventory(function(_, obj)
+		if obj:section():find("^wotm_") then ours[#ours + 1] = obj end
+	end, db.actor)
+	for _, obj in ipairs(ours) do alife_release(obj) end
+	dialogs.relocate_money(db.actor, 30000, "in")
+	disable_info("wotm_regenerator_active")
+	give_info("wotm_regenerator_done")
+end
+
 function on_game_start()
+	task_status_functor.wotm_regenerator_step = regenerator_step
+	task_functor.wotm_regenerator_target = regenerator_target
+	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
+		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
+		local home = squad and mutant_home[squad:section_name()]
+		if home then npc:set_home(home, 3, 40, true, 8) end -- idles near its mark, fights within 40 m
+	end)
+
 	-- GAMMA's ballistics apply damage themselves, past the logic's invulnerable flag
 	if grok_bo and grok_bo.invincible_npcs_sections then
 		grok_bo.invincible_npcs_sections.wotm_prophet = true

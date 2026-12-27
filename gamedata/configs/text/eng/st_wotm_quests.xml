@@ -22,6 +22,30 @@
 		<text>Charon sent me to you.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_1">
-		<text>I am the Prophet. (Placeholder: quest 0 is complete, quest 1 is not built yet.)</text>
+		<text>I am the Prophet. (Placeholder: quest 0 is complete. Ask what the Monolith wants from you to start quest 1.)</text>
+	</string>
+	<string id="st_wotm_regenerator_quest_name">
+		<text>The Regenerator</text>
+	</string>
+	<string id="st_wotm_regenerator_quest_search">
+		<text>Quest 1, step 1 of 3 (placeholder text). Find both halves of the Regenerator plans in the Jupiter factory: one in the control center, one in the development area. Ecologists guard the way in. Complete when you have picked up both.</text>
+	</string>
+	<string id="st_wotm_regenerator_quest_craft">
+		<text>Quest 1, step 2 of 3 (placeholder text). Read both plans, then craft the Technical Part, the Artifact Part and the Regenerator Prototype in a workshop (Devices tab, Advanced Tools). UNISG is blocking the way out of the factory. Complete when you carry the prototype.</text>
+	</string>
+	<string id="st_wotm_regenerator_quest_deliver">
+		<text>Quest 1, step 3 of 3 (placeholder text). Bring the Regenerator Prototype to the Prophet in the Palace of Culture. Complete when you have handed it over.</text>
+	</string>
+	<string id="st_wotm_prophet_regenerator_0">
+		<text>What does the Monolith want from me?</text>
+	</string>
+	<string id="st_wotm_prophet_regenerator_1">
+		<text>A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. Find them, build it, and bring it to me.</text>
+	</string>
+	<string id="st_wotm_prophet_deliver_0">
+		<text>The Regenerator is finished.</text>
+	</string>
+	<string id="st_wotm_prophet_deliver_1">
+		<text>The Monolith is pleased. (Placeholder: quest 1 is complete, quest 2 is not built yet.)</text>
 	</string>
 </string_table>

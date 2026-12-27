@@ -5,3 +5,12 @@ title = st_wotm_seek_the_prophet_name
 descr = st_wotm_seek_the_prophet_text
 target = wotm_prophet
 condlist_0 = {+wotm_prophet_met} complete
+
+[wotm_regenerator_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_regenerator_quest_name
+descr = {=actor_has_item(wotm_regenerator)} st_wotm_regenerator_quest_deliver, {+wotm_plans_found} st_wotm_regenerator_quest_craft, st_wotm_regenerator_quest_search
+target_functor = wotm_regenerator_target
+status_functor = wotm_regenerator_step
+condlist_0 = {+wotm_regenerator_done} complete
