@@ -10,48 +10,18 @@
 		<text>Seek the Prophet</text>
 	</string>
 	<string id="st_wotm_seek_the_prophet_text">
-		<text>Charon wants me to see the Prophet immediately and to treat him as an envoy of the Monolith. He is in the Palace of Culture, in the hall above Charon, watching over the fire.</text>
+		<text>Quest 0 (placeholder text). Go to the Prophet: Palace of Culture, one floor above Charon, at the fire. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_charon_seek_0">
-		<text>You look like you have been waiting for me, Charon.</text>
+		<text>Do you have orders for me, Charon?</text>
 	</string>
 	<string id="st_wotm_charon_seek_1">
-		<text>I have, brother. There is a person I want you to see immediately. Treat him as you would an envoy of the Monolith.</text>
-	</string>
-	<string id="st_wotm_charon_seek_2">
-		<text>Who is he?</text>
-	</string>
-	<string id="st_wotm_charon_seek_3">
-		<text>We call him the Prophet. The Monolith speaks to him more clearly than to any of us, and he has asked for you. He stands in the hall above, watching over the fire. Whatever he asks of you, do it as if the Monolith itself had spoken.</text>
-	</string>
-	<string id="st_wotm_charon_seek_4">
-		<text>I will go to him at once.</text>
-	</string>
-	<string id="st_wotm_charon_seek_5">
-		<text>The Monolith guides you, brother.</text>
+		<text>There is a person I want you to see immediately. Treat him as you would an envoy of the Monolith. He is one floor above us, at the fire.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_0">
-		<text>Charon sent me. He says you asked for me.</text>
+		<text>Charon sent me to you.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_1">
-		<text>I did. Look at that fire, brother. Everyone who warms his hands at it believes the Monolith will always be here. It will not be, unless we act.</text>
-	</string>
-	<string id="st_wotm_prophet_meet_2">
-		<text>I do not understand. Who could threaten the Monolith?</text>
-	</string>
-	<string id="st_wotm_prophet_meet_3">
-		<text>The stalkers think they defeated us when the Brain Scorcher and the Miracle Machine fell silent. The Monolith let them. With both silent, there is a way out of the Zone again, and one of us has to take it. We need provisions, money and willing hands, and none of that grows here.</text>
-	</string>
-	<string id="st_wotm_prophet_meet_4">
-		<text>You are the one who will leave.</text>
-	</string>
-	<string id="st_wotm_prophet_meet_5">
-		<text>When the time comes. First our brothers must be strong enough to hold the Power Plant without me. We have learned of a device that can do that, and you are going to build it.</text>
-	</string>
-	<string id="st_wotm_prophet_meet_6">
-		<text>What do I have to do?</text>
-	</string>
-	<string id="st_wotm_prophet_meet_7">
-		<text>Prepare. Take these tools, the melters and the money, you will need all of it. The rest you must find in the Zone yourself. We will speak about the device soon.</text>
+		<text>I am the Prophet. Take this kit, you will need it. (Placeholder: quest 0 is complete, quest 1 is not built yet.)</text>
 	</string>
 </string_table>
