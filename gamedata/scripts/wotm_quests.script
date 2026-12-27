@@ -1,5 +1,22 @@
 function is_story_monolith()
-	return IsStoryMode() and get_actor_true_community() == "monolith"
+	return IsStoryMode() and get_actor_true_community() == "monolith" and not has_alife_info("wotm_left_monolith")
+end
+
+local function take_items() -- parts, plans, prototype: quest items can't be dropped or sold
+	local ours = {}
+	db.actor:iterate_inventory(function(_, obj)
+		if obj:section():find("^wotm_") then ours[#ours + 1] = obj end
+	end, db.actor)
+	for _, obj in ipairs(ours) do alife_release(obj) end
+end
+
+-- status functor of every quest: leaving the Monolith (a disguise is not leaving) ends the quest line for good
+local function monolith_only()
+	if get_actor_true_community() == "monolith" then return end
+	give_info("wotm_left_monolith")
+	disable_info("wotm_regenerator_active")
+	take_items()
+	return "fail"
 end
 
 -- Charon's normal "any work?" list picks a random task 75% of the time, so the quest has its own dialogue
@@ -60,7 +77,8 @@ end
 
 -- the task manager calls this about once a second while the quest is open
 local function regenerator_step()
-	if level.name() ~= "jupiter" then return end
+	local failed = monolith_only()
+	if failed or level.name() ~= "jupiter" then return failed end
 	if not has_alife_info("wotm_factory_ready") then
 		place_squads(ECOLOGISTS)
 		for _, p in ipairs(PLANS) do alife_create(p[1], vector():set(p[2], p[3], p[4]), p[5], p[6]) end
@@ -91,24 +109,23 @@ function has_regenerator()
 end
 
 function start_regenerator()
+	-- the Battery needs the melter, which only ecologists sell
+	for _, sec in ipairs({ "itm_artefactskit", "recipe_basic_4" }) do
+		alife_create_item(sec, db.actor)
+		news_manager.relocate_item(db.actor, "in", sec, 1)
+	end
 	give_info("wotm_regenerator_active")
 	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
 end
 
 function finish_regenerator()
-	local ours = {} -- the prototype, and spare parts or plans: quest items can't be dropped or sold
-	db.actor:iterate_inventory(function(_, obj)
-		if obj:section():find("^wotm_") then ours[#ours + 1] = obj end
-	end, db.actor)
-	for _, obj in ipairs(ours) do alife_release(obj) end
-	dialogs.relocate_money(db.actor, 30000, "in")
-	alife_create_item("itm_artefactskit", db.actor)
-	news_manager.relocate_item(db.actor, "in", "itm_artefactskit", 1)
+	take_items()
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")
 end
 
 function on_game_start()
+	task_status_functor.wotm_monolith_only = monolith_only
 	task_status_functor.wotm_regenerator_step = regenerator_step
 	task_functor.wotm_regenerator_target = regenerator_target
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)

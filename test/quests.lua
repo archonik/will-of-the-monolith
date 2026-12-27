@@ -12,6 +12,7 @@ local env = setmetatable({
   alife_create = function(sec, pos) table.insert(spawned, sec .. "@" .. pos) end,
   get_story_object_id = function(sid) return sid end,
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
+  has_alife_info = function(i) return info[i] or false end,
   RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
@@ -81,7 +82,7 @@ local sys = read("configs/mod_system_wotm.ltx")
 for _, f in ipairs({"dialogs_wotm", "npc_profile_wotm", "character_desc_wotm"}) do assert(sys:find("= " .. f .. "\n"), f .. " is loaded") end
 
 -- Quest 1: The Regenerator. Its spots are on Jupiter, and level vertices of another level would be wrong.
-local squads, released, money, item_at, given = {}, {}, 0, {}, {}
+local squads, released, item_at, given = {}, {}, {}, {}
 local ini, inv, level_name, actor_pos = read("configs/misc/squad_descr/squad_descr_wotm.ltx"), {}, "pripyat", nil
 local function field(sec, key) return ini:match("%[" .. sec .. "%][^%[]-\n" .. key .. " = ([^\n]+)") end
 local function vec(x, y, z)
@@ -105,12 +106,10 @@ end
 env.ini_sys = {r_string_ex = function(_, sec, key) return field(sec, key) end}
 env.parse_names = function(s) local t = {}; for n in s:gmatch("[%w_]+") do t[#t + 1] = n end; return t end
 env.change_team_squad_group = function(o, _, _, group) o.group = group end
-env.has_alife_info = function(i) return info[i] or false end
 env.disable_info = function(i) info[i] = nil end
 env.get_story_se_item = function(sec) assert(item_at[sec], sec .. " exists"); return {id = sec} end
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
-env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
 env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); given[#given + 1] = sec end
 env.news_manager = {relocate_item = function() end}
 env.alife_release = function(o) released[o:section()] = true end
@@ -132,7 +131,8 @@ info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_deliver"), "nothing to hand over yet")
 talk("wotm_prophet_regenerator")
 assert(info.wotm_regenerator_active, "the recipes are switched on")
-assert(tasks[2] == "wotm_regenerator_quest<wotm_prophet" and next(inv) == nil, "the Prophet gives the quest and no items")
+assert(tasks[2] == "wotm_regenerator_quest<wotm_prophet" and next(item_at) == nil, "the Prophet gives the quest, without the plans")
+assert(#given == 2 and given[1] == "itm_artefactskit" and given[2] == "recipe_basic_4", "the melter for the Battery and the recipe book, no visit to the ecologists")
 assert(not offered("wotm_prophet_regenerator"), "once")
 
 local quest = assert(task:match("%[wotm_regenerator_quest%]([^%[]+)"), "the task exists")
@@ -191,9 +191,26 @@ assert(target() == "wotm_prophet" and text() == "st_wotm_regenerator_quest_deliv
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(money == 30000 and #given == 1 and given[1] == "itm_artefactskit", "30,000 RU and one Artefacts Melter")
+assert(#given == 2, "nothing more at the end")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_regenerator"), "once")
+
+-- Leaving the Monolith fails whatever quest is open, and there is no way back in.
+local first = env.task_status_functor[task:match("%[wotm_seek_the_prophet%][^%[]-\nstatus_functor = ([%w_]+)")]
+assert(step() == nil and first() == nil, "a Monolith keeps his quests")
+info, released, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_active = true}, {}, "stalker"
+inv.wotm_plans_artifact = item("wotm_plans_artifact")
+assert(first() == "fail", "quest 0 fails")
+info.wotm_left_monolith, info.wotm_regenerator_active = nil, true
+level_name = "pripyat"
+assert(step() == "fail", "quest 1 fails, on any level")
+assert(not info.wotm_regenerator_active and released.wotm_plans_artifact, "no recipes and no items left behind")
+faction, info.wotm_prophet_called, info.wotm_prophet_met = "monolith", nil, nil
+assert(not offered("wotm_charon_seek"), "no second chance from Charon")
+info.wotm_prophet_called = true
+assert(not offered("wotm_prophet_meet"), "nor from the Prophet")
+info.wotm_prophet_met = true
+assert(not offered("wotm_prophet_regenerator"), "nor for quest 1")
 
 for sec, s in pairs(squads) do
   assert(s.scripted_target == tostring(s.id), sec .. " stays at the factory")

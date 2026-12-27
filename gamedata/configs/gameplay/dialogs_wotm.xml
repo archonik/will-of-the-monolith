@@ -16,6 +16,7 @@
 	</dialog>
 
 	<dialog id="wotm_prophet_meet">
+		<precondition>wotm_quests.is_story_monolith</precondition>
 		<has_info>wotm_prophet_called</has_info>
 		<dont_has_info>wotm_prophet_met</dont_has_info>
 		<phrase_list>

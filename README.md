@@ -16,8 +16,8 @@ Prophet, saved, and loaded again.
 
 ## Quest 1: The Regenerator
 
-The Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the plans, and hands over no
-items himself.
+The Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the plans. He hands over an
+Artefacts Melter, which the Battery needs and only ecologists sell, and "The Art of Artefacts Fusion Vol. 1".
 
 | When | What appears |
 |---|---|
@@ -26,8 +26,10 @@ items himself.
 | both halves are picked up | 6 UNISG on patrol at the way out |
 
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
-switches the recipes off, takes what is left of the plans and parts, and pays one Artefacts Melter and 30,000 RU (the
-money is a placeholder until the fights are tested).
+switches the recipes off and takes what is left of the plans and parts. There is no further reward yet: that waits until
+the fights are tested.
+
+Leaving the Monolith fails the open quest and ends the quest line for good. A disguise does not count as leaving.
 
 The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in `squad_descr_wotm.ltx` and their
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
