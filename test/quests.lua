@@ -136,6 +136,7 @@ env.ResetTimeEvent = function(_, act) assert(events[act], act .. " goes on") end
 env.release_item_manager = {unmark_item = function(id) kept[id] = true end}
 local function item(sec) return {section = function() return sec end} end
 env.db = {actor = {
+  id = function() return 0 end,
   object = function(_, sec) return inv[sec] end,
   position = function() return actor_pos end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
