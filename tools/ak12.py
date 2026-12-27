@@ -57,15 +57,21 @@ def vertices(mesh):
     return np.frombuffer(data, [("pos", "<f4", 3), ("rest", "V44"), ("bone", "<u4")], offset=8).copy()
 
 
-def moved(mesh, scale, shift, bone):
+def middle(points):
+    return (points.min(0) + points.max(0)) / 2
+
+
+def resized(header, points):  # the box and the sphere that the game culls by
+    radius = np.linalg.norm(points - middle(points), axis=1).max()
+    return header[:4] + struct.pack("<10f", *points.min(0), *points.max(0), *middle(points), radius)
+
+
+def moved(mesh, scale, shift):
     v = vertices(mesh)
     v["pos"] = v["pos"] * scale + shift
-    v["bone"] = bone
-    low, high = v["pos"].min(0), v["pos"].max(0)
-    middle = (low + high) / 2
-    radius = np.linalg.norm(v["pos"] - middle, axis=1).max()
+    v["bone"] = body
     parts = dict(mesh)
-    parts[HEADER] = parts[HEADER][:4] + struct.pack("<10f", *low, *high, *middle, radius)
+    parts[HEADER] = resized(parts[HEADER], v["pos"])
     parts[VERTICES] = parts[VERTICES][:8] + v.tobytes()
     return [(kind, parts[kind]) for kind, _ in mesh]
 
@@ -94,18 +100,13 @@ off = max(np.linalg.norm(ours - p, axis=1).min() for p in theirs[::50] * scale +
 assert off < 1e-5, f"the two ACOGs differ by {off} m"
 # without its rear glass, which 3DSS hides while aiming through a bone this rifle does not have
 glass = bones(donor).index("lens")
-lens = [m for m in ak12 if texture(m) == OLD_LENS or shader(m).startswith("models\\scope_")]
-lens = [m for m in lens if glass not in vertices(m)["bone"]]
+lens = [m for m in ak12 if (texture(m) == OLD_LENS or shader(m).startswith("models\\scope_"))
+        and glass not in vertices(m)["bone"]]
 assert len(lens) == 4
 
 old_beam = vertices(one(meshes, "wpn\\wpn_pfx_laser_beam_green"))["pos"]
 beam, dot = one(ksg, "wpn\\shared_lewd\\laserbeam_green"), one(ksg, "wpn\\shared_lewd\\laserdot_green")
 muzzle = vertices(one(meshes, "wpn\\wpn_silencer_hexagon12"))["pos"]
-
-
-def middle(points):
-    return (points.min(0) + points.max(0)) / 2
-
 
 beam_at, dot_at = vertices(beam)["pos"], vertices(dot)["pos"]
 to_emitter = np.append((middle(old_beam) - middle(beam_at))[:2], old_beam[:, 2].min() - beam_at[:, 2].min())
@@ -114,9 +115,12 @@ to_barrel = np.append((middle(muzzle) - middle(dot_at))[:2], 0)
 drop = {OLD_LENS, "wpn\\wpn_crosshair_acog_3d", "wpn\\wpn_dot_green", "wpn\\wpn_pfx_laser_beam_green"}
 kept = [m for m in meshes if texture(m) not in drop]
 assert len(kept) == len(meshes) - len(drop)
-kept += [moved(m, scale, shift, body) for m in lens]
-kept += [moved(beam, 1, to_emitter, body), moved(dot, 1, to_barrel, body)]
+kept += [moved(m, scale, shift) for m in lens]
+kept += [moved(beam, 1, to_emitter), moved(dot, 1, to_barrel)]
 
-children = pack([(i, pack(m)) for i, m in enumerate(kept)])
-out.write_bytes(pack([(kind, children if kind == CHILDREN else data) for kind, data in rifle]))
+parts = dict(rifle)
+corners = [np.frombuffer(h, "<f4", 6, 4).reshape(2, 3) for h in [parts[HEADER]] + [dict(m)[HEADER] for m in kept]]
+parts[HEADER] = resized(parts[HEADER], np.concatenate(corners))
+parts[CHILDREN] = pack([(i, pack(m)) for i, m in enumerate(kept)])
+out.write_bytes(pack([(kind, parts[kind]) for kind, _ in rifle]))
 print(f"{out}: {len(kept)} meshes, scale {scale:.4f}, emitter {to_emitter.round(3)}, barrel {to_barrel.round(3)}")

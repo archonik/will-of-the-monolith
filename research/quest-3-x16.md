@@ -1,11 +1,11 @@
 # Quest 3 "Calibration": X-16 and its reward
 
-Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 modpack where named). Nothing here has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
+Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 modpack where named). Only the unrepaired AK-12 has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
 
 ## The idea
 
 - X-16 (`l08u_brainlab`) is full of ecologists protected by mercenaries, about 1.5 times the Brain Scorcher's garrison, only while the quest is open
-- The reward is the Monolith's own AK-12. Finishing the quest also lets the AK-12, the Monolith AK-12 and its kit drop in every later playthrough
+- The reward is the Monolith's own AK-12. Finishing the quest also lets the AK-12, the Monolith AK-12 and its kit drop in every later playthrough as a Monolith
 
 ## How many enemies
 
