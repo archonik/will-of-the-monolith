@@ -18,8 +18,8 @@ portion `wotm_regenerator_active`):
 The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
 recipe parchment with their recipes.
 
-`gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds the lines with
-`workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.
+`gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and the parchment's `LoadRecipes`, and adds
+the lines with `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.
 
 ## Install
 
@@ -28,8 +28,8 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: reading the plans opens the parchment and adds the recipes, and they survive
-saving and loading. Crafting, and the recipes going when the quest ends, were tested before the plans became items.
+Tested on 2026-12-27 on a new Monolith save: reading the plans opens the parchment and adds the recipes, and they
+survive saving and loading. Crafting, and the recipes going when the quest ends, were tested before the plans became items.
 
 Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
 time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
