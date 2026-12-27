@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
 Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
-quest, and the Regenerator recipes without the quest that will switch them on. The design is in
+two quests. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 ## Quest 0: Seek the Prophet
@@ -13,6 +13,25 @@ without a reward. He stays there for the later quests.
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
 Prophet, and saved; loading that save is not confirmed yet.
+
+## Quest 1: The Regenerator
+
+The Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the plans, and hands over no
+items himself.
+
+| When | What appears |
+|---|---|
+| the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
+| the player goes past them, within 90 m of the middle of the factory | 2 bloodsuckers, 4 snorks and a psysucker, each around its own spot inside |
+| both halves are picked up | 6 UNISG on patrol at the way out |
+
+Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
+switches the recipes off, takes what is left of the plans and parts, and pays 30,000 RU (a placeholder until the fights
+are tested).
+
+The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in `squad_descr_wotm.ltx` and their
+patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
+otherwise send it to one of its smart terrains. Not played in game yet.
 
 ## Regenerator recipes
 
@@ -41,7 +60,7 @@ replaces no file of GAMMA, so its place in the list does not matter.
 Tested on 2026-12-27 on a new Monolith save: reading the plans (from the menu or by double-click) opens the
 parchment and adds the recipes; they survive saving and loading, craft, and go when the quest's info portion is removed.
 
-Until the quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
+To test them without the quest, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
 time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
 console command `flush` writes the log to disk while the game runs.
 
