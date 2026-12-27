@@ -17,7 +17,7 @@ Prophet, saved, and loaded again.
 ## Quest 1: The Regenerator
 
 The Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the plans. He hands over an
-Artefacts Melter, which the Battery needs and only ecologists sell, and "The Art of Artefacts Fusion Vol. 1".
+Artefacts Melter, which the Battery needs and only ecologists sell.
 
 | When | What appears |
 |---|---|

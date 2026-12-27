@@ -40,7 +40,7 @@
 		<text>What does the Monolith want from me?</text>
 	</string>
 	<string id="st_wotm_prophet_regenerator_1">
-		<text>A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. Find them, build it, and bring it to me. Take this melter and this book; you will need a Battery.</text>
+		<text>A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. Find them, build it, and bring it to me. Take this melter; you will need a Battery.</text>
 	</string>
 	<string id="st_wotm_prophet_deliver_0">
 		<text>The Regenerator is finished.</text>

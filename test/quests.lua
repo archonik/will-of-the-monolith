@@ -133,7 +133,7 @@ assert(not offered("wotm_prophet_deliver"), "nothing to hand over yet")
 talk("wotm_prophet_regenerator")
 assert(info.wotm_regenerator_active, "the recipes are switched on")
 assert(tasks[2] == "wotm_regenerator_quest<wotm_prophet" and next(item_at) == nil, "the Prophet gives the quest, without the plans")
-assert(#given == 2 and given[1] == "itm_artefactskit" and given[2] == "recipe_basic_4", "the melter for the Battery and the recipe book, no visit to the ecologists")
+assert(#given == 1 and given[1] == "itm_artefactskit", "the melter for the Battery, no visit to the ecologists")
 assert(not offered("wotm_prophet_regenerator"), "once")
 
 local quest = assert(task:match("%[wotm_regenerator_quest%]([^%[]+)"), "the task exists")
@@ -192,7 +192,7 @@ assert(target() == "wotm_prophet" and text() == "st_wotm_regenerator_quest_deliv
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(#given == 2 and money == 30000, "30,000 RU at the end, no more items")
+assert(#given == 1 and money == 30000, "30,000 RU at the end, no more items")
 assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_regenerator"), "once")
 
