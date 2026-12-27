@@ -157,7 +157,7 @@ assert(not squads.wotm_snork_1 and not squads.wotm_unisg_squad, "ecologists, the
 assert(item_at.wotm_plans_technical and item_at.wotm_plans_artifact, "both plans lie in the factory")
 assert(target() == "wotm_plans_technical" and text() == "st_wotm_regenerator_quest_search", "search for them")
 
-actor_pos = vec(397.2, 26.9, -254)
+actor_pos = vec(443.4, 26.5, -256.3)
 step()
 assert(not squads.wotm_snork_1, "no mutants while the player fights at the ecologists' spot")
 actor_pos = vec(359.5, 27.5, -320.9)
@@ -219,13 +219,14 @@ for sec, s in pairs(squads) do
   for _, v in ipairs(s.at) do assert(not seen[v], sec .. " spawns side by side"); seen[v] = true end
 end
 local logic1 = read("configs/scripts/wotm_factory.ltx")
+assert(logic1:find("\npath_end = reverse\n"), "there and back, not straight from the last stop to the first")
 for sec, beh in pairs({wotm_ecolog_squad = "ecolog", wotm_unisg_squad = "unisg"}) do
   for _, m in ipairs(squads[sec].npcs) do
     assert(field(m.object.section, "custom_data") == "scripts\\wotm_factory.ltx", m.object.section .. " patrols")
   end
   local path = assert(logic1:match("%[beh@" .. beh .. "%]:beh@base([^%[]+)"), beh .. " has a patrol")
-  assert(path:find("pos:" .. squads[sec].pos.x, 1, true), beh .. " starts at its mark")
-  assert(path:find("\npt2 = "), beh .. " needs a second stop: turning back on a single one leaves the leader without a path")
+  assert(path:find("\npt2 = 15000,guard | pos:" .. squads[sec].pos.x, 1, true), beh .. " spawns at the corner, its second stop")
+  assert(path:find("\npt1 = ") and path:find("\npt3 = "), beh .. " walks an L")
 end
 assert(char:find("<actor_dialog>wotm_prophet_regenerator<", 1, true) and char:find("<actor_dialog>wotm_prophet_deliver<", 1, true), "the Prophet has both lines")
 

@@ -1,4 +1,5 @@
-; The two squads at the Jupiter factory: the leader walks the marked spots there and back, the rest follow.
+; The two squads at the Jupiter factory: the leader walks 1-2-3-2-1 over and over, the rest follow. They spawn at pt2, the
+; corner of the L, and head for pt1 first.
 [logic]
 active = {=npc_community(isg)} beh@unisg, beh@ecolog
 
@@ -8,7 +9,11 @@ walk_dist = 500
 path_end = reverse
 
 [beh@ecolog]:beh@base
-pt1 = 15000,guard | pos:397.2056,26.8888,-253.9999
+pt1 = 15000,guard | pos:329.5446,26.8703,-253.6079 look:330.2920,26.8703,-252.9434
+pt2 = 15000,guard | pos:443.4160,26.4853,-256.3259 look:443.5425,26.4853,-257.3179
+pt3 = 15000,guard | pos:446.4576,26.3294,-300.6326 look:445.4790,26.3294,-300.4270
 
 [beh@unisg]:beh@base
-pt1 = 15000,guard | pos:447.5463,26.8663,-320.1339
+pt1 = 15000,guard | pos:445.7143,26.5971,-286.5009 look:445.5802,26.5971,-285.5100
+pt2 = 15000,guard | pos:436.0767,26.4299,-256.8824 look:435.1173,26.4299,-256.6004
+pt3 = 15000,guard | pos:384.7646,26.9093,-253.0880 look:384.0070,26.9093,-252.4352
