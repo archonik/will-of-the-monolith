@@ -1,4 +1,5 @@
--- The Regenerator recipes, in the workshop's Devices tab only while the quest is active.
+-- The Regenerator recipes, in the workshop's Devices tab only while the quest is active
+-- and once the player has read the plans for them.
 -- Appended by hand instead of through craft.ltx: a craft.ltx recipe shows up greyed out for everyone.
 
 local TAB = 1
@@ -6,16 +7,23 @@ local ACTIVE = "wotm_regenerator_active"
 
 -- craft = tool (2 = Advanced Tools), recipe (recipe_advanced_0 = always known), item, amount, ...
 local RECIPES = {
-	{ sec = "wotm_regenerator_technical", info = ACTIVE,
+	{ sec = "wotm_regenerator_technical", plans = "wotm_plans_technical",
 	  craft = { 2, "recipe_advanced_0", "prt_i_capacitors", 10, "prt_i_copper", 5, "prt_i_scrap", 25, "batteries_exo", 2 } },
-	{ sec = "wotm_regenerator_artifact", info = "wotm_regenerator_plans",
+	{ sec = "wotm_regenerator_artifact", plans = "wotm_plans_artifact",
 	  craft = { 2, "recipe_advanced_0", "af_dummy_battery", 1, "mutant_part_heart_bloodsucker", 1, "mutant_part_heart_chimera", 1, "mutant_part_brain_burer", 1 } },
-	{ sec = "wotm_regenerator", info = "wotm_regenerator_plans",
+	{ sec = "wotm_regenerator", plans = "wotm_plans_artifact",
 	  craft = { 2, "recipe_advanced_0", "wotm_regenerator_technical", 1, "wotm_regenerator_artifact", 1 } },
 }
 
 local ours = {}
 for _, r in ipairs(RECIPES) do ours[r.sec] = true end
+
+-- use1_action_functor of the plans: the info portion is named after the item
+function read_plans(obj)
+	give_info(obj:section())
+	alife_release(obj)
+	actor_menu.set_msg(1, game.translate_string("st_wotm_plans_read"), 4)
+end
 
 function on_game_start()
 	local add_recipe = workshop_autoinject.add_recipe
@@ -30,7 +38,7 @@ function on_game_start()
 			if ours[tab[i].sec] then table.remove(tab, i) end
 		end
 		for _, r in ipairs(RECIPES) do
-			if has_alife_info(ACTIVE) and has_alife_info(r.info) then
+			if has_alife_info(ACTIVE) and has_alife_info(r.plans) then
 				add_recipe(self.recipes, TAB, r.craft, 0, r.sec) -- 0: no achievement discount
 			end
 		end

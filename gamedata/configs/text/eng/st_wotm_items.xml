@@ -18,4 +18,19 @@
 	<string id="st_wotm_regenerator_descr">
 		<text>Built from the plans of the C-Consciousness to mend the wounds of the faithful. Nobody has tested it yet.</text>
 	</string>
+	<string id="st_wotm_plans_technical">
+		<text>Regenerator Plans: Technical Half</text>
+	</string>
+	<string id="st_wotm_plans_technical_descr">
+		<text>The half of the plans the Monolith holds. Circuit diagrams and parts lists for a device that heals; whoever drew them left the power source blank.</text>
+	</string>
+	<string id="st_wotm_plans_artifact">
+		<text>Regenerator Plans: Artifact Half</text>
+	</string>
+	<string id="st_wotm_plans_artifact_descr">
+		<text>The missing half of the plans. Anatomical sketches of mutants, an artifact drawn where the heart should be, and notes on joining it to the machine.</text>
+	</string>
+	<string id="st_wotm_plans_read">
+		<text>You study the plans until you know them by heart. New recipes are available in the workshop.</text>
+	</string>
 </string_table>

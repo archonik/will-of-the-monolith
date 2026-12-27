@@ -30,3 +30,27 @@ inv_grid_x      = 1
 inv_grid_y      = 11
 inv_weight      = 9
 quest_item      = true
+
+[wotm_plans_technical]:tch_quest
+visual          = dynamics\equipments\quest\notes_writing_book_2.ogf
+description     = st_wotm_plans_technical_descr
+inv_name        = st_wotm_plans_technical
+inv_name_short  = st_wotm_plans_technical
+inv_grid_x      = 0
+inv_grid_y      = 14
+quest_item      = true
+snd_on_take     = paper
+use1_functor        = item_recipe.menu_read
+use1_action_functor = wotm_recipes.read_plans
+
+[wotm_plans_artifact]:tch_quest
+visual          = dynamics\equipments\quest\notes_writing_book_2.ogf
+description     = st_wotm_plans_artifact_descr
+inv_name        = st_wotm_plans_artifact
+inv_name_short  = st_wotm_plans_artifact
+inv_grid_x      = 1
+inv_grid_y      = 14
+quest_item      = true
+snd_on_take     = paper
+use1_functor        = item_recipe.menu_read
+use1_action_functor = wotm_recipes.read_plans

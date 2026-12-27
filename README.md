@@ -6,13 +6,16 @@ Regenerator recipes, without the quest that will switch them on. The design is i
 
 ## Regenerator recipes
 
-In the workshop's Devices tab, with Advanced Tools, and only while the quest is active:
+In the workshop's Devices tab, with Advanced Tools, once the plans are read and only while the quest is active (info
+portion `wotm_regenerator_active`):
 
-| Info portions | Recipe | Ingredients |
+| Plans read | Recipe | Ingredients |
 |---|---|---|
-| `wotm_regenerator_active` | Technical Part | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
-| `wotm_regenerator_active` and `wotm_regenerator_plans` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
-| `wotm_regenerator_active` and `wotm_regenerator_plans` | Regenerator Prototype | both parts |
+| `wotm_plans_technical` | Technical Part | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
+| `wotm_plans_artifact` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
+| `wotm_plans_artifact` | Regenerator Prototype | both parts |
+
+The plans are items with a Read action, which uses them up and sets the info portion of the same name.
 
 `gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds the lines with
 `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA.
@@ -24,13 +27,15 @@ replaces no file of GAMMA, so its place in the list does not matter.
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: the recipes appear with their info portions, craft, and go when the
-portions are removed. Not tested yet: loading a save made with them on. Until the quest exists, switch them by hand:
-debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a time. It needs debug mode (`-dbg`).
+Tested on 2026-12-27 on a new Monolith save, before the plans became items: the recipes appear, craft, and go when the
+info portions are removed. Not tested yet: reading the plans, and loading a save made with the recipes on. Until the
+quest exists, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a time. It
+needs debug mode (`-dbg`).
 
 ```lua
 give_info("wotm_regenerator_active")
-give_info("wotm_regenerator_plans")
+alife_create_item("wotm_plans_technical", db.actor)
+alife_create_item("wotm_plans_artifact", db.actor)
 disable_info("wotm_regenerator_active")
 ```
 
