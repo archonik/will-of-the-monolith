@@ -63,8 +63,9 @@ A rebuild from the local SPT install stays possible: SPT has the AK-12 and its p
 
 | Scopes | Same scope in a 3DSS model | Repair |
 |---|---|---|
-| ACOG, ACOG with red dot, CQBSS, CQBSS with red dot, PN23, March F | yes, exact apart from its size | lens moved over, as in `tools/ak12.py` |
-| SpecterDR, SpecterDR with red dot, Gauss sight, SUSAT | no match found | swap in 3DSS's whole scope, or take them off the rifle's list |
+| ACOG, ACOG with red dot, CQBSS, CQBSS with red dot, PN23, March F, Gauss sight (from `wpn_gauss_hud`) | yes, exact apart from its size | lens moved over, as in `tools/ak12.py` |
+| SpecterDR, SpecterDR with red dot | yes, 78% of the points exact, the rest reworked | the same; fit it by its points, since the outlines differ |
+| SUSAT | no, 3DSS has a new model | swap in 3DSS's whole scope, or take it off the rifle's list |
 
 The red dots were not checked in game. The second aim and the scopes on the rifle's icon are fixed in `mod_system_wotm_ak12.ltx`.
 
