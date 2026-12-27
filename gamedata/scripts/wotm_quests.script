@@ -77,7 +77,7 @@ local function has_plans(sec)
 end
 
 -- the task manager calls this about once a second while the quest is open
-local function regenerator_step()
+local function plans_step()
 	local failed = monolith_only()
 	if failed or level.name() ~= "jupiter" then return failed end
 	if not has_alife_info("wotm_factory_ready") then
@@ -95,9 +95,9 @@ local function regenerator_step()
 	end
 end
 
-local function regenerator_target()
-	if has_regenerator() then return get_story_object_id("wotm_prophet") end
-	if has_alife_info("wotm_plans_found") then return end
+local function plans_target()
+	if has_alife_info(PLANS[1][1]) and has_alife_info(PLANS[2][1]) then return get_story_object_id("wotm_prophet") end
+	if has_alife_info("wotm_plans_found") then return end -- carried, not read yet
 	for _, p in ipairs(PLANS) do
 		local item = has_alife_info("wotm_factory_ready") and not has_plans(p[1]) and get_story_se_item(p[1])
 		if item then return item.id end
@@ -109,16 +109,21 @@ function has_regenerator()
 	return db.actor:object("wotm_regenerator") ~= nil
 end
 
-function start_regenerator()
+function start_plans()
+	give_info("wotm_regenerator_active")
+	task_manager.get_task_manager():give_task("wotm_plans_quest", get_story_object_id("wotm_prophet"))
+end
+
+function finish_plans()
+	dialogs.relocate_money(db.actor, 30000, "in")
 	-- the Battery needs the melter, which only ecologists sell
 	alife_create_item("itm_artefactskit", db.actor)
 	news_manager.relocate_item(db.actor, "in", "itm_artefactskit", 1)
-	give_info("wotm_regenerator_active")
+	give_info("wotm_plans_done")
 	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
 end
 
 function finish_regenerator()
-	dialogs.relocate_money(db.actor, 30000, "in")
 	take_items()
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")
@@ -126,8 +131,8 @@ end
 
 function on_game_start()
 	task_status_functor.wotm_monolith_only = monolith_only
-	task_status_functor.wotm_regenerator_step = regenerator_step
-	task_functor.wotm_regenerator_target = regenerator_target
+	task_status_functor.wotm_plans_step = plans_step
+	task_functor.wotm_plans_target = plans_target
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
 		local home = squad and mutant_home[squad:section_name()]
