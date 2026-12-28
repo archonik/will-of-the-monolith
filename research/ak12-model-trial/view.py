@@ -15,7 +15,7 @@ def build(m,n,tint=None):
         q=N('ShaderNodeSeparateColor'); L(j.outputs['Color'],q.inputs[0]); r=N('ShaderNodeCombineColor'); L(j.outputs['Alpha'],r.inputs[0]); L(q.outputs[2],r.inputs[1]); L(q.outputs[1],r.inputs[2])
         nm=N('ShaderNodeNormalMap'); L(r.outputs[0],nm.inputs['Color']); L(nm.outputs[0],b.inputs['Normal']); mr=N('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.75; mr.inputs['To Max'].default_value=.2; L(q.outputs[0],mr.inputs['Value']); L(mr.outputs[0],b.inputs['Roughness'])
     b.inputs['Metallic'].default_value=.2
-for m in list(bpy.data.materials): build(m,m.name.split('|')[-1].split('.')[0])
+for m in [m for m in bpy.data.materials if os.path.exists(m.name.split('|')[-1].split('.')[0]+'.dds')]: build(m,m.name.split('|')[-1].split('.')[0])
 OLIVE=(.11,.10,.045)
 for o in [o for o in bpy.data.objects if o.type=='MESH']:
     if False:

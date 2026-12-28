@@ -27,7 +27,7 @@ Trial in `research/ak12-model-trial/` (2026-12-28), Blender 5.2.3 from `nix-shel
 | | Old (`wpn_ak12_custom`) | M1 (`wpn_ak12_m1`) |
 |---|---|---|
 | Body | 10,800 triangles, 2 textures of 2048 | 16,600 triangles, texture of 4096 |
-| Magazine | 1,400 triangles | 5,000 triangles |
+| Magazine | 1,400 triangles (45 rounds) | 5,000 triangles for two of 30 rounds and the cartridges |
 | Scopes | 10 magnified ones repaired by us, red dots old | 25, made for 3DSS |
 | GOAT | not adapted | adapted (rails, bare model) |
 | Shape | early AK-12 style | current production AK-12 |
@@ -37,6 +37,16 @@ What route 1 needs in the mod:
 - 30 model files name the body's texture (31 files, 2-3 MB each). Changing it in GAMMA would repaint everybody's AK-12, so ours need their own copies with another texture name, written by a tool like `tools/ak12.py`
 - Own sections that inherit `wpn_ak12_m1` and its scopes; magazines (Mags Reloaded lists rifles by name); the rewards of quests 2 and 3 and the Tactical Kit then point to them
 - Rifles already in a save keep the old sections, so those have to stay
+
+### Magazines
+
+The user wants to keep the 45- and 60-round magazines, or to reuse others (2026-12-28). **Tried** as pictures (`magazines.jpg`, `fit.py`): both fit the M1 after moving them about 1 cm and turning them 1 and 3 degrees; the top sits within about 3 mm of the M1's own.
+
+- In the old rifles each magazine is a mesh of its own on the bone `magazin`, so it moves over as it is. The 45's rounds hang on the bone `muzzle` and are not needed
+- The M1 carries **two** magazines for its reload (`magazin`, `magazin1`), in one mesh with its cartridges (`bullets`, `gilza`, `pulka`): replace only the two, keep the cartridges, and put ours in twice
+- The number of rounds is a line in the config (`ammo_mag_size`: M1 30, old rifle 45, Monolith's Light 60). Mags Reloaded is not enabled in this install
+- To check in game: the hand during the reload. The animation holds a 30-round magazine; the 45 is 56 mm longer, the 60 is 34 mm longer and 8 mm wider on each side
+- Others in the installed mods, all separate meshes: another 45 (`wpn_mag_5x45_45rnd_black`, fits too), a finer 30 (`ak105_tactical\mag`, 12,850 triangles, Pedritos), the RPK-74M's (`magazine_rpk74m`), a 60 of Gunslinger's (`wpn_mag_5x45_60rnd`) and the RPK-16's 95-round drum, whose place on the gun is not worked out
 
 ## Downloads
 
