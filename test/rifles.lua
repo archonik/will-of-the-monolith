@@ -53,6 +53,13 @@ end
 assert(light.canted_sights == "", "the folded thermal sight stands before canted sights")
 assert(sections.wpn_wotm_ak12_mono_kit_hud.fire_bone2 == "wpn_body", "the foregrip's bone is hidden under a launcher, so grenades can't start there")
 
+-- Faster fire alone would make the rewards kick harder than GAMMA's AK-12, whose numbers these are.
+local kick = {cam_dispersion = .545, cam_dispersion_inc = .0625, cam_step_angle_horz = 1.08,
+  zoom_cam_dispersion = .515, zoom_cam_dispersion_inc = .0525, zoom_cam_step_angle_horz = .98}
+for key, value in pairs(kick) do
+  assert(math.abs(common[key] / value - .93) < .002 and math.abs(light[key] / value - .87) < .002, key)
+end
+
 -- The second way to aim leans away from the folded thermal sight, but a scope with a second sight of its own needs its own aim.
 local own_sight, tilted = {specter = true, triji = true, mark8_rmr = true, spec_alt = true}, 0
 for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]+") do

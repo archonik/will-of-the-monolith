@@ -181,6 +181,7 @@ Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with it
 | Magazine | 30 | 45 | 60 |
 | Shots per minute | 650 | 675 | 700 |
 | Spread | 0.35 | 0.33 | 0.30 |
+| Recoil | | 7% less | 13% less |
 | Damage | 0.50 | 0.50 | 0.51 |
 | Laser | no | small, on the right, so the iron sights stay free | on top |
 | Foregrip | no | yes | yes; a launcher takes its place |
