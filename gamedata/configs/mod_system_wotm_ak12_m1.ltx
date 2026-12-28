@@ -1,13 +1,163 @@
-; "Monolith's Light" on GAMMA's current AK-12 (the M1): ACOG, laser and 60 rounds built in. Models and texture come from tools/m1.py
-[wpn_wotm_ak12_light]:wpn_ak12_m1_acog
-parent_section  = wpn_wotm_ak12_light
-hud             = wpn_wotm_ak12_light_hud
-inv_name        = st_wpn_ak12_mono_kit
-inv_name_short  = st_wpn_ak12_mono_kit
-description     = st_wpn_ak12_mono_kit_descr
-scopes          = none
-ammo_mag_size   = 60
-ammo_elapsed    = 60
+; the Monolith's two AK-12s, made from GAMMA's current one (wpn_ak12_m1); tools/m1.py builds the models
+[wotm_ak12_rifle] ; shared by the rifle and its versions with a scope
+parent_section          = wpn_wotm_ak12
+scopes                  = acog, specter, c-more, 0kp2, ac10632, leupold, e0t2, pn23, gauss_sight, rmr, susat, compm4s, marchf, kemper, triji, mark8_rmr, spec_alt, mepro, ekp8_18, mono_kit
+inv_name                = st_wpn_ak12_custom
+inv_name_short          = st_wpn_ak12_custom
+description             = st_wpn_ak12_custom_descr
+cost                    = 70000
+ammo_mag_size           = 45
+ammo_elapsed            = 45
+rpm                     = 675
+fire_dispersion_base    = 0.33
+grenade_launcher_status = 0
+laser_status            = true
 
-[wpn_wotm_ak12_light_hud]:wpn_ak12_m1_acog_hud
-item_visual     = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_hud.ogf
+[wpn_wotm_ak12]:wpn_ak12_m1, wotm_ak12_rifle
+hud = wpn_wotm_ak12_hud
+[wpn_wotm_ak12_hud]:wpn_ak12_m1_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_hud.ogf
+
+; the Tactical Kit turns it into the Monolith's Light. Its numbers are the old Monolith's Light's
+[wpn_wotm_ak12_mono_kit]:wpn_ak12_m1, acog_s
+parent_section          = wpn_wotm_ak12_mono_kit
+hud                     = wpn_wotm_ak12_mono_kit_hud
+scopes                  = none
+inv_name                = st_wpn_ak12_mono_kit
+inv_name_short          = st_wpn_ak12_mono_kit
+description             = st_wpn_ak12_mono_kit_descr
+inv_grid_x              = 17
+inv_grid_y              = 2
+silencer_x              = 225
+silencer_y              = 9
+grenade_launcher_x      = 126
+grenade_launcher_y      = 26
+inv_weight              = 3.655
+cost                    = 70000
+ammo_mag_size           = 60
+ammo_elapsed            = 60
+rpm                     = 700
+hit_power               = 0.51, 0.51, 0.51, 0.51
+hit_impulse             = 27
+bullet_speed            = 900
+fire_dispersion_base    = 0.30
+laser_status            = true
+script_binding          = wotm_ak12.bind
+; the ACOG, as on the old one
+reticle_profiles        = acog_ta11_donut, acog_ta11e_chevron, acog_ta31_300blk, acog_ta31_crosshair, acog_ta31_rco_chevron, acog_ta31h_horseshoe_dot, acog_ta33_horseshoe_dot, acog_ta50_crosshair
+reticle_default_profile = acog_ta11_donut
+s3ds_reticle_size       = 4.2
+s3ds_eye_relief         = 2
+s3ds_exit_pupil         = 0.56
+s3ds_chroma_power       = 0.02
+s3ds_reticle_type       = 3
+ms_count                = 3
+ms_colors               = scope_red, scope_green, scope_amber
+magnifications          = 2.8
+; the thermal sight before it, as on the AUG "Infiltrator": 3DSS's magnifier key flips it aside
+s3ds_image_type            = 2
+custom_ui_func             = magnifier_switch.on_hud_attach
+lens_hide_mag_off_restore  = true
+magnifier_inherit_zoom     = true
+; the flashlight (Universal Tactical Light Framework), its lens in metres
+utlf_mode            = built_in
+utlf_mount_bone      = wpn_body
+utlf_mount_position  = 0.0376, 0.044, 0.36
+utlf_mount_rotation  = 0, 0, 0
+utlf_mount_scale     = 0.001
+utlf_light_direction = 0, 0, 0
+utlf_light_offset    = 0, 0, 0
+utlf_color           = 1, 0.96, 0.88, 0.55
+utlf_cone_deg        = 62
+utlf_range           = 40
+utlf_shadow          = true
+[wpn_wotm_ak12_mono_kit_hud]:wpn_ak12_m1_acog_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_hud.ogf
+; grenades leave from the same place, but not from the bone muzzle_gl: the foregrip hangs on it and a launcher hides it
+fire_bone2  = wpn_body
+fire_point2 = -0.0024, -0.0139, 0.505
+
+[wpn_wotm_ak12_mono_kit_off]:wpn_wotm_ak12_mono_kit ; what 3DSS reads while the thermal sight is aside
+s3ds_image_type = 0
+
+; the rifle with a scope
+[wpn_wotm_ak12_acog]:wpn_ak12_m1_acog, wotm_ak12_rifle
+hud = wpn_wotm_ak12_acog_hud
+[wpn_wotm_ak12_acog_hud]:wpn_ak12_m1_acog_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_acog_hud.ogf
+[wpn_wotm_ak12_specter]:wpn_ak12_m1_specter, wotm_ak12_rifle
+hud = wpn_wotm_ak12_specter_hud
+[wpn_wotm_ak12_specter_hud]:wpn_ak12_m1_specter_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_specter_hud.ogf
+[wpn_wotm_ak12_c-more]:wpn_ak12_m1_c-more, wotm_ak12_rifle
+hud = wpn_wotm_ak12_c-more_hud
+[wpn_wotm_ak12_c-more_hud]:wpn_ak12_m1_c-more_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_c-more_hud.ogf
+[wpn_wotm_ak12_0kp2]:wpn_ak12_m1_0kp2, wotm_ak12_rifle
+hud = wpn_wotm_ak12_0kp2_hud
+[wpn_wotm_ak12_0kp2_hud]:wpn_ak12_m1_0kp2_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_0kp2_hud.ogf
+[wpn_wotm_ak12_ac10632]:wpn_ak12_m1_ac10632, wotm_ak12_rifle
+hud = wpn_wotm_ak12_ac10632_hud
+[wpn_wotm_ak12_ac10632_hud]:wpn_ak12_m1_ac10632_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_ac10632_hud.ogf
+[wpn_wotm_ak12_leupold]:wpn_ak12_m1_leupold, wotm_ak12_rifle
+hud = wpn_wotm_ak12_leupold_hud
+[wpn_wotm_ak12_leupold_hud]:wpn_ak12_m1_leupold_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_leupold_hud.ogf
+[wpn_wotm_ak12_e0t2]:wpn_ak12_m1_e0t2, wotm_ak12_rifle
+hud = wpn_wotm_ak12_e0t2_hud
+[wpn_wotm_ak12_e0t2_hud]:wpn_ak12_m1_e0t2_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_e0t2_hud.ogf
+[wpn_wotm_ak12_pn23]:wpn_ak12_m1_pn23, wotm_ak12_rifle
+hud = wpn_wotm_ak12_pn23_hud
+[wpn_wotm_ak12_pn23_hud]:wpn_ak12_m1_pn23_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_pn23_hud.ogf
+[wpn_wotm_ak12_gauss_sight]:wpn_ak12_m1_gauss_sight, wotm_ak12_rifle
+hud = wpn_wotm_ak12_gauss_sight_hud
+[wpn_wotm_ak12_gauss_sight_hud]:wpn_ak12_m1_gauss_sight_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_gauss_hud.ogf
+[wpn_wotm_ak12_rmr]:wpn_ak12_m1_rmr, wotm_ak12_rifle
+hud = wpn_wotm_ak12_rmr_hud
+[wpn_wotm_ak12_rmr_hud]:wpn_ak12_m1_rmr_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_rmr_hud.ogf
+; 3DSS leaves the SUSAT out on this rifle: its settings, and an aim worked out from its lens as on the others
+[wpn_wotm_ak12_susat]:wpn_ak12_m1_susat, susat_s, wotm_ak12_rifle
+hud = wpn_wotm_ak12_susat_hud
+1icon_layer = susat_x
+[wpn_wotm_ak12_susat_hud]:wpn_ak12_m1_susat_hud
+aim_hud_offset_pos      = -0.06691, -0.00733, -0.0472
+aim_hud_offset_pos_16x9 = -0.06691, -0.00733, -0.0472
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_susat_hud.ogf
+[wpn_wotm_ak12_compm4s]:wpn_ak12_m1_compm4s, wotm_ak12_rifle
+hud = wpn_wotm_ak12_compm4s_hud
+[wpn_wotm_ak12_compm4s_hud]:wpn_ak12_m1_compm4s_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_compm4s_hud.ogf
+[wpn_wotm_ak12_marchf]:wpn_ak12_m1_marchf, wotm_ak12_rifle
+hud = wpn_wotm_ak12_marchf_hud
+[wpn_wotm_ak12_marchf_hud]:wpn_ak12_m1_marchf_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_marchf_hud.ogf
+[wpn_wotm_ak12_kemper]:wpn_ak12_m1_kemper, wotm_ak12_rifle
+hud = wpn_wotm_ak12_kemper_hud
+[wpn_wotm_ak12_kemper_hud]:wpn_ak12_m1_kemper_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_kemper_hud.ogf
+[wpn_wotm_ak12_triji]:wpn_ak12_m1_triji, wotm_ak12_rifle
+hud = wpn_wotm_ak12_triji_hud
+[wpn_wotm_ak12_triji_hud]:wpn_ak12_m1_triji_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_trijicon_rmr_hud.ogf
+[wpn_wotm_ak12_mark8_rmr]:wpn_ak12_m1_mark8_rmr, wotm_ak12_rifle
+hud = wpn_wotm_ak12_mark8_rmr_hud
+[wpn_wotm_ak12_mark8_rmr_hud]:wpn_ak12_m1_mark8_rmr_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_mark8_rmr_hud.ogf
+[wpn_wotm_ak12_spec_alt]:wpn_ak12_m1_spec_alt, wotm_ak12_rifle
+hud = wpn_wotm_ak12_spec_alt_hud
+[wpn_wotm_ak12_spec_alt_hud]:wpn_ak12_m1_spec_alt_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_spec_alt_hud.ogf
+[wpn_wotm_ak12_mepro]:wpn_ak12_m1_mepro, wotm_ak12_rifle
+hud = wpn_wotm_ak12_mepro_hud
+[wpn_wotm_ak12_mepro_hud]:wpn_ak12_m1_mepro_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_mepro_hud.ogf
+[wpn_wotm_ak12_ekp8_18]:wpn_ak12_m1_ekp8_18, wotm_ak12_rifle
+hud = wpn_wotm_ak12_ekp8_18_hud
+[wpn_wotm_ak12_ekp8_18_hud]:wpn_ak12_m1_ekp8_18_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_ekp8_18_hud.ogf

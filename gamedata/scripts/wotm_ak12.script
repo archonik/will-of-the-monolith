@@ -1,0 +1,17 @@
+-- the Monolith's Light: its foregrip makes room for a grenade launcher (tools/m1.py hangs it on the bone muzzle_gl)
+function bind(obj)
+	obj:bind_object(rifle_binder(obj))
+end
+
+class "rifle_binder" (object_binder)
+function rifle_binder:__init(obj) super(obj) end
+
+function rifle_binder:update(delta)
+	object_binder.update(self, delta)
+	local launcher = self.object:weapon_is_grenadelauncher()
+	-- the first-person model only exists once the rifle is in hand
+	if launcher ~= self.launcher and z_3dss_shared.hud_ready(self.object) then
+		self.object:set_bone_visible("muzzle_gl", not launcher, true, true)
+		self.launcher = launcher
+	end
+end

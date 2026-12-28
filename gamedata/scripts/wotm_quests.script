@@ -407,7 +407,7 @@ function start_raid()
 end
 
 function finish_raid()
-	reward(20000, { "wpn_ak12_custom" })
+	reward(20000, { "wpn_wotm_ak12" })
 	thanks(150)
 	for _ = 1, 6 do alife_create_item("ammo_5.45x39_fmj", db.actor) end -- 15 rounds each
 	news_manager.relocate_item(db.actor, "in", "ammo_5.45x39_fmj", 90)
@@ -552,10 +552,10 @@ end
 function finish_lab()
 	local rifle = false -- also with a scope or already with the kit
 	db.actor:iterate_inventory(function(_, obj)
-		if obj:section():find("^wpn_ak12_custom") then rifle = true end
+		if obj:section():find("^wpn_wotm_ak12") then rifle = true end
 	end, db.actor)
 	take_items()
-	reward(30000, rifle and { "mono_kit" } or { "mono_kit", "wpn_ak12_custom" })
+	reward(30000, rifle and { "mono_kit" } or { "mono_kit", "wpn_wotm_ak12" })
 	thanks(200)
 	remove_squads(LAB_GUARDS)
 	remove_squads(LAB_EXITS)
