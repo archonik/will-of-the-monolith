@@ -42,6 +42,12 @@ assert(light.ammo_mag_size == "60" and light.laser_status == "true" and light.sc
 assert(model("wpn_wotm_ak12_mono_kit"):find("voodoo", 1, true) and model("wpn_wotm_ak12_mono_kit"):find("m300c", 1, true), "the thermal sight and the flashlight")
 assert(read("gamedata/configs/items/settings/mod_magnifier_switch_mappings_wotm.ltx"):find("wpn_wotm_ak12_mono_kit_off = wpn_wotm_ak12_mono_kit", 1, true))
 assert(light.s3ds_image_type == "2" and sections.wpn_wotm_ak12_mono_kit_off.s3ds_image_type == "0", "heat only through the thermal sight")
+-- 3DSS ignores inherited s3ds_ keys, so with the thermal sight aside the ACOG was black (seen in game 2026-12-28).
+for key, value in pairs(light) do
+  if key:find("^s3ds_") and key ~= "s3ds_image_type" then
+    assert(sections.wpn_wotm_ak12_mono_kit_off[key] == value, key .. " is missing with the thermal sight aside")
+  end
+end
 assert(sections.wpn_wotm_ak12_mono_kit_hud.fire_bone2 == "wpn_body", "the foregrip's bone is hidden under a launcher, so grenades can't start there")
 
 -- the foregrip and a launcher sit in the same place
