@@ -20,6 +20,10 @@ end
 
 local LAUNCHER = "wpn_eft_ak74_gl_gp34_diff"
 local common = sections.wotm_ak12_rifle
+for _, name in ipairs({"wotm_ak12_rifle", "wpn_wotm_ak12_mono_kit"}) do
+  read("gamedata/meshes/" .. sections[name].visual:gsub("\\", "/"))
+  read("gamedata/textures/" .. sections[name].icons_texture:gsub("\\", "/") .. ".dds")
+end
 local rifles = {"wpn_wotm_ak12"}
 for scope in common.scopes:gmatch("[^,%s]+") do table.insert(rifles, "wpn_wotm_ak12_" .. scope) end
 assert(#rifles == 21, "the rifle, 19 scopes and the Tactical Kit")
@@ -44,15 +48,17 @@ assert(sections.wpn_wotm_ak12_mono_kit_hud.fire_bone2 == "wpn_body", "the foregr
 object_binder = {update = function() end}
 function class(name) return function() _G[name] = setmetatable({}, {__call = function(c, obj) return setmetatable({object = obj}, {__index = c}) end}) end end
 local in_hand, launcher, grip, calls = false, false, nil, 0
-z_3dss_shared = {hud_ready = function() return in_hand end}
+z_3dss_shared = {
+  hud_ready = function() return in_hand end,
+  set_bone_visible_both = function(_, bone, visible)
+    assert(in_hand, "asking for the first-person model of a rifle that isn't in hand loads it for every copy in the world")
+    assert(bone == "muzzle_gl")
+    grip, calls = visible, calls + 1
+  end,
+}
 local rifle = {
   bind_object = function(self, b) self.binder = b end,
   weapon_is_grenadelauncher = function() return launcher end,
-  set_bone_visible = function(_, bone, visible, _, hud)
-    assert(in_hand, "asking for the first-person model of a rifle that isn't in hand loads it for every copy in the world")
-    assert(bone == "muzzle_gl" and hud == true)
-    grip, calls = visible, calls + 1
-  end,
 }
 assert(loadfile("gamedata/scripts/wotm_ak12.script"))()
 bind(rifle)

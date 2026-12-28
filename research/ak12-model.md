@@ -15,6 +15,20 @@ Research of 2026-12-28 for GAMMA 0.9.5.1. The user asked whether we can use a do
 
 Routes 1 to 3 run as scripts in headless Blender and Python; the user needs no 3D program.
 
+## Decided and built (2026-12-28)
+
+Route 1, for both rifles; the README's "The Monolith's AK-12s" describes the result. The user's choices:
+
+- **The rifle** (for `wpn_ak12_custom`): 45 rounds, laser on top, the scopes the old one takes, vertical grip, slightly better than GAMMA's, no launcher even after upgrades; green and black
+- **"Monolith's Light"** (for `wpn_ak12_custom_mono_kit`): 60 rounds, laser on top, flashlight on the right, vertical grip that goes when a launcher is attached, a built-in scope with an optional heat sight like the AUG kit's; the camouflage of the Monolith's armour, as on the kit's picture
+
+Looked up for it:
+
+- **Upgrades**: the old rifle, its kit and the M1 share one tree (recoil, reliability, spread, handling, rate of fire, bullet speed, weight, 5.56x45). Nothing in it adds a launcher; `grenade_launcher_status` decides alone
+- **The AUG**: the "Infiltrator" kit has the ACOG with the thermal sight (Voodoo) in front, flipped aside by 3DSS's magnifier key; the "Spectre" kit has the SpecterDR with a 3x magnifier. The M1 already has the bones `mag_on` and `mag_off` for it, so one model holds both places
+- **Scopes**: 19 of the old rifle's have a model on the M1. The other seven (`eot`, `d0cter`, `aimpoint`, `aim_low`, `point_aimpro`, `deltapoint`, `rakurs`) 3DSS took off this rifle. 3DSS leaves the SUSAT out too, but its model is there; its aim is worked out from the lens, on which the other scopes agree within 0.3 mm. The big March scope touches the laser a little
+- **New sections instead of changed ones**: Retrogue's AM-17 inherits `wpn_ak12_custom`
+
 ## Tried: routes 1 and 2
 
 Trial in `research/ak12-model-trial/` (2026-12-28), Blender 5.2.3 from `nix-shell -p blender`, about 2 seconds a picture:

@@ -31,13 +31,12 @@ SLEEVES = mods / "23- THAP Rework - IENCE/gamedata/textures/act/act_arm_mono_1.d
 GRIPPED = mods / "76- Boomsticks and Sharpsticks - Mich" / WEAPONS / "wpn_ak12_custom/wpn_ak12_custom_hud.ogf"
 LIGHT = out / "meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf"
 TEXTURES = mods / "76- Boomsticks and Sharpsticks - Mich/gamedata/textures/wpn"
-BODY = "wpn\\wpn_mak12_body"
+WORLD_TEXTURE = mods / "Burn's Optimised World Models/gamedata/textures/wpn/wpn_ak12_m1_world_Base.dds"
 SCOPES = "acog specter c-more 0kp2 ac10632 leupold e0t2 pn23 gauss rmr susat compm4s marchf kemper trijicon_rmr mark8_rmr spec_alt mepro ekp8_18".split()
 CHILDREN, BONES = 9, 13  # OGF chunks
 HEADER, TEXTURE, VERTICES, INDICES, DETAIL = 1, 2, 3, 4, 6  # chunks of a child mesh
 ONE_BONE = (1, 0x12071980)
 VERTEX = np.dtype([("pos", "<f4", 3), ("normal", "<f4", 3), ("tangent", "<f4", 3), ("binormal", "<f4", 3), ("uv", "<f4", 2), ("bone", "<u4")])
-SIZE = 4096
 GREEN, BONE_WHITE, GOLD = (.33, .33, .2), (.75, .71, .58), (.78, .58, .2)
 
 
@@ -117,8 +116,10 @@ def save(path, model, meshes):
     print(f"{path.name}: {len(meshes)} meshes, {sum(len(faces(m)) for m in meshes)} triangles")
 
 
-def repainted(meshes, look):
-    return [{**m, TEXTURE: m[TEXTURE].replace(BODY.encode() + b"\0", f"wpn\\wotm_ak12_m1_{look}".encode() + b"\0")} for m in meshes]
+def repainted(meshes, look, body="wpn_mak12_body"):
+    old, new = f"wpn\\{body}\0".encode(), f"wpn\\wotm_ak12_m1_{look}\0".encode()
+    assert sum(old in m[TEXTURE] for m in meshes) == 1
+    return [{**m, TEXTURE: m[TEXTURE].replace(old, new)} for m in meshes]
 
 
 def with_magazine(mesh, names, magazine):  # two of ours for the M1's two, its cartridges stay
@@ -184,26 +185,30 @@ def camouflage():  # 200 mm of it, 4 pixels per mm: the black flecks of the Mono
     return grey[::4, ::4].repeat(4, 0).repeat(4, 1).astype("f4")  # square edges, 1 mm
 
 
-def surface(mesh, names):  # what each point of the texture shows: where it is, which way it faces, whether it gets paint
-    v, f = points(mesh), faces(mesh)
-    # the mesh falls into loose pieces: bare are the stock, the pistol grip, the muzzle, the front sight and all that moves
+def pieces(v, f):  # the loose pieces of a mesh: which faces, from where to where
     _, same = np.unique(v["pos"].round(5), axis=0, return_inverse=True)
     e = same.ravel()[f]
     links = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), (e.max() + 1,) * 2)
     piece = connected_components(links, directed=False)[1][e[:, 0]]
-    coated = np.zeros(len(f), bool)
     for p in np.unique(piece):
         at = v["pos"][f[piece == p].ravel()]
-        low, high = at.min(0), at.max(0)
+        yield piece == p, at.min(0), at.max(0)
+
+
+def surface(mesh, names, size):  # what each point of the texture shows: where it is, which way it faces, whether it gets paint
+    v, f = points(mesh), faces(mesh)
+    # bare are the stock, the pistol grip, the muzzle, the front sight and all that moves
+    coated = np.zeros(len(f), bool)
+    for p, low, high in pieces(v, f):
         stock, grip = high[2] < -.035, low[1] < -.05 and high[2] < .05
         muzzle, front_sight = low[2] > .435, low[2] > .38 and high[2] < .44
-        still = (v["bone"][f[piece == p]] == names.index("wpn_body")).all()
-        coated[piece == p] = still and not (stock or grip or muzzle or front_sight)
-    place, facing, painted = np.full((SIZE, SIZE, 3), 9, "f4"), np.zeros((SIZE, SIZE, 3), "f4"), np.zeros((SIZE, SIZE), bool)
+        still = (v["bone"][f[p]] == names.index("wpn_body")).all()
+        coated[p] = still and not (stock or grip or muzzle or front_sight)
+    place, facing, painted = np.full((size, size, 3), 9, "f4"), np.zeros((size, size, 3), "f4"), np.zeros((size, size), bool)
     for corners, c in zip(f, coated):
-        at, uv = v["pos"][corners], v["uv"][corners] * SIZE
-        x0, y0 = np.floor(uv.min(0)).astype(int).clip(0, SIZE - 1)
-        x1, y1 = np.ceil(uv.max(0)).astype(int).clip(0, SIZE - 1) + 1
+        at, uv = v["pos"][corners], v["uv"][corners] * size
+        x0, y0 = np.floor(uv.min(0)).astype(int).clip(0, size - 1)
+        x1, y1 = np.ceil(uv.max(0)).astype(int).clip(0, size - 1) + 1
         x, y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
         (ax, ay), (bx, by), (cx, cy) = uv
         area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
@@ -220,7 +225,7 @@ def surface(mesh, names):  # what each point of the texture shows: where it is, 
     return place, facing, painted
 
 
-def paint(look, plain, place, facing, painted):
+def paint(name, look, plain, place, facing, painted):
     height, depth, side = place[..., 1], place[..., 2], facing[..., 0]
     light = plain @ np.array([.3, .6, .1], "f4")
     worn = np.clip((light - .16) / .12, 0, 1)  # bare metal stays bare
@@ -235,35 +240,39 @@ def paint(look, plain, place, facing, painted):
     amount = (painted * (1 - .8 * worn))[..., None]
     image = plain * (1 - amount) + colour * np.clip(.5 + 3 * light, 0, 1.5)[..., None] * amount
     logo, radius = emblem(), .0145
-    for way in (1, -1):  # read from both sides
-        x, y = ((depth - .05) * way / radius + 1) / 2, (1 - (height - .047) / radius) / 2
+    # read from both sides; on the right, before the bolt's slot and above the safety lever
+    for way, z, y in ((1, .036, .049), (-1, .05, .047)):
+        x, y = ((depth - z) * way / radius + 1) / 2, (1 - (height - y) / radius) / 2
         on = (np.sign(side) == way) & (np.abs(side) > .25) & (x >= 0) & (x < 1) & (y >= 0) & (y < 1)
-        amount = np.zeros((SIZE, SIZE), "f4")
+        amount = np.zeros(plain.shape[:2], "f4")
         amount[on] = logo[(y[on] * 1024).astype(int), (x[on] * 1024).astype(int)]
         if look == "camo":  # on a black disc
             disc = (on & ((x - .5) ** 2 + (y - .5) ** 2 < .25))[..., None]
             image = image * (1 - .93 * disc)
         amount = (amount * (1 - .7 * worn) * .92)[..., None]
         image = image * (1 - amount) + np.array(gilt, "f4") * amount
-    target = out / f"textures/wpn/wotm_ak12_m1_{look}.dds"
+    target = out / f"textures/wpn/wotm_ak12_m1_{name}.dds"
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         done = Path(tmp, "done.png")
         Image.fromarray((image.clip(0, 1) * 255).astype("u1")).save(done, compress_level=1)
         subprocess.run(["magick", done, "-define", "dds:compression=dxt1", "-define", "dds:mipmaps=12", target], check=True)
-    # tells the game to use GAMMA's bump map of the M1 with it
-    target.with_suffix(".thm").write_bytes((mods / "G.A.M.M.A. Large Files/gamedata/textures/wpn/wpn_mak12_body.thm").read_bytes())
 
 
 rifle, meshes, names = load(M1 / "wpn_ak12_m1_acog_hud.ogf")
 _, light, _ = load(LIGHT)
 _, gripped, _ = load(GRIPPED)
 body = points(one(meshes, "wpn_mak12_body"))["pos"]
-shown = surface(one(meshes, "wpn_mak12_body"), names)
-plain = picture(TEXTURES / "wpn_mak12_body.dds")
-assert plain.shape[:2] == (SIZE, SIZE)
-for look in ("green", "camo"):
-    paint(look, plain, *shown)
+world, (world_mesh,), world_names = load(M1 / "wpn_ak12_m1_world.ogf")
+assert world_names == names
+for mesh, texture_file, suffix in ((one(meshes, "wpn_mak12_body"), TEXTURES / "wpn_mak12_body.dds", ""), (world_mesh, WORLD_TEXTURE, "_world")):
+    plain = picture(texture_file)
+    shown = surface(mesh, names, len(plain))
+    for look in ("green", "camo"):
+        paint(look + suffix, look, plain, *shown)
+        if not suffix:  # tells the game to use GAMMA's bump map of the M1 with it
+            thm = (mods / "G.A.M.M.A. Large Files/gamedata/textures/wpn/wpn_mak12_body.thm").read_bytes()
+            (out / f"textures/wpn/wotm_ak12_m1_{look}.thm").write_bytes(thm)
 
 old = np.concatenate([points(one(light, f"wpn_ak12_mono_part{i}"))["pos"] for i in (1, 2)])
 unit = one(light, "wpn_anpeq16a")
@@ -309,6 +318,7 @@ light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff")
 save(folder / "wotm_ak12_m1_light_hud.ogf", rifle,
      repainted(rest, "camo") + light_magazine + laser + thermal + at_side + [moved(grip, to_rail, names.index("muzzle_gl"))])
 
+meshes_acog = meshes
 small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"))
 for scope in ["", *SCOPES]:
     rifle, meshes, its_names = load(M1 / f"wpn_ak12_m1{'_' * bool(scope)}{scope}_hud.ogf")
@@ -316,3 +326,14 @@ for scope in ["", *SCOPES]:
     kept = [m for m in meshes if texture(m).split("\\")[-1] not in ("wpn_mak12_mag", "wpn_eft_ak74_gl_gp34_diff")]
     assert len(kept) == len(meshes) - 2
     save(folder / f"wotm_ak12_m1{'_' * bool(scope)}{scope}_hud.ogf", rifle, repainted(kept, "green") + small + laser + [moved(grip, to_rail)])
+
+# on the ground and in other hands
+v, f = points(world_mesh), faces(world_mesh)
+its_magazine = np.zeros(len(f), bool)
+for p, low, high in pieces(v, f):
+    its_magazine |= p & (high[1] < .035 and low[2] > .085 and high[2] < .2)
+assert .03 < its_magazine.mean() < .3
+bare = rebuilt(world_mesh, v, f[~its_magazine])
+for name, look, extra in (("", "green", small[1:2]), ("_light", "camo", [light_magazine[1], one(meshes_acog, acog), one(meshes_acog, "acogmount")] + at_side)):
+    save(folder / f"wotm_ak12_m1{name}_world.ogf", world,
+         repainted([bare], f"{look}_world", "wpn_ak12_m1_world_base") + extra + [laser[0], moved(grip, to_rail, names.index("muzzle_gl"))])

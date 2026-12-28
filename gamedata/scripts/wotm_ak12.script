@@ -11,7 +11,7 @@ function rifle_binder:update(delta)
 	local launcher = self.object:weapon_is_grenadelauncher()
 	-- the first-person model only exists once the rifle is in hand
 	if launcher ~= self.launcher and z_3dss_shared.hud_ready(self.object) then
-		self.object:set_bone_visible("muzzle_gl", not launcher, true, true)
+		z_3dss_shared.set_bone_visible_both(self.object, "muzzle_gl", not launcher, true)
 		self.launcher = launcher
 	end
 end
