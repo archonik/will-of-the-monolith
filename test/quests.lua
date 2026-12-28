@@ -770,23 +770,26 @@ callbacks.squad_on_npc_death(squads.wotm_convoy_guard2, {}, {id = 0})
 assert(info.wotm_convoy_alarm, "also one that kills")
 env.get_object_squad = function() end
 
-local exposed_by
+local exposed
 env.character_community = function() return "actor_" .. looks end
-env.gameplay_disguise.expose_actor = function(npc, comm, enemies) assert(comm == "army" and enemies, "costs nothing: they are enemies already"); exposed_by = npc; looks = "monolith" end
-local function met(squad, disguise, sees) -- is the player found out?
-  looks, exposed_by = disguise, nil
-  env.get_object_squad = function() return squad end
-  callbacks.npc_on_update({see = function() return sees end})
-  return exposed_by ~= nil
+env.gameplay_disguise.expose_actor = function(_, comm, enemies) assert(comm == "army" and enemies, "costs nothing: they are enemies already"); exposed = true; looks = "monolith" end
+local function takes(sec, disguise) -- is the player found out, with the guards after them?
+  looks, exposed, info.wotm_convoy_alarm = disguise, false, nil
+  callbacks.actor_on_item_take(item(sec))
+  assert(exposed == (info.wotm_convoy_alarm or false), "whoever is found out has the squads after them")
+  return exposed
 end
-for _, disguise in ipairs({"dolg", "ecolog", "stalker"}) do assert(met(squads.wotm_convoy_guard2, disguise, true), "only the army's uniform gets the player to the truck, not " .. disguise) end
-assert(not met(squads.wotm_convoy_guard2, "army", true) and looks == "army", "a proper soldier may take the cases")
-convoy()
-assert(looks == "army", "nor does the quest take the disguise off")
-assert(not met(squads.wotm_convoy_guard2, "dolg", false), "he has to be seen")
-assert(not met({section_name = function() return "army_sim_squad" end}, "dolg", true) and not met(nil, "dolg", true), "other soldiers are GAMMA's")
-assert(not met(squads.wotm_convoy_guard2, "monolith", true), "nothing to find out without a disguise")
-env.get_object_squad = function() end
+looks = "dolg"; convoy()
+assert(looks == "dolg", "GAMMA's disguises hold on the way to the truck")
+for _, sec in ipairs({"wotm_convoy_uniform", "wotm_convoy_armor"}) do
+  assert(takes(sec, "dolg") and takes(sec, "ecolog"), "but only soldiers may take a case")
+  assert(not takes(sec, "army") and looks == "army", "a soldier walks away with it")
+  assert(not takes(sec, "monolith"), "nothing to find out without a disguise")
+end
+assert(not takes("bread", "dolg"), "other things are nobody's business")
+level_name = "pripyat"
+assert(not takes("wotm_convoy_uniform", "dolg"), "nor is a case dropped on the way home")
+level_name, looks = "l02_garbage", "monolith"
 
 army = -510; convoy()
 assert(army == -500, "killing the soldiers costs no goodwill")
@@ -795,6 +798,8 @@ for i = 1, 3 do squads.wotm_convoy_guard4.npcs[i].object.dead = true end
 convoy()
 assert(count("help") == 0, "one guard is still alive")
 squads.wotm_convoy_guard4.npcs[4].object.dead = true
+assert(not takes("wotm_convoy_armor", "dolg"), "dead guards find nobody out")
+looks = "monolith"
 convoy() convoy()
 comes("help1", "legend master master master") comes("help2", "legend master master master")
 

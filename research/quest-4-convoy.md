@@ -11,7 +11,7 @@ By the user on 2026-12-28:
 - **Loot**: two locked cases, one with uniform parts (9.4 kg), one with armour parts (8.5 kg), instead of the design's Gauss rifle parts. They are for the spy: he and the captain have different bodies, and he has to look the part. Quest 4 is the gear-up for planting him
 - **Guards**: 4 squads of 1 master and 3 veterans, one more than first agreed, since the user marked four spots. One stays near the truck, the others rush the player once the fight starts
 - **Reinforcements**: 2 squads of 1 legend and 3 masters, once the guards are dead. They come from Agroprom and rush too
-- **Disguise**: not everything has to be a fight. In a proper army disguise the player can steal the cases; in any other they are found out and fired upon at once. GAMMA would let Duty and ecologists pass, who are neutral to the army
+- **Disguise**: not everything has to be a fight. In a proper army disguise the player can steal the cases; any other works by GAMMA's rules until the player takes a case, then they are found out and fired upon. GAMMA lets Duty and ecologists pass, who are neutral to the army
 - **Pay**: 20,000 RU and 200/200 goodwill with the Monolith and Sin. It is a breather
 - **Quest 5**: the spy takes the captain's knowledge, voice and face, not his build, and puts on the uniform made for him during the fade
 

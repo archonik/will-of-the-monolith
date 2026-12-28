@@ -560,18 +560,8 @@ function finish_lab()
 	give_info("wotm_lab_done")
 end
 
-local function is_convoy(squad)
-	return squad and squad:section_name():find("^wotm_convoy_")
-end
-
 local function convoy_attacked(squad, by) -- by the player: the squads that don't stay with the truck go after them
-	if is_convoy(squad) and by == db.actor:id() then give_info("wotm_convoy_alarm") end
-end
-
--- An army disguise is good for walking to the truck. Others are not, though Duty and ecologists are no enemies of the army
-local function see_through(npc)
-	if not gameplay_disguise.is_actor_disguised() or character_community(db.actor) == "actor_army" then return end
-	if is_convoy(get_object_squad(npc)) and npc:see(db.actor) then gameplay_disguise.expose_actor(npc, "army", true) end
+	if squad and squad:section_name():find("^wotm_convoy_") and by == db.actor:id() then give_info("wotm_convoy_alarm") end
 end
 
 local function guards_alive()
@@ -584,6 +574,14 @@ local function guards_alive()
 		end
 	end
 	return false
+end
+
+-- Only the army's own may take a case. Duty and ecologists, no enemies of the army, can walk up to the truck in peace
+local function case_taken(item)
+	if not item:section():find("^wotm_convoy_") or level.name() ~= GARBAGE or not guards_alive() then return end
+	if not gameplay_disguise.is_actor_disguised() or character_community(db.actor) == "actor_army" then return end
+	gameplay_disguise.expose_actor(nil, "army", true)
+	give_info("wotm_convoy_alarm")
 end
 
 local army_goodwill -- when the player came to Garbage; the game loads the scripts anew for every level
@@ -703,9 +701,9 @@ function on_game_start()
 		squad_hit(squad)
 		convoy_attacked(squad, killer and killer.id)
 	end)
-	RegisterScriptCallback("npc_on_update", see_through)
 	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
+	RegisterScriptCallback("actor_on_item_take", case_taken)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
