@@ -6,6 +6,12 @@
 	<string id="st_wotm_prophet_bio">
 		<text>No information is available.</text>
 	</string>
+	<string id="st_wotm_spy_name">
+		<text>Spy</text>
+	</string>
+	<string id="st_wotm_spy_bio">
+		<text>No information is available.</text>
+	</string>
 	<string id="st_wotm_seek_the_prophet_name">
 		<text>Seek the Prophet</text>
 	</string>

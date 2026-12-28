@@ -17,8 +17,11 @@ local env = setmetatable({
   RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {}, xr_effects = {}, xr_conditions = {},
   surge_manager_ignore_npc = {ignore_npc = {}},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
+  xr_wounded = {action_wounded = {execute = function(self) return not self.suicide and "grenade" or "down" end}},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
+env._G = env
+env.CAI_Stalker__BeforeHitCallback = function() return "GAMMA's" end
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
 setfenv(chunk, env)()
 env.on_game_start()
@@ -104,7 +107,7 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
+  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or sec:find("^wotm_spy") and "l11_pripyat" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return pos end
   next_id = next_id + 1
   local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
@@ -840,6 +843,54 @@ env.get_story_se_item = function() end
 assert(convoy() == "fail" and not released.wotm_convoy_truck, "also before there is a truck")
 env.get_story_se_item = find_item
 info.wotm_left_monolith, faction = nil, "monolith"
+squads = factory
+
+-- Quest 5: the spy, a companion who goes down but never dies
+squads, level_name = {}, "l11_pripyat"
+env.db.actor.position = function() return {x = 1, y = 2, z = 3} end
+env.db.actor.level_vertex_id = function() return 10 end
+env.call_spy()
+local spy_squad = assert(squads.wotm_spy_squad, "he comes to the player")
+assert(#spy_squad.npcs == 1 and spy_squad.npcs[1].object.section == "wotm_spy", "alone")
+assert(field("wotm_spy", "story_id") == "wotm_spy" and field("wotm_spy_squad", "story_id") == "wotm_spy_squad", "neither psi storms nor GAMMA's despawner take him")
+assert(loadouts:find("\nwotm_spy = monolith_veteran\n", 1, true), "he brings a gun")
+local online, saved, companions, set_up = nil, {}, {}, 0
+env.game_object = {friend = 0, neutral = 1, enemy = 2}
+env.get_story_object = function(sid) assert(sid == "wotm_spy"); return online end
+env.se_load_var = function(id, name, key) return saved[key] end
+env.se_save_var = function(id, name, key, value) assert(id == 5 and name == "spy5"); saved[key] = value end
+env.get_object_squad = function() return spy_squad end
+env.sim_offline_combat = {task_squads = {}}
+env.db.storage = {[5] = {}}
+env.axr_companions = {companion_squads = companions, setup_companion_logic = function(npc, st, loaded, stays) assert(npc == online and st == env.db.storage[5] and not loaded and stays); set_up = set_up + 1 end}
+env.spy_step()
+assert(set_up == 0, "nothing to do while he is not there")
+online = {health = 1, liking = 2, section = function() return "wotm_spy" end, id = function() return 5 end, name = function() return "spy5" end,
+  relation = function(o, who) assert(who == env.db.actor); return o.liking end, force_set_goodwill = function(o, n, who) assert(n == 1000 and who == env.db.actor); o.liking = 0 end,
+  set_health_ex = function(o, h) o.health = h end}
+env.spy_step() env.spy_step()
+assert(set_up == 1 and companions[spy_squad.id] == spy_squad and saved.companion and saved.companion_cannot_dismiss, "one companion, for as long as the quest wants")
+assert(env.sim_offline_combat.task_squads[spy_squad.id], "no fights without the player")
+online.liking = 2; env.spy_step()
+assert(online.liking == 0, "a disguise doesn't cost his friendship")
+local flags = {}
+callbacks.on_enemy_eval(online, env.db.actor, flags)
+assert(flags.override and flags.result == false, "he never fights the player")
+flags = {}
+callbacks.on_enemy_eval(online, {id = function() return 77 end}, flags); callbacks.on_enemy_eval(item("sim_default_monolith_3"), env.db.actor, flags)
+assert(not flags.override, "everything else is GAMMA's business")
+local function hit(power) return env.CAI_Stalker__BeforeHitCallback(online, {power = power}, 0) end
+assert(hit(1) == false and online.health == 0.9, "GAMMA never gets to hurt him, but it does hurt")
+hit(100)
+assert(online.health == 0.05, "he goes down, whatever hits him")
+hit(100)
+assert(online.health == 0.05, "and nothing finishes him off")
+online.health = 0.25; hit(100)
+assert(online.health == 0.25, "hits on the ground don't keep him there")
+online.health = 0.35; hit(0.6)
+assert(online.health == 0.05, "each time for as long")
+assert(env.CAI_Stalker__BeforeHitCallback(item("wotm_prophet"), {power = 1}, 0) == "GAMMA's", "nobody else is spared")
+assert(env.xr_wounded.action_wounded.execute({object = online}) == "down" and env.xr_wounded.action_wounded.execute({object = item("sim_default_monolith_3")}) == "grenade", "no grenade for the player who helps him")
 squads = factory
 
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.

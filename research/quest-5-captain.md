@@ -1,26 +1,28 @@
 # Quest 5 "The captain": Cordon, Darkscape and Kuznetsov
 
-Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. Nothing here has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`. Mods are named by their folder in `GAMMA/mods`, base files are Anomaly 1.5.3's.
+Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. Nothing here has been tried in game yet. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`. Mods are named by their folder in `GAMMA/mods`, base files are Anomaly 1.5.3's.
 
 ## Decided
 
 By the user, 2026-12-27 and 28:
 
-- The spy is the player's companion. He can go down but never dies
-- The captain and his escort move between Cordon and Darkscape, with a normal quest marker. At least 8 escorts, at least 4 of them master or legend, the rest veteran or better; all must die
-- During a fade the spy takes over the captain's knowledge, voice and face, but not his build, and puts on the uniform made for him from quest 4's cases
-- The player takes him to Kuznetsov in Agroprom, disguised; the captain does the talking and stays. Then report to the Prophet
-- Without any aggression in quest 4 (`wotm_convoy_alarm` not set) it is easier; with any, there are more guards of higher rank
-- A blown disguise is not a failure: leave and try again
+- **The spy** joins in Pripyat, straight from the Prophet; bringing him to Cordon and Darkscape is part of the quest. He goes down but never dies, and fights like Hip does: normally, better with a better gun. In a disguise he attacks nobody until the player does
+- **Gifts**: whatever the player gives him is lost, as with other companions who leave at the end of a quest. Swapping stays possible: Useful Idiots opens it on its own
+- **The captain** and his escort move between Cordon and Darkscape, with a normal quest marker. All must die, then the screen fades
+- **How many**: without any aggression in quest 4 (`wotm_convoy_alarm` not set) 8 escorts, 4 masters and 4 veterans; with any, 16: 4 legends, 8 masters, 4 veterans. The captain comes on top
+- **During the fade** the spy takes over the captain's knowledge, voice and face, but not his build, and puts on the uniform made for him from quest 4's cases
+- **Kuznetsov**: the player takes him to Agroprom in an army, Duty or ecologist disguise; the captain does the talking and disappears after that, he works in the background. The guards of the base are not touched, whatever happened in quest 4. The risk is part of it: gear in top shape, no gun in hand, move with purpose. A blown disguise is not a failure: leave and try again
+- Then report to the Prophet
+
+Proposed, not confirmed: 40,000 RU and 200/200 goodwill.
 
 ## The spy
 
 - **Companion**: `tasks_agent_rescue.script` (463- Tasks QoL Pack) does it: friend relation, `axr_companions.companion_squads[squad.id]`, `se_save_var` of `companion` and `companion_cannot_dismiss`, `setup_companion_logic(npc, st, false, true)`. Kept over save, load, level changes and fast travel; takes no companion slot. He needs a squad, unlike the Prophet
-- **Menu**: dismissing is blocked by `npcx_beh_cannot_dismiss`, swapping items is not: wrap `start_trade`, `give_all_to_companion` and `take_all_from_companion` of `axr_companions`, and Useful Idiots' direct call of `ui_companion_inv.start`
 - **Never dies**: wrap `CAI_Stalker__BeforeHitCallback(npc, shit, bone_id)`, which the engine asks at every hit; lower his health ourselves with a floor of 5% and return false. The callback `npc_on_before_hit` is not enough: Close Quarter Combat's `grok_bo.script` sets health itself, 0 for the wounded. At 30% `xr_wounded` lays him down, and companions heal 10% every 10 seconds
 - **Other deaths**: a psi storm spares story ids, not companions, so the NPC section needs a `story_id`; `sim_offline_combat.task_squads[squad.id] = true` keeps him out of offline fights
-- **Faction**: Monolith is shot by army, Duty and ecologists; army is shot by Monolith; `trader` is neutral to all of them (`game_relations.ltx`, G.A.M.M.A. Economy). But No NPC Friendly Fire cancels hits between factions that are not hostile, so he can hurt the escort only as Monolith. Plan: `trader` on the way, `monolith` in the captain's fight, `army` after the swap. `set_character_community` is saved
-- **The swap**: visual, icon and name can be changed on a living NPC, the voice not reliably (sounds are cached at spawn). So a second NPC with the captain's profile replaces him while the screen is black (`fade_in_out.ppe`, as `axr_companions` does when it releases companions), and gets what the player gave him. `set_inactivate_input_time` locks the controls and gives them back by itself
+- **Faction**: he stays Monolith. "121- He is with me" (enabled) answers `on_enemy_eval`: a companion and somebody who is no enemy of the player ignore each other, so a disguise covers him too, until the player attacks. Two gaps: a disguise makes the player himself an enemy of the Monolith (answer `on_enemy_eval` for the pair, restore his goodwill), and a wounded Monolith may drop a grenade when somebody of an enemy faction is within 1.5 m (`xr_wounded.script`)
+- **The swap**: visual, icon and name can be changed on a living NPC, the voice not reliably (sounds are cached at spawn). So a second NPC with the captain's profile replaces him while the screen is black (`fade_in_out.ppe`, as `axr_companions` does when it releases companions). `set_inactivate_input_time` locks the controls and gives them back by itself
 - **Looks**: captain `stalker_soldier\stalker_soldier5a_beret` (bare face, voice `human\military_1`), not `_3_beret`, which is Kuznetsov's. Spy before: `stalker_monolith\2_without_hood` (bare face) or `stalker_mo_head1` (mask). Judged by their textures, not seen
 - Companions don't make a disguise more suspicious
 
@@ -40,12 +42,10 @@ By the user, 2026-12-27 and 28:
 - **Suspicion**, calculated from the user's settings (held item, outfit condition, distance under 9 m): empty hands and a perfect outfit are safe at any range, a 50% outfit is exposed at about 2.5 m, a drawn weapon at about 1 m
 - **He can die** once the player is his enemy or in his `remark@1` scene: set `invulnerable` in `[logic@agr_military_colonel_kovalski]` through a DLTX file next to mod 197's, and `grok_bo.invincible_npcs_sections`
 - **Dialogue**: insert ours as for Charon; the winning `character_desc_agroprom.xml` is Grok's and Darkasleif's Armor Exchange. Block `est_work_kuznecov`, which has no faction check: its fourth step is the attack on the CNPP. His ordinary army tasks can stay
-- **The captain's place**: (-146.298, 10.0, -204.383), level vertex 69244, game vertex 977, looking at (-146.294, 10.0, -203.008), 4.5 m from Kuznetsov, from 197's Hidden Threat. As an NPC without a squad, like the Prophet, no smart terrain moves him
-- **Alert**: extra squads at the gates, probably (-98.6, 0, -185.4) level vertex 110835 and (-193.9, 0, -124.7) level vertex 33527. Suspicion has no setter, but `calculate_npc_suspicion` is global and can be wrapped
 
 ## To try in game first
 
-1. The spy as `trader`: nobody shoots him on the way; switching to Monolith in the middle of a fight
+1. The spy next to a disguised player: nobody shoots him, he shoots nobody, and he joins once the player attacks
 2. Going down and getting up; whether enemies keep shooting him
 3. The captain's NPC stays a companion after the swap, over save and level change, and climbs to the top floor
 4. The captain's squad crossing the edge of a level while the player is near

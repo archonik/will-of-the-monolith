@@ -652,6 +652,45 @@ function finish_convoy()
 	give_info("wotm_convoy_done")
 end
 
+-- Quest 5. The spy comes with the player as a companion, who can go down but never dies
+function call_spy()
+	local p = db.actor:position()
+	place_squads({ { "wotm_spy_squad", p.x, p.y, p.z, db.actor:level_vertex_id(), db.actor:game_vertex_id() } })
+end
+
+function spy_step()
+	local npc = get_story_object("wotm_spy")
+	if not npc then return end
+	-- a disguise makes the player an enemy of the Monolith, the spy knows better
+	if npc:relation(db.actor) ~= game_object.friend then npc:force_set_goodwill(1000, db.actor) end
+	local id, name = npc:id(), npc:name()
+	if se_load_var(id, name, "companion") then return end
+	local squad = get_object_squad(npc)
+	axr_companions.companion_squads[squad.id] = squad
+	sim_offline_combat.task_squads[squad.id] = true -- no fights while he is offline
+	se_save_var(id, name, "companion", true)
+	se_save_var(id, name, "companion_cannot_dismiss", true)
+	axr_companions.setup_companion_logic(npc, db.storage[id], false, true)
+end
+
+-- GAMMA lays companions down at 30% health and heals them by 10% every 10 seconds: about 30 seconds on the ground
+local function spy_hit(npc, power)
+	if npc.health <= 0.3 then return end
+	local health = npc.health - power * 0.1
+	npc:set_health_ex(health > 0.3 and health or 0.05)
+end
+
+local function spy_friend(npc, enemy, flags)
+	if npc:section() == "wotm_spy" and enemy:id() == db.actor:id() then flags.override, flags.result = true, false end
+end
+
+-- a wounded Monolith drops a grenade when somebody from an enemy faction comes near, also a disguised player
+local wounded = xr_wounded.action_wounded.execute
+function xr_wounded.action_wounded:execute()
+	if self.object:section() == "wotm_spy" then self.suicide = true end -- as if he had done so already
+	return wounded(self)
+end
+
 -- X-16's own smart terrains would bring new mutants
 local function no_mutants(smart, flags)
 	if smart:name():find("^x162_") and lab_open() then flags.disabled = true end
@@ -723,11 +762,20 @@ function on_game_start()
 		RegisterScriptCallback("actor_on_item_take", case_taken)
 	end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
+	RegisterScriptCallback("on_enemy_eval", spy_friend)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
 		local home = squad and mutant_home[squad:section_name()]
 		if home then npc:set_home(home, 3, 40, true, 8) end -- idles near its mark, fights within 40 m
 	end)
+
+	-- not npc_on_before_hit: GAMMA's ballistics listen there too and set the health themselves
+	local before_hit = _G.CAI_Stalker__BeforeHitCallback
+	function _G.CAI_Stalker__BeforeHitCallback(npc, hit, bone)
+		if npc:section() ~= "wotm_spy" then return before_hit(npc, hit, bone) end
+		spy_hit(npc, hit.power)
+		return false
+	end
 
 	-- GAMMA's ballistics apply damage themselves, past the logic's invulnerable flag
 	if grok_bo and grok_bo.invincible_npcs_sections then
