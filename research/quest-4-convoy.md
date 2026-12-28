@@ -40,8 +40,8 @@ Guards have to stand clear of the anomalies, so their spots are marked by hand i
 
 - **Gauss rifle parts**: GAMMA has no such item. The rifle's parts list (`parts.ltx`) names a barrel, trigger, bolt and gas tube that other rifles use too
 - Anomaly has unused-looking Gauss documents, `zat_a23_gauss_rifle_docs`, from Call of Pripyat, with dialogs for Zaton and Jupiter. They carry a story id, so a second copy could clash
-- **Decided** (user, 2026-12-28): the parts come in one locked, heavy case, like the package of GAMMA's "Drug Runner" task (`simulation_task_45`)
-- Models for it: the quest packages' toolbox (`quest_package_1`, 5.42 kg, `dynamics\equipments\quest\box_toolkit_3.ogf`) and Anomaly's Locked Case (`drx_sl_quest_item_2`, 7 kg, `dynamics\equipments\quest\safe_container.ogf`). Both carry a story id, so ours is an item of its own with one of the models, like X-16's case
+- **Decided** (user, 2026-12-28): the parts come in one locked case like the one of GAMMA's "Drug Runner" task, and it weighs 9.4 kg
+- That case is `drx_sl_quest_item_2`, "Locked Case": 7 kg, 2x2, `dynamics\equipments\quest\safe_container.ogf`. It carries a story id and belongs to that task, so ours is an item of its own with the same model, like X-16's case
 
 ## Open
 
