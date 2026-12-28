@@ -673,7 +673,7 @@ function spy_step()
 	axr_companions.setup_companion_logic(npc, db.storage[id], false, true)
 end
 
--- GAMMA lays companions down at 30% health and heals them by 10% every 10 seconds: about 30 seconds on the ground
+-- GAMMA lays companions down at 30% health, heals them by 10% every 10 seconds and lets them up above 20%: 10 to 20 seconds on the ground
 local function spy_hit(npc, power)
 	if npc.health <= 0.3 then return end
 	local health = npc.health - power * 0.1
