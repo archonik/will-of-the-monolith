@@ -606,11 +606,7 @@ local function convoy_step()
 		for _, case in ipairs(CONVOY_CASES) do place_object(case) end
 		place_object(CONVOY_TRUCK).angle = CONVOY_TRUCK_ANGLE
 		give_info("wotm_convoy_ready")
-		return
-	end
-	local alive = count_alive(CONVOY_GUARDS)
-	if alive < 10 then give_info("wotm_convoy_losses") end -- under 60% of the 16, for quest 5
-	if alive < 3 and not has_alife_info("wotm_convoy_help") then
+	elseif not has_alife_info("wotm_convoy_help") and count_alive(CONVOY_GUARDS) < 3 then
 		place_squads(CONVOY_HELP, 2 + #CONVOY_GUARDS)
 		give_info("wotm_convoy_help")
 	end

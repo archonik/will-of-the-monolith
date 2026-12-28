@@ -798,14 +798,7 @@ level_name, looks = "l02_garbage", "monolith"
 
 army = -510; convoy()
 assert(army == -500, "killing the soldiers costs no goodwill")
-squads.wotm_convoy_guard1 = nil
-for i = 1, 2 do squads.wotm_convoy_guard2.npcs[i].object.dead = true end
-convoy()
-assert(not info.wotm_convoy_losses, "10 of 16 left are more than 60%")
-squads.wotm_convoy_guard2.npcs[3].object.dead = true
-convoy()
-assert(info.wotm_convoy_losses and count("help") == 0, "9 are not: quest 5 will know, though nobody comes to help yet")
-squads.wotm_convoy_guard2, squads.wotm_convoy_guard3 = nil, nil
+squads.wotm_convoy_guard1, squads.wotm_convoy_guard2, squads.wotm_convoy_guard3 = nil, nil, nil
 local last = squads.wotm_convoy_guard4.npcs
 last[1].object.dead = true
 convoy()
@@ -835,7 +828,7 @@ assert(info[quest_done] and money == 20000 and #given == 0 and released.wotm_con
 assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
 assert(count("^wotm_convoy_") == 0, "the survivors are gone")
 assert(not offered("wotm_prophet_convoy_cases"), "paid once")
-assert(info.wotm_convoy_alarm and info.wotm_convoy_losses, "quest 5 still sees that it came to a fight, and how bad")
+assert(info.wotm_convoy_alarm, "quest 5 still sees that it came to a fight")
 inv.wotm_convoy_uniform, inv.wotm_convoy_armor = nil, nil
 for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_convoy_done, info.wotm_left_monolith, faction = nil, true, "stalker"
