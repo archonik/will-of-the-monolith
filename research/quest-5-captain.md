@@ -1,6 +1,6 @@
 # Quest 5 "The captain": Cordon, Darkscape and Kuznetsov
 
-Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. Nothing here has been tried in game yet. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`. Mods are named by their folder in `GAMMA/mods`, base files are Anomaly 1.5.3's.
+Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. **Tried** and **Played** mark what was seen in game; the rest is from the files. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`. Mods are named by their folder in `GAMMA/mods`, base files are Anomaly 1.5.3's.
 
 ## Decided
 
@@ -8,7 +8,8 @@ By the user, 2026-12-27 and 28:
 
 - **The spy** joins in Pripyat, straight from the Prophet; bringing him to Cordon and Darkscape is part of the quest. He goes down but never dies, and fights like Hip does: normally, better with a better gun. In a disguise he attacks nobody until the player does
 - **Gifts**: whatever the player gives him is lost, as with other companions who leave at the end of a quest. Swapping stays possible: Useful Idiots opens it on its own
-- **The captain** and his escort move between Cordon and Darkscape, with a normal quest marker. All must die, then the screen fades
+- **The captain** and his escort patrol the southern road of Darkscape between ten spots the user marked, with a normal quest marker. First they walked between Cordon and Darkscape; that worked, but see "Travel"
+- **The swap** comes when the player talks to the spy after the last kill, not by itself: so they can take back what they lent him, and finish other enemies or sit out a psi storm first. Then the screen fades
 - **How many**: without any aggression in quest 4 (`wotm_convoy_alarm` not set) 8 escorts, 4 masters and 4 veterans; with any, 16: 4 legends, 8 masters, 4 veterans. The captain comes on top
 - **During the fade** the spy takes over the captain's knowledge, voice and face, but not his build, and puts on the uniform made for him from quest 4's cases
 - **Kuznetsov**: the player takes him to Agroprom in an army, Duty or ecologist disguise; the captain does the talking and disappears after that, he works in the background. The guards of the base are not touched, whatever happened in quest 4. The risk is part of it: gear in top shape, no gun in hand, move with purpose. A blown disguise is not a failure: leave and try again
@@ -27,8 +28,8 @@ By the user, 2026-12-27 and 28:
 
 ## The captain's squad
 
-- **Travel**: `squad.scripted_target` = name of a smart terrain, on another level too; saved. Offline a squad walks the game graph at about 1.8 m per real second. One squad stays together (formation up to 16 followers); a second one cannot follow the first by id while offline. No `custom_data` for the members: an active `beh` stops the walking
-- **Stops**: Hill Encampment in Cordon (`esc_smart_terrain_8_10`, 212, 62; campfire, nothing respawns there, 455 m from the rookie village) and Derelict Truck in Darkscape (`ds_ptr4`, -352, -499; dogs, an electric anomaly 23 m away): 946 m, about 9 minutes. Safer than the truck: Resting Area (`ds_ptr2`, 5, -554), 1503 m, about 14 minutes. Bad: `esc_9_10`, 23 m from where the player arrives, and `ds_grverfer2`, 9 m from an anomaly
+- **Travel**: `squad.scripted_target` = name of a smart terrain, on another level too; saved. Offline a squad walks the game graph at about 1.8 m per real second. One squad stays together (formation up to 16 followers); a second one cannot follow the first by id while offline. No `custom_data` for the members: an active `beh` stops the walking. **Played** 2026-12-28: he walked from Darkscape to Cordon and turned back. Dropped because the last stretch in Darkscape is 254 m, a level change starts it anew, and the crossing passes both arrival points (12 m in Cordon, on the spot in Darkscape). The patrol uses GAMMA's `beh` waypoints instead, as quest 1's factory guards do
+- **Stops** (of the walk that was dropped): Hill Encampment in Cordon (`esc_smart_terrain_8_10`, 212, 62; campfire, nothing respawns there, 455 m from the rookie village) and Derelict Truck in Darkscape (`ds_ptr4`, -352, -499; dogs, an electric anomaly 23 m away): 946 m, about 9 minutes. Safer than the truck: Resting Area (`ds_ptr2`, 5, -554), 1503 m, about 14 minutes. Bad: `esc_9_10`, 23 m from where the player arrives, and `ds_grverfer2`, 9 m from an anomaly
 - **Off screen**: `task_squads` as above, a `story_id`, and the new sections in `surge_manager_ignore_npc.ignore_npc`. Not covered: fights with loners, bandits, mercenaries and mutants while he is online before the player reaches him
 - **Meeting him**: online within 405 m, offline beyond 495 m. At the edge of a level the engine moves the whole squad on, also in a fight: hold him with `scripted_target = tostring(squad.id)` once he is online and near the player or hit
 - **Marker**: the squad's id works offline and across levels
@@ -42,10 +43,14 @@ By the user, 2026-12-27 and 28:
 - **He can die** once the player is his enemy or in his `remark@1` scene: set `invulnerable` in `[logic@agr_military_colonel_kovalski]` through a DLTX file next to mod 197's, and `grok_bo.invincible_npcs_sections`
 - **Dialogue**: insert ours as for Charon; the winning `character_desc_agroprom.xml` is Grok's and Darkasleif's Armor Exchange. Block `est_work_kuznecov`, which has no faction check: its fourth step is the attack on the CNPP. His ordinary army tasks can stay
 
-## To try in game first
+## Played
 
-1. The spy next to a disguised player: nobody shoots him, he shoots nobody, and he joins once the player attacks
-2. Going down and getting up; whether enemies keep shooting him
-3. The captain's NPC stays a companion after the swap, over save and level change, and climbs to the top floor
-4. The captain's squad crossing the edge of a level while the player is near
-5. The faces, and when the fade is fully black
+2026-12-28, one run from the Prophet to his payment, army uniform, 8 escorts, no error from our scripts: the spy's fight in Darkscape, the swap, the captain as a companion over two level changes and in front of Kuznetsov, his exit and the pay. Army goodwill stayed at -40 throughout.
+
+## Still to try in game
+
+1. The patrol: do they keep to the road, and do the men keep up
+2. Whether they come after a player who shoots from cover, and go back to the road afterwards
+3. The talk with the spy: "Not yet.", taking things back, "Begin."
+4. The escort of 16
+5. Kuznetsov with a player disguised as Duty or an ecologist
