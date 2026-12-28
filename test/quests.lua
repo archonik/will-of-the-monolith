@@ -120,7 +120,8 @@ env.ini_sys = {r_string_ex = function(_, sec, key) return field(sec, key) end, r
 env.parse_names = function(s) local t = {}; for n in s:gmatch("[%w_]+") do t[#t + 1] = n end; return t end
 env.change_team_squad_group = function(o, _, _, group) o.group = group end
 env.disable_info = function(i) info[i] = nil end
-env.get_story_se_item = function(sec) assert(item_at[sec], sec .. " exists"); return {id = sec} end
+local function find_item(sec) assert(item_at[sec], sec .. " exists"); return {id = sec, section = function() return sec end} end
+env.get_story_se_item = find_item
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
 env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
@@ -826,13 +827,18 @@ assert(not info[quest_done], "still open")
 talk("wotm_prophet_convoy_cases")
 assert(info[quest_done] and money == 20000 and #given == 0 and released.wotm_convoy_uniform and released.wotm_convoy_armor, "20,000 RU for both cases")
 assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
-assert(count("^wotm_convoy_") == 0, "the survivors are gone")
+assert(count("^wotm_convoy_") == 0 and released.wotm_convoy_truck, "the survivors and the truck are gone")
 assert(not offered("wotm_prophet_convoy_cases"), "paid once")
 assert(info.wotm_convoy_alarm, "quest 5 still sees that it came to a fight")
 inv.wotm_convoy_uniform, inv.wotm_convoy_armor = nil, nil
 for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_convoy_done, info.wotm_left_monolith, faction = nil, true, "stalker"
-assert(convoy() == "fail", "leaving the Monolith fails the quest")
+released = {}
+assert(convoy() == "fail" and released.wotm_convoy_truck, "leaving the Monolith fails the quest, the truck goes too")
+item_at.wotm_convoy_truck, released = nil, {}
+env.get_story_se_item = function() end
+assert(convoy() == "fail" and not released.wotm_convoy_truck, "also before there is a truck")
+env.get_story_se_item = find_item
 info.wotm_left_monolith, faction = nil, "monolith"
 squads = factory
 

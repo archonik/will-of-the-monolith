@@ -9,6 +9,7 @@ By the user on 2026-12-28:
 - **How the Prophet knows**: the Monolith captured an injured soldier who carried the orders from Kyiv, about the captain and this transport. The player is sent to act on them, so the orders are no longer loot
 - **Place**: the truck stands between the Vehicle Graveyard and the exit to Agroprom's military headquarters, where the ground is flat enough: 87 m from the exit. The design had it in the graveyard
 - **Loot**: two locked cases, one with uniform parts (9.4 kg), one with armour parts (8.5 kg), instead of the design's Gauss rifle parts. They are for the spy: he and the captain have different bodies, and he has to look the part. Quest 4 is the gear-up for planting him
+- **The truck** comes and goes with the quest
 - **Guards**: 4 squads of 1 master and 3 veterans, one more than first agreed, since the user marked four spots. One stays near the truck, the others rush the player once the fight starts
 - **Reinforcements**: 2 squads of 1 legend and 3 masters, once fewer than 3 guards are alive. They come from Agroprom and rush too
 - **Disguise**: not everything has to be a fight. In a proper army disguise the player can steal the cases; any other works by GAMMA's rules until the player takes a case, then they are found out and fired upon. GAMMA lets Duty and ecologists pass, who are neutral to the army

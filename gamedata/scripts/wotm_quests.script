@@ -596,8 +596,16 @@ end
 
 local army_goodwill -- when the player came to Garbage; the game loads the scripts anew for every level
 
+local function remove_truck()
+	local truck = get_story_se_item(CONVOY_TRUCK[1])
+	if truck then alife_release(truck) end
+end
+
 local function convoy_step()
-	if monolith_only() then return "fail" end
+	if monolith_only() then
+		remove_truck()
+		return "fail"
+	end
 	if level.name() ~= GARBAGE then return end
 	army_goodwill = army_goodwill or relation_registry.community_goodwill("army", 0)
 	relation_registry.set_community_goodwill("army", 0, army_goodwill) -- kills cost none, as in the raids
@@ -640,6 +648,7 @@ function finish_convoy()
 	thanks(200)
 	remove_squads(CONVOY_GUARDS)
 	remove_squads(CONVOY_HELP)
+	remove_truck()
 	give_info("wotm_convoy_done")
 end
 
