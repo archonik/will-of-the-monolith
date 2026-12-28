@@ -4,7 +4,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.wm.obj_import(filepath
 s=bpy.context.scene
 def build(m,n,tint=None):
     m.use_nodes=True; t=m.node_tree; b=next(x for x in t.nodes if x.type=='BSDF_PRINCIPLED'); L=t.links.new; N=t.nodes.new
-    p=('mono_body.png' if paint=='mono' and 'body' in n else n+'.dds')
+    p=('look/'+paint+'.png' if 'mak12_body' in n else n+'.dds')
     i=N('ShaderNodeTexImage'); i.image=bpy.data.images.load(os.path.abspath(p)); col=i.outputs['Color']
     if tint:
         bw=N('ShaderNodeRGBToBW'); L(col,bw.inputs[0]); mul=N('ShaderNodeMath'); mul.operation='MULTIPLY_ADD'; mul.inputs[1].default_value=2.2; mul.inputs[2].default_value=.45; L(bw.outputs[0],mul.inputs[0])
@@ -28,9 +28,9 @@ pts=[o.matrix_world@v.co for o in bpy.data.objects if o.type=='MESH' for v in o.
 lo=V(map(min,zip(*pts))); hi=V(map(max,zip(*pts))); c=(lo+hi)/2; print('BOX',lo,hi)
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera=cam
 if mode=='fpv': cam.data.lens_unit='FOV'; cam.data.angle=.85; cam.location=V((-.13,lo.y-.02,.17)); d=V((.03,lo.y+.45,-.02))-cam.location
-else: cam.data.type='ORTHO'; cam.data.ortho_scale=(hi.y-lo.y)*1.06; d=-V((-1 if paint=='mono' else 1,.12,.3)).normalized(); cam.location=c-d*3
+else: cam.data.type='ORTHO'; cam.data.ortho_scale=(hi.y-lo.y)*1.06; d=-V((-1,.12,.3)).normalized(); cam.location=c-d*3
 cam.data.clip_start=.005; cam.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
 for v,e in ((V((-.6,-.6,1.5)),4),(V((1.5,-.4,.5)),3)):
     l=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN')); l.data.energy=e; l.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler(); s.collection.objects.link(l)
 w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.5,.5,.55,1)
-s.render.engine='CYCLES'; s.cycles.samples=32; s.render.resolution_x,s.render.resolution_y=(1100,760) if mode=='fpv' else (1700,720); s.render.filepath=os.path.abspath(out); s.view_settings.view_transform='Standard'; bpy.ops.render.render(write_still=True)
+s.render.engine='CYCLES'; s.cycles.samples=32; s.render.resolution_x,s.render.resolution_y=(1100,760) if mode=='fpv' else (1500,680); s.render.filepath=os.path.abspath(out); s.view_settings.view_transform='Standard'; bpy.ops.render.render(write_still=True)

@@ -56,6 +56,10 @@ The user wants to keep the 45- and 60-round magazines, or to reuse others (2026-
 - **Old rifle and Monolith's Light**: separate are the laser unit (`wpn_anpeq16a`), the foregrip (`wpn_foregrip_zenit_rk_1_diff`), the ACOG and its mount, the red dot with its mount, the silencer, the grenade launcher and the magazines. The laser and the foregrip sit on the M1's rails after moving them only (laser 8 mm down and 56 mm back, still a little over the handguard's end, so further back). Beam and dot have to move with the laser
 - **Building a part in is not the same as taking it off in the game**. The engine shows and hides three bones on one model: `wpn_scope`, `wpn_silencer`, `wpn_launcher`. Silencer and launcher work that way here. Every scope is a mesh of its own too, but GAMMA has a complete rifle model per scope and swaps the whole rifle, which is why there are 31 files. Laser, foregrip, grip and stock are part of the model for good. A second set of models could switch them, at the price of doubling the files; GOAT attaches such parts to rails in the game and has the M1
 
+### Looks to choose from
+
+`looks.jpg` (`look.py`), 2026-12-28: the M1 with the ACOG, the laser, the foregrip and the 60, painted part by part. Top: green and black, Monolith greys. Bottom: black with gold, light grey with brown. `emblems.png` has the four emblems, all drawn by the script: ring with rays, disc, rays alone, halo on steps. The white mount under the ACOG only lacks its texture in the picture.
+
 ## Downloads
 
 From Sketchfab's API and pages, 2026-12-28. A download needs a Sketchfab account.
