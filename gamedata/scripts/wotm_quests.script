@@ -57,16 +57,21 @@ local FACTORY_RADIUS = 90 -- short of the corner where the ecologists start, and
 local mutant_home = {}
 for _, m in ipairs(MUTANTS) do mutant_home[m[1]] = m[5] end
 
+local function level_of(gvid)
+	return game_graph():vertex(gvid):level_id()
+end
+
 local function place_squads(marks, group) -- group: the engine group of the first squad
 	for n, m in ipairs(marks) do
 		local sec, lvid, gvid = m[1], m[5], m[6]
+		local here = level_of(gvid) == level_of(db.actor:game_vertex_id())
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
 		squad.scripted_target = tostring(squad.id) -- its own target, so it doesn't leave for a smart terrain; see keep_target
 		local members = parse_names(ini_sys:r_string_ex(sec, "npc"))
 		for i, npc in ipairs(members) do
-			-- a circle, so they don't spawn inside each other
-			local v = level.vertex_in_direction(lvid, vector():setHP(2 * math.pi * i / #members, 0), 3)
-			squad:add_new_member_forced(npc, level.vertex_position(v), v, gvid)
+			-- a circle, so they don't spawn inside each other; on another level nobody sees them, and its vertices aren't loaded
+			local v = here and level.vertex_in_direction(lvid, vector():setHP(2 * math.pi * i / #members, 0), 3) or lvid
+			squad:add_new_member_forced(npc, here and level.vertex_position(v) or squad.position, v, gvid)
 		end
 		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
 			change_team_squad_group(k.object, k.object.team, k.object.squad, (group or 2) + n - 1)
@@ -488,12 +493,11 @@ local function lab_open()
 end
 
 local function clear_mutants() -- from an earlier visit, or wandered in
-	local graph = game_graph()
-	local here = graph:vertex(db.actor:game_vertex_id()):level_id()
+	local here = level_of(db.actor:game_vertex_id())
 	for id = 1, 65534 do
 		local obj = alife_object(id)
 		if obj and (IsMonster(obj) or IsStalker(obj) and obj:community() == "zombied")
-			and graph:vertex(obj.m_game_vertex_id):level_id() == here and not alife_release(obj) then
+			and level_of(obj.m_game_vertex_id) == here and not alife_release(obj) then
 			alife():release(obj, true) -- alife_release does nothing for a mutant without a squad
 		end
 	end
@@ -592,9 +596,16 @@ end
 -- Emissions and psi storms spare them, or the help would come without a fight
 for _, rank in ipairs({ "veteran", "master", "legend" }) do
 	surge_manager_ignore_npc.ignore_npc["wotm_convoy_" .. rank] = true
+	surge_manager_ignore_npc.ignore_npc["wotm_escort_" .. rank] = true
 end
+surge_manager_ignore_npc.ignore_npc.wotm_captain = true
 
-local army_goodwill -- when the player came to Garbage; the game loads the scripts anew for every level
+local army_goodwill -- when the player came near; the game loads the scripts anew for every level
+
+local function forgive_army() -- kills cost none, as in the raids
+	army_goodwill = army_goodwill or relation_registry.community_goodwill("army", 0)
+	relation_registry.set_community_goodwill("army", 0, army_goodwill)
+end
 
 local function remove_truck()
 	local truck = get_story_se_item(CONVOY_TRUCK[1])
@@ -607,8 +618,7 @@ local function convoy_step()
 		return "fail"
 	end
 	if level.name() ~= GARBAGE then return end
-	army_goodwill = army_goodwill or relation_registry.community_goodwill("army", 0)
-	relation_registry.set_community_goodwill("army", 0, army_goodwill) -- kills cost none, as in the raids
+	forgive_army()
 	if not has_alife_info("wotm_convoy_ready") then
 		place_squads(CONVOY_GUARDS)
 		for _, case in ipairs(CONVOY_CASES) do place_object(case) end
@@ -652,14 +662,32 @@ function finish_convoy()
 	give_info("wotm_convoy_done")
 end
 
--- Quest 5. The spy comes with the player as a companion, who can go down but never dies
-function call_spy()
-	local p = db.actor:position()
-	place_squads({ { "wotm_spy_squad", p.x, p.y, p.z, db.actor:level_vertex_id(), db.actor:game_vertex_id() } })
+-- Quest 5. The spy comes with the player as a companion, who can go down but never dies. A voice can't be changed on a
+-- living NPC, so once the captain is dead another one takes his place
+local SPIES = { wotm_spy = true, wotm_impostor = true }
+local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
+-- Nothing respawns at the camp in Cordon; around the truck in Darkscape there are dogs
+local STOPS = { "esc_8_10", "ds_ptr4" }
+local SPY_NEAR = 10
+
+local function place_by(npc, sec)
+	local p = npc:position()
+	place_squads({ { sec, p.x, p.y, p.z, npc:level_vertex_id(), npc:game_vertex_id() } })
 end
 
-function spy_step()
-	local npc = get_story_object("wotm_spy")
+local function remove_spy(sec)
+	local squad = get_story_se_object(sec .. "_squad")
+	if not squad then return end
+	axr_companions.dismiss_special_squad(squad) -- or the companion menu keeps a squad that is gone
+	squad:remove_squad()
+end
+
+local function spy()
+	return get_story_object("wotm_spy") or get_story_object("wotm_impostor")
+end
+
+local function spy_step()
+	local npc = spy()
 	if not npc then return end
 	-- a disguise makes the player an enemy of the Monolith, the spy knows better
 	if npc:relation(db.actor) ~= game_object.friend then npc:force_set_goodwill(1000, db.actor) end
@@ -681,14 +709,126 @@ local function spy_hit(npc, power)
 end
 
 local function spy_friend(npc, enemy, flags)
-	if npc:section() == "wotm_spy" and enemy:id() == db.actor:id() then flags.override, flags.result = true, false end
+	if SPIES[npc:section()] and enemy:id() == db.actor:id() then flags.override, flags.result = true, false end
 end
 
 -- a wounded Monolith drops a grenade when somebody from an enemy faction comes near, also a disguised player
 local wounded = xr_wounded.action_wounded.execute
 function xr_wounded.action_wounded:execute()
-	if self.object:section() == "wotm_spy" then self.suicide = true end -- as if he had done so already
+	if SPIES[self.object:section()] then self.suicide = true end -- as if he had done so already
 	return wounded(self)
+end
+
+local fading
+
+local function while_dark(f)
+	if fading then return end
+	fading = true
+	level.add_pp_effector("fade_in_out.ppe", 1313, false)
+	CreateTimeEvent("wotm_fade", 1, 4, function() -- as when GAMMA's companions leave
+		fading = nil
+		f()
+		return true
+	end)
+end
+
+local function become_captain()
+	local npc = get_story_object("wotm_spy")
+	if not npc then return end
+	place_by(npc, "wotm_impostor_squad")
+	remove_spy("wotm_spy")
+	give_info("wotm_captain_taken")
+end
+
+local function fighting(squad)
+	local hit = hit_at[squad:section_name()]
+	if hit and time_global() - hit < ALARM_TIME then return true end
+	for k in squad:squad_members() do
+		local npc = level.object_by_id(k.id)
+		if npc and npc:best_enemy() then return true end
+	end
+end
+
+local function travel(squad) -- there and back, also while the player is on another level
+	sim_offline_combat.task_squads[squad.id] = true
+	if fighting(squad) then -- or the whole squad would leave the level in the middle of it
+		squad.scripted_target = tostring(squad.id)
+		return
+	end
+	local stop = SIMBOARD.smarts_by_names[squad.scripted_target]
+	if stop and not stop:am_i_reached(squad) then return end
+	squad.scripted_target = squad.scripted_target == STOPS[1] and STOPS[2] or STOPS[1]
+end
+
+local function captain_step()
+	if monolith_only() then
+		for sec in pairs(SPIES) do remove_spy(sec) end
+		remove_squads({ { "wotm_captain_squad" } })
+		return "fail"
+	end
+	if has_alife_info("wotm_captain_planted") then
+		if get_story_se_object("wotm_impostor_squad") and not db.actor:is_talking() then
+			while_dark(function() remove_spy("wotm_impostor") end)
+		end
+		return
+	end
+	spy_step()
+	if has_alife_info("wotm_captain_taken") then return end
+	local squad = get_story_se_object("wotm_captain_squad")
+	if not squad then
+		forgive_army() -- the last kill
+		if get_story_object("wotm_spy") then while_dark(become_captain) end
+		return
+	end
+	if squad.online then forgive_army() else army_goodwill = nil end
+	travel(squad)
+end
+
+local function captain_target()
+	if has_alife_info("wotm_captain_planted") then return get_story_object_id("wotm_prophet") end
+	return get_story_object_id(has_alife_info("wotm_captain_taken") and KUZNETSOV or "wotm_captain_squad")
+end
+
+local function need_kuznetsov() -- the player may have killed him long ago, and the game never brings him back
+	local old = get_story_se_object(KUZNETSOV)
+	if old and old:alive() then return end
+	if old then story_objects.unregister(old.id) end
+	SIMBOARD:create_squad(SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2, KUZNETSOV .. "_squad")
+end
+
+function start_captain()
+	give_info("wotm_captain_given")
+	need_kuznetsov()
+	place_by(db.actor, "wotm_spy_squad")
+	local stop = SIMBOARD.smarts_by_names[STOPS[2]]
+	local p = stop.position
+	place_squads({ { has_alife_info("wotm_convoy_alarm") and "wotm_captain_squad_alarm" or "wotm_captain_squad",
+		p.x, p.y, p.z, stop.m_level_vertex_id, stop.m_game_vertex_id } })
+	task_manager.get_task_manager():give_task("wotm_captain_quest", get_story_object_id("wotm_prophet"))
+end
+
+local function captain_beside()
+	local captain = get_story_object("wotm_impostor")
+	return captain ~= nil and captain:position():distance_to(db.actor:position()) < SPY_NEAR
+end
+
+function captain_with_soldier()
+	return captain_beside() and character_community(db.actor) == "actor_army"
+end
+
+function captain_with_guide()
+	return captain_beside() and character_community(db.actor) ~= "actor_army"
+end
+
+function finish_captain()
+	reward(30000, {})
+	thanks(150)
+	give_info("wotm_captain_done")
+end
+
+-- his storyline ends with the army's attack on the CNPP
+function not_story_monolith()
+	return not is_story_monolith()
 end
 
 -- X-16's own smart terrains would bring new mutants
@@ -743,6 +883,8 @@ function on_game_start()
 	task_functor.wotm_lab_target = lab_target
 	task_status_functor.wotm_convoy_step = convoy_step
 	task_functor.wotm_convoy_target = convoy_target
+	task_status_functor.wotm_captain_step = captain_step
+	task_functor.wotm_captain_target = captain_target
 	xr_conditions.wotm_keeps_post = keeps_post
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
@@ -772,9 +914,13 @@ function on_game_start()
 	-- not npc_on_before_hit: GAMMA's ballistics listen there too and set the health themselves
 	local before_hit = _G.CAI_Stalker__BeforeHitCallback
 	function _G.CAI_Stalker__BeforeHitCallback(npc, hit, bone)
-		if npc:section() ~= "wotm_spy" then return before_hit(npc, hit, bone) end
-		spy_hit(npc, hit.power)
-		return false
+		local sec = npc:section()
+		if SPIES[sec] then
+			spy_hit(npc, hit.power)
+			return false
+		end
+		if sec == KUZNETSOV and has_alife_info("wotm_captain_given") and not has_alife_info("wotm_captain_planted") then return false end
+		return before_hit(npc, hit, bone)
 	end
 
 	-- GAMMA's ballistics apply damage themselves, past the logic's invulnerable flag

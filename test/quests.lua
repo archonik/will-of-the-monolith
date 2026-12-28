@@ -1,6 +1,6 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 to 4 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
--- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck. The game skips a misspelled name silently, so every name is followed to its file.
+-- Plays quests 0 to 5 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
+-- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck; in quest 5 a spy takes the place of an army captain. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
 local psi_storm_started
@@ -107,16 +107,17 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or sec:find("^wotm_spy") and "l11_pripyat" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
+  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or (sec:find("^wotm_captain") or sec:find("^wotm_spy")) and "l11_pripyat" or sec:find("^wotm_impostor") and "l01_escape" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return pos end
+  local key = field(sec, "story_id") or sec
   next_id = next_id + 1
-  local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
-  function squad:add_new_member_forced(npc, _, v) table.insert(self.npcs, {object = {section = npc, team = 0, squad = 0, id = self.id * 100 + #self.npcs, position = self.pos,
+  local squad = {id = next_id, pos = pos, position = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
+  function squad:add_new_member_forced(npc, at, v) table.insert(self.npcs, {id = self.id * 100 + #self.npcs, spawned = at, object = {section = npc, team = 0, squad = 0, id = self.id * 100 + #self.npcs, position = self.pos,
     section_name = function() return npc end, alive = function(o) return not o.dead end, set_rank = function(o, rank) o.rank = rank end}}); table.insert(self.at, v) end
   function squad:squad_members() local i = 0; return function() i = i + 1; return self.npcs[i] end end
-  function squad:remove_squad() squads[sec] = nil end
-  assert(not squads[sec], sec .. " comes once")
-  squads[sec] = squad
+  function squad:remove_squad() squads[key] = nil end
+  assert(not squads[key], sec .. " comes once")
+  squads[key] = squad
   return squad
 end
 env.ini_sys = {r_string_ex = function(_, sec, key) return field(sec, key) end, r_float_ex = function(_, sec, key) return tonumber(field(sec, key)) end}
@@ -126,6 +127,7 @@ env.disable_info = function(i) info[i] = nil end
 local function find_item(sec) assert(item_at[sec], sec .. " exists"); return {id = sec, section = function() return sec end} end
 env.get_story_se_item = find_item
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
+env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return type(v) == "number" and level_name or v end} end} end -- numbers are here
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
 env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
 local goodwill, told = {monolith = 0, greh = 0}, 0
@@ -145,6 +147,7 @@ env.db = {actor = {
   id = function() return 0 end,
   object = function(_, sec) return inv[sec] end,
   position = function() return actor_pos end,
+  game_vertex_id = function() return level_name end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
 }}
 setfenv(chunk, env)()
@@ -608,8 +611,6 @@ local sim = env.alife
 env.alife = function() return {release = function(_, o, now) assert(now and not o.group_id, "a squad member leaves through his squad"); gone[o.id] = true end} end
 env.IsMonster = function(o) return o.monster end
 env.IsStalker = function(o) return o.comm ~= nil end
-env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return v end} end} end
-env.db.actor.game_vertex_id = function() return level_name end
 
 level_name = "yantar"
 assert(lab() == nil and not next(squads) and not next(gone) and target() == "x16" and text() == "st_wotm_lab_quest_search", "nothing happens before X-16, the marker leads there")
@@ -845,52 +846,206 @@ env.get_story_se_item = find_item
 info.wotm_left_monolith, faction = nil, "monolith"
 squads = factory
 
--- Quest 5: the spy, a companion who goes down but never dies
-squads, level_name = {}, "l11_pripyat"
-env.db.actor.position = function() return {x = 1, y = 2, z = 3} end
+-- Quest 5: The Captain
+local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
+squads, level_name, info.wotm_convoy_done, info.wotm_convoy_alarm = {}, "l11_pripyat", nil, nil
+assert(not offered("wotm_prophet_captain"), "quest 4 comes first")
+info.wotm_convoy_done = true
+local here = vec(1, 2, 3)
+env.db.actor.position = function() return here end
 env.db.actor.level_vertex_id = function() return 10 end
-env.call_spy()
-local spy_squad = assert(squads.wotm_spy_squad, "he comes to the player")
-assert(#spy_squad.npcs == 1 and spy_squad.npcs[1].object.section == "wotm_spy", "alone")
-assert(field("wotm_spy", "story_id") == "wotm_spy" and field("wotm_spy_squad", "story_id") == "wotm_spy_squad", "neither psi storms nor GAMMA's despawner take him")
-assert(loadouts:find("\nwotm_spy = monolith_veteran\n", 1, true), "he brings a gun")
-local online, saved, companions, set_up = nil, {}, {}, 0
+local function stop(id) -- a squad has arrived when the test says so
+  return {id = id, at = false, position = vec(5, 5, 5), m_level_vertex_id = 20, m_game_vertex_id = "darkscape", am_i_reached = function(s) return s.at end}
+end
+local cordon, darkscape = stop("cordon"), stop("darkscape")
+env.SIMBOARD.smarts_by_names.esc_8_10, env.SIMBOARD.smarts_by_names.ds_ptr4 = cordon, darkscape
+env.SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2 = {id = "headquarters"}
+local colonel, brought_back, forgotten = {id = 9, alive = function(o) return not o.dead end}, 0, nil
+env.get_story_se_object = function(sid) if sid == KUZNETSOV then return colonel end return squads[sid] end
+env.get_story_object_id = function(sid) return (sid == "wotm_prophet" or sid == KUZNETSOV or squads[sid]) and sid end
+env.story_objects = {unregister = function(id) forgotten = id end}
+env.SIMBOARD.create_squad = function(_, smart, sec) assert(smart.id == "headquarters" and sec == KUZNETSOV .. "_squad"); brought_back = brought_back + 1 end
+local objects, foe = {}, nil
+env.level.object_by_id = function(id) return objects[id] end
+local captain_step
+local online, saved, companions, set_up, dismissed = {}, {}, {}, 0, 0
 env.game_object = {friend = 0, neutral = 1, enemy = 2}
-env.get_story_object = function(sid) assert(sid == "wotm_spy"); return online end
-env.se_load_var = function(id, name, key) return saved[key] end
-env.se_save_var = function(id, name, key, value) assert(id == 5 and name == "spy5"); saved[key] = value end
-env.get_object_squad = function() return spy_squad end
+env.get_story_object = function(sid) return online[sid] end
+env.se_load_var = function(id, name, key) return saved[id .. name .. key] end
+env.se_save_var = function(id, name, key, value) saved[id .. name .. key] = value end
+env.get_object_squad = function(npc) return npc.squad end
 env.sim_offline_combat = {task_squads = {}}
-env.db.storage = {[5] = {}}
-env.axr_companions = {companion_squads = companions, setup_companion_logic = function(npc, st, loaded, stays) assert(npc == online and st == env.db.storage[5] and not loaded and stays); set_up = set_up + 1 end}
-env.spy_step()
-assert(set_up == 0, "nothing to do while he is not there")
-online = {health = 1, liking = 2, section = function() return "wotm_spy" end, id = function() return 5 end, name = function() return "spy5" end,
-  relation = function(o, who) assert(who == env.db.actor); return o.liking end, force_set_goodwill = function(o, n, who) assert(n == 1000 and who == env.db.actor); o.liking = 0 end,
-  set_health_ex = function(o, h) o.health = h end}
-env.spy_step() env.spy_step()
-assert(set_up == 1 and companions[spy_squad.id] == spy_squad and saved.companion and saved.companion_cannot_dismiss, "one companion, for as long as the quest wants")
-assert(env.sim_offline_combat.task_squads[spy_squad.id], "no fights without the player")
-online.liking = 2; env.spy_step()
-assert(online.liking == 0, "a disguise doesn't cost his friendship")
-local flags = {}
-callbacks.on_enemy_eval(online, env.db.actor, flags)
-assert(flags.override and flags.result == false, "he never fights the player")
-flags = {}
-callbacks.on_enemy_eval(online, {id = function() return 77 end}, flags); callbacks.on_enemy_eval(item("sim_default_monolith_3"), env.db.actor, flags)
-assert(not flags.override, "everything else is GAMMA's business")
-local function hit(power) return env.CAI_Stalker__BeforeHitCallback(online, {power = power}, 0) end
-assert(hit(1) == false and online.health == 0.9, "GAMMA never gets to hurt him, but it does hurt")
-hit(100)
-assert(online.health == 0.05, "he goes down, whatever hits him")
-hit(100)
-assert(online.health == 0.05, "and nothing finishes him off")
-online.health = 0.25; hit(100)
-assert(online.health == 0.25, "hits on the ground don't keep him there")
-online.health = 0.35; hit(0.6)
-assert(online.health == 0.05, "each time for as long")
+env.db.storage = {[5] = {}, [6] = {}}
+env.axr_companions = {companion_squads = companions,
+  setup_companion_logic = function(npc, st, loaded, stays) assert(st == env.db.storage[npc:id()] and not loaded and stays); set_up = set_up + 1 end,
+  dismiss_special_squad = function(squad) companions[squad.id] = nil; dismissed = dismissed + 1 end}
+local function comes_online(sec, id) -- the only member of its squad
+  local npc = {health = 1, liking = 2, at = here, squad = assert(squads[sec .. "_squad"], sec .. " is there"), section = function() return sec end, id = function() return id end, name = function() return sec end,
+    relation = function(o, who) assert(who == env.db.actor); return o.liking end, force_set_goodwill = function(o, n, who) assert(n == 1000 and who == env.db.actor); o.liking = 0 end,
+    position = function(o) return o.at end, level_vertex_id = function() return 30 end, game_vertex_id = function() return 40 end,
+    set_health_ex = function(o, h) o.health = h end}
+  online[sec] = npc
+  return npc
+end
+local function goes_with_player(npc) -- the spy's whole contract, before and after the swap
+  local before = set_up
+  captain_step() captain_step()
+  assert(set_up == before + 1 and companions[npc.squad.id] == npc.squad and env.se_load_var(npc:id(), npc:name(), "companion") and env.se_load_var(npc:id(), npc:name(), "companion_cannot_dismiss"), "one companion, for as long as the quest wants")
+  assert(env.sim_offline_combat.task_squads[npc.squad.id], "no fights without the player")
+  npc.liking = 2; captain_step()
+  assert(npc.liking == 0, "a disguise doesn't cost his friendship")
+  local flags = {}
+  callbacks.on_enemy_eval(npc, env.db.actor, flags)
+  assert(flags.override and flags.result == false, "he never fights the player")
+  flags = {}
+  callbacks.on_enemy_eval(npc, {id = function() return 77 end}, flags); callbacks.on_enemy_eval(item("sim_default_monolith_3"), env.db.actor, flags)
+  assert(not flags.override, "everything else is GAMMA's business")
+  local function hit(power) return env.CAI_Stalker__BeforeHitCallback(npc, {power = power}, 0) end
+  assert(hit(1) == false and npc.health == 0.9, "GAMMA never gets to hurt him, but it does hurt")
+  hit(100)
+  assert(npc.health == 0.05, "he goes down, whatever hits him")
+  hit(100)
+  assert(npc.health == 0.05, "and nothing finishes him off")
+  npc.health = 0.25; hit(100)
+  assert(npc.health == 0.25, "hits on the ground don't keep him there")
+  npc.health = 0.35; hit(0.6)
+  assert(npc.health == 0.05, "each time for as long")
+  assert(env.xr_wounded.action_wounded.execute({object = npc}) == "down" and env.xr_wounded.action_wounded.execute({object = item("sim_default_monolith_3")}) == "grenade", "no grenade for the player who helps him")
+  local sec = npc:section()
+  assert(field(sec, "story_id") == sec and field(sec .. "_squad", "story_id") == sec .. "_squad", "neither psi storms nor GAMMA's despawner take him")
+  assert(#npc.squad.npcs == 1 and npc.squad.npcs[1].object.section == sec, "alone")
+  assert(profile:find('<character id="' .. field(sec, "character_profile") .. '">', 1, true), sec .. " has a character")
+end
+local function hits_kuznetsov() return env.CAI_Stalker__BeforeHitCallback(item(KUZNETSOV), {power = 1}, 0) end
+
+-- without any aggression in quest 4 the captain has 8 men, with any 16
+local function escort(alarm)
+  squads, info.wotm_captain_given, info.wotm_convoy_alarm = {}, nil, alarm
+  talk("wotm_prophet_captain")
+  local who = {}
+  for i, m in ipairs(squads.wotm_captain_squad.npcs) do
+    local sec = m.object.section
+    who[i] = sec:match("_(%a+)$")
+    assert(loadouts:find("\n" .. sec .. " = army_" .. (i == 1 and "master" or who[i]) .. "\n", 1, true), sec .. " is armed")
+    assert(not field(sec, "custom_data"), sec .. " has no orders of its own, they would stop the walk")
+    assert(env.surge_manager_ignore_npc.ignore_npc[sec], "no emission does the player's work")
+    if i > 1 then assert(m.object.rank >= lab_ranks[who[i]][1] and m.object.rank <= lab_ranks[who[i]][2], sec .. " has its rank") end
+    assert(m.spawned.x == 5, "level vertices of a level that isn't loaded would crash the game")
+  end
+  return table.concat(who, " ")
+end
+assert(escort(true) == "captain" .. (" legend"):rep(4) .. (" master"):rep(8) .. (" veteran"):rep(4), "the army is on alert")
+assert(escort(nil) == "captain" .. (" master"):rep(4) .. (" veteran"):rep(4), "nobody expects anything")
+assert(brought_back == 0, "Kuznetsov lives")
+colonel.dead = true; escort(nil)
+assert(brought_back == 1 and forgotten == 9, "without a colonel the quest could not end")
+colonel = nil; escort(nil)
+assert(brought_back == 2, "also when his body is gone")
+colonel = {id = 9, alive = function() return true end}
+
+assert(tasks[#tasks] == "wotm_captain_quest<wotm_prophet" and not offered("wotm_prophet_captain"), "the Prophet sends the player once")
+open("wotm_captain_quest")
+captain_step = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
+target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
+captain_step()
+assert(set_up == 0, "nothing to do while the spy is not there")
+goes_with_player(comes_online("wotm_spy", 5))
+assert(hits_kuznetsov() == false, "the quest needs Kuznetsov")
 assert(env.CAI_Stalker__BeforeHitCallback(item("wotm_prophet"), {power = 1}, 0) == "GAMMA's", "nobody else is spared")
-assert(env.xr_wounded.action_wounded.execute({object = online}) == "down" and env.xr_wounded.action_wounded.execute({object = item("sim_default_monolith_3")}) == "grenade", "no grenade for the player who helps him")
+
+-- there and back
+local captain = squads.wotm_captain_squad
+assert(target() == "wotm_captain_squad" and text() == "st_wotm_captain_quest_hunt", "the marker leads to the captain")
+assert(captain.scripted_target == "esc_8_10" and env.sim_offline_combat.task_squads[captain.id], "he leaves for Cordon, nobody else kills him on the way")
+captain_step()
+assert(captain.scripted_target == "esc_8_10", "he keeps going")
+cordon.at = true; captain_step(); cordon.at = false; captain_step()
+assert(captain.scripted_target == "ds_ptr4", "then back to Darkscape")
+darkscape.at = true; captain_step(); darkscape.at = false
+assert(captain.scripted_target == "esc_8_10", "and again")
+
+-- the fight
+level_name, enemy, army = "l01_escape", "army", 300
+captain_step()
+army = 200; captain_step()
+assert(army == 200, "goodwill changes as usual while he is far away")
+captain.online = true; captain_step()
+army = 60; captain_step()
+assert(army == 200, "killing him and his men costs none")
+objects[captain.npcs[2].id] = {best_enemy = function() return foe end}
+captain_step()
+assert(captain.scripted_target == "esc_8_10", "a player in disguise can walk along")
+foe = {}; captain_step()
+assert(captain.scripted_target == tostring(captain.id), "nobody leaves the level in the middle of a fight")
+foe = nil; captain_step()
+assert(captain.scripted_target == "esc_8_10", "then they go on")
+now = now + 60000
+callbacks.npc_on_hit_callback({squad = captain}, nil, nil, item("actor") and {id = function() return 0 end})
+captain_step()
+assert(captain.scripted_target == tostring(captain.id), "also when they don't see who shoots")
+
+-- the swap
+local dark
+env.level.add_pp_effector = function(name) assert(name == "fade_in_out.ppe"); dark = true end
+events.wotm_fade, events[1] = nil, nil
+squads.wotm_captain_squad, army = nil, 190
+local spy = online.wotm_spy
+online.wotm_spy = nil; captain_step()
+assert(army == 200 and not dark, "the last kill is free too; the swap waits for the spy")
+online.wotm_spy = spy; captain_step()
+assert(dark and squads.wotm_spy_squad and not squads.wotm_impostor_squad, "the screen fades first")
+dark = nil; captain_step()
+assert(not dark, "once")
+assert(events[1]() == true and not squads.wotm_spy_squad and dismissed == 1 and not companions[spy.squad.id], "in the dark the spy goes")
+online.wotm_spy = nil
+goes_with_player(comes_online("wotm_impostor", 6))
+assert(field("wotm_impostor_squad", "faction") == "army" and field("wotm_impostor", "character_profile") == field("wotm_captain", "character_profile"), "and the captain is back, face, voice and all")
+assert(not squads.wotm_captain_squad, "no second captain")
+
+-- Kuznetsov
+assert(target() == KUZNETSOV and text() == "st_wotm_captain_quest_deliver", "the marker leads to Kuznetsov")
+level_name = "l03_agroprom"
+looks = "army"
+assert(offered("wotm_kuznetsov_soldier") and not offered("wotm_kuznetsov_guide"), "a soldier is the last one of the escort")
+looks = "dolg"
+assert(offered("wotm_kuznetsov_guide") and not offered("wotm_kuznetsov_soldier"), "anybody else a guide")
+online.wotm_impostor.at = vec(1, 2, 30)
+assert(not offered("wotm_kuznetsov_guide"), "nothing to say without the captain")
+online.wotm_impostor.at = here
+assert(not offered("wotm_prophet_captain_planted"), "nothing to report yet")
+talk("wotm_kuznetsov_guide")
+assert(not offered("wotm_kuznetsov_guide") and not offered("wotm_kuznetsov_soldier"), "once")
+assert(target() == "wotm_prophet" and text() == "st_wotm_captain_quest_return", "the marker leads to the Prophet")
+local talking = true
+env.db.actor.is_talking = function() return talking end
+captain_step()
+assert(not dark, "the player can read to the end")
+talking = false; captain_step()
+assert(dark and events[1]() == true and not squads.wotm_impostor_squad and dismissed == 2, "then the captain is gone")
+dark, online.wotm_impostor = nil, nil; captain_step()
+assert(not dark and hits_kuznetsov() == "GAMMA's", "and all is as before")
+goodwill.monolith, goodwill.greh, told, money, given = 0, 0, 0, 0, {}
+assert(not info[quest_done], "still open")
+talk("wotm_prophet_captain_planted")
+assert(info[quest_done] and money == 30000 and #given == 0 and liked(1), "30,000 RU, 150 goodwill with the Monolith and with Sin")
+assert(not offered("wotm_prophet_captain_planted"), "paid once")
+for _, d in ipairs({"captain", "captain_planted"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+for _, who in ipairs({"wotm_spy", "wotm_captain"}) do
+  local c = assert(char:match('<specific_character id="' .. who .. '"(.-)</specific_character>'), who .. " exists")
+  has_text(c:match("<name>([%w_]+)")); has_text(c:match("<bio>([%w_]+)"))
+  assert(profile:find("<specific_character>" .. who .. "<", 1, true) and c:find("<actor_dialog>dm_is_actor_companion_dialog<", 1, true), who .. " takes orders and gifts")
+end
+assert(loadouts:find("\nwotm_spy = monolith_veteran\n", 1, true) and loadouts:find("\nwotm_impostor = army_master\n", 1, true), "he brings a gun")
+
+-- leaving the Monolith ends it at any point
+info.wotm_captain_taken, info.wotm_captain_planted = nil, nil
+squads, level_name = {}, "l11_pripyat"
+escort(nil)
+comes_online("wotm_spy", 5); captain_step()
+faction = "stalker"
+assert(captain_step() == "fail" and not next(squads) and not next(companions), "nobody stays behind")
+info.wotm_left_monolith, faction, online = nil, "monolith", {}
+assert(captain_step() == nil, "the test goes on")
 squads = factory
 
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.
@@ -943,18 +1098,28 @@ for sec, beh in pairs({wotm_ecolog_squad = "ecolog", wotm_unisg_squad = "unisg"}
 end
 for _, d in ipairs({"plans", "plans_read", "deliver"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 
--- Charon is GAMMA's character: his file is patched while it loads, and no other file is touched.
+-- Charon and Kuznetsov are GAMMA's characters: their files are patched while they load, and no other file is touched.
 local hook, added
 local dxml = setmetatable({RegisterScriptCallback = function(_, f) hook = f end}, {__index = _G})
 setfenv(assert(loadfile("gamedata/scripts/modxml_wotm.script")), dxml)()
 dxml.on_xml_read()
+local added_to = {}
 local xml = {
-  query = function(_, q) assert(q == "specific_character[id=lider_monolith_haron]"); return {{kids = {1, 2}}} end,
-  insertFromXMLString = function(_, s) added = s end,
+  query = function(_, q) return {{q = q, kids = {1, 2}}} end,
+  insertFromXMLString = function(_, s, where) added = s; added_to[s] = where.q end,
 }
 hook("gameplay\\character_desc_bar.xml", xml)
 assert(not added, "other characters stay as they are")
 hook("gameplay\\character_desc_pripyat.xml", xml)
-assert(added == "<actor_dialog>wotm_charon_seek</actor_dialog>", "Charon has his line")
+assert(added == "<actor_dialog>wotm_charon_seek</actor_dialog>" and added_to[added] == "specific_character[id=lider_monolith_haron]", "Charon has his line")
+hook("gameplay\\character_desc_agroprom.xml", xml)
+for _, d in ipairs({"soldier", "guide"}) do assert(added_to["<actor_dialog>wotm_kuznetsov_" .. d .. "</actor_dialog>"] == "specific_character[id=" .. KUZNETSOV .. "]", "Kuznetsov listens to a " .. d) end
+hook("gameplay\\AH_dialogs.xml", xml)
+assert(added_to[added] == "dialog[id=est_work_kuznecov]", "his storyline, which ends at the CNPP,")
+local blocked = env[added:match("<precondition>wotm_quests%.([%w_]+)</precondition>")]
+info, faction, story = {}, "monolith", true
+assert(not blocked(), "is not for a story-mode Monolith")
+faction = "army"
+assert(blocked(), "but for everybody else")
 
 print("ok")

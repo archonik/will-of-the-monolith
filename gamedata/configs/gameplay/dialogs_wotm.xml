@@ -176,4 +176,82 @@
 			</phrase>
 		</phrase_list>
 	</dialog>
+
+	<dialog id="wotm_prophet_captain">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_convoy_done</has_info>
+		<dont_has_info>wotm_captain_given</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_captain_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_captain_1</text>
+				<action>wotm_quests.start_captain</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_captain_planted">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_captain_planted</has_info>
+		<dont_has_info>wotm_captain_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_captain_planted_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_captain_planted_1</text>
+				<action>wotm_quests.finish_captain</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_kuznetsov_soldier">
+		<precondition>wotm_quests.captain_with_soldier</precondition>
+		<dont_has_info>wotm_captain_planted</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_kuznetsov_soldier_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_kuznetsov_soldier_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_kuznetsov_captain_2</text>
+				<next>3</next>
+			</phrase>
+			<phrase id="3">
+				<text>st_wotm_kuznetsov_captain_3</text>
+				<give_info>wotm_captain_planted</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_kuznetsov_guide">
+		<precondition>wotm_quests.captain_with_guide</precondition>
+		<dont_has_info>wotm_captain_planted</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_kuznetsov_guide_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_kuznetsov_guide_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_kuznetsov_captain_2</text>
+				<next>3</next>
+			</phrase>
+			<phrase id="3">
+				<text>st_wotm_kuznetsov_captain_3</text>
+				<give_info>wotm_captain_planted</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
 </game_dialogs>

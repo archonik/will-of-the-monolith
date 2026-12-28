@@ -139,7 +139,43 @@
 		<text>I have both cases from the transport.</text>
 	</string>
 	<string id="st_wotm_prophet_convoy_cases_1">
-		<text>Good. It will fit him before the captain arrives. Take this money. (Placeholder: quest 4 is complete, quest 5 is not built yet.)</text>
+		<text>Good. It will fit him before the captain arrives. Take this money. (Placeholder: quest 4 is complete.)</text>
+	</string>
+	<string id="st_wotm_prophet_captain_0">
+		<text>What is the next task?</text>
+	</string>
+	<string id="st_wotm_prophet_captain_1">
+		<text>This is the one who will take the captain&apos;s place. The captain and his escort move between Cordon and Darkscape. Take our brother there and kill them all, and he will do the rest. Then bring him to Colonel Kuznetsov at the headquarters in Agroprom. He cannot die, so do not fear for him. Lend him whatever you like, but take it back before the captain falls: what he carries then is gone. (Placeholder: quest 5.)</text>
+	</string>
+	<string id="st_wotm_prophet_captain_planted_0">
+		<text>Kuznetsov believes he is the captain.</text>
+	</string>
+	<string id="st_wotm_prophet_captain_planted_1">
+		<text>Now we have ears in the headquarters. Take this money. We wait until he sends word. (Placeholder: quest 5 is complete, quest 6 is not built yet.)</text>
+	</string>
+	<string id="st_wotm_captain_name">
+		<text>Captain</text>
+	</string>
+	<string id="st_wotm_captain_bio">
+		<text>No information is available.</text>
+	</string>
+	<string id="st_wotm_kuznetsov_soldier_0">
+		<text>Colonel, the captain from Kyiv is here. We were ambushed on the way. I am the only one left of his escort.</text>
+	</string>
+	<string id="st_wotm_kuznetsov_soldier_1">
+		<text>The whole escort? Captain, what happened out there?</text>
+	</string>
+	<string id="st_wotm_kuznetsov_guide_0">
+		<text>Colonel, I bring you a captain from Kyiv. I found him on the road and guided him here.</text>
+	</string>
+	<string id="st_wotm_kuznetsov_guide_1">
+		<text>We were expecting him with an escort. Captain, what happened out there?</text>
+	</string>
+	<string id="st_wotm_kuznetsov_captain_2">
+		<text>(The captain steps forward.) An ambush, Colonel. They knew our route. My orders are in my head, and I would rather discuss them in private.</text>
+	</string>
+	<string id="st_wotm_kuznetsov_captain_3">
+		<text>Of course, Captain. My staff will find you a room. And you: the army is in your debt. You can go. (Placeholder: report to the Prophet.)</text>
 	</string>
 	<string id="st_wotm_no_disguise">
 		<text>The Monolith's voice is too strong here. You cannot hide what you are.</text>
@@ -161,6 +197,18 @@
 	</string>
 	<string id="st_wotm_convoy_quest_return">
 		<text>Quest 4, step 2 of 2 (placeholder text). Bring both cases to the Prophet. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_captain_quest_name">
+		<text>The Captain</text>
+	</string>
+	<string id="st_wotm_captain_quest_hunt">
+		<text>Quest 5, step 1 of 3 (placeholder text). Kill the captain and his whole escort; they move between Cordon and Darkscape, and the marker shows where they are. The spy comes with you: he can go down but he never dies, and in a disguise he attacks nobody until you do. Once they are all dead he takes the captain&apos;s place, and everything you lent him is lost.</text>
+	</string>
+	<string id="st_wotm_captain_quest_deliver">
+		<text>Quest 5, step 2 of 3 (placeholder text). Take the captain to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom. Disguise yourself as army, Duty or an ecologist, keep your outfit in good shape and your hands empty, and don&apos;t linger near the soldiers. The captain has to stand beside you when you talk to Kuznetsov. If you are found out, leave and try again.</text>
+	</string>
+	<string id="st_wotm_captain_quest_return">
+		<text>Quest 5, step 3 of 3 (placeholder text). Report to the Prophet. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_defend_name">
 		<text>Defend CNPP Entrance</text>

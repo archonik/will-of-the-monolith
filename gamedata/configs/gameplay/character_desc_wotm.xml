@@ -24,6 +24,8 @@
 		<actor_dialog>wotm_prophet_lab_data</actor_dialog>
 		<actor_dialog>wotm_prophet_convoy</actor_dialog>
 		<actor_dialog>wotm_prophet_convoy_cases</actor_dialog>
+		<actor_dialog>wotm_prophet_captain</actor_dialog>
+		<actor_dialog>wotm_prophet_captain_planted</actor_dialog>
 		<actor_dialog>actor_break_dialog</actor_dialog>
 	</specific_character>
 	<specific_character id="wotm_spy" team_default="1">
@@ -38,6 +40,23 @@
 		<reputation>0</reputation>
 		<money min="0" max="0" infinitive="0"/>
 		<visual>actors\stalker_monolith\2_without_hood</visual>
+		<supplies></supplies>
+#include "gameplay\character_criticals.xml"
+		<actor_dialog>dm_is_actor_companion_dialog</actor_dialog>
+		<actor_dialog>actor_break_dialog</actor_dialog>
+	</specific_character>
+	<specific_character id="wotm_captain" team_default="1">
+		<name>st_wotm_captain_name</name>
+		<icon>ui_inGame2_soldier_3_beret</icon>
+		<bio>st_wotm_captain_bio</bio>
+		<class>wotm_captain</class>
+		<community>army</community>
+		<terrain_sect>stalker_terrain</terrain_sect>
+		<snd_config>characters_voice\human\military_1\</snd_config>
+		<rank>42000</rank>
+		<reputation>0</reputation>
+		<money min="0" max="0" infinitive="0"/>
+		<visual>actors\stalker_soldier\stalker_soldier5a_beret</visual>
 		<supplies></supplies>
 #include "gameplay\character_criticals.xml"
 		<actor_dialog>dm_is_actor_companion_dialog</actor_dialog>

@@ -451,3 +451,34 @@ story_id = wotm_spy
 faction = monolith
 npc = wotm_spy
 story_id = wotm_spy_squad
+
+; The captain and his escort between Cordon and Darkscape. No custom_data: a behaviour of their own would stop them walking
+[wotm_escort_veteran]:sim_default_military_3
+wotm_rank = 20000
+[wotm_escort_master]:sim_default_military_4
+wotm_rank = 42000
+[wotm_escort_legend]:sim_default_military_4
+wotm_rank = 55000
+[wotm_captain]:sim_default_military_4
+character_profile = wotm_captain
+
+[wotm_captain_squad]:online_offline_group
+faction = army
+npc = wotm_captain, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran
+story_id = wotm_captain_squad
+
+; after any aggression in quest 4. 16 besides the captain is as many as GAMMA's walking formation has places for
+[wotm_captain_squad_alarm]:online_offline_group
+faction = army
+npc = wotm_captain, wotm_escort_legend, wotm_escort_legend, wotm_escort_legend, wotm_escort_legend, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran
+story_id = wotm_captain_squad
+
+; The spy with the captain's face, voice and faction
+[wotm_impostor]:sim_default_military_4
+character_profile = wotm_captain
+story_id = wotm_impostor
+
+[wotm_impostor_squad]:online_offline_group
+faction = army
+npc = wotm_impostor
+story_id = wotm_impostor_squad
