@@ -27,6 +27,10 @@ Looked up for it:
 - **Upgrades**: the old rifle, its kit and the M1 share one tree (recoil, reliability, spread, handling, rate of fire, bullet speed, weight, 5.56x45). Nothing in it adds a launcher; `grenade_launcher_status` decides alone
 - **The AUG**: the "Infiltrator" kit has the ACOG with the thermal sight (Voodoo) in front, flipped aside by 3DSS's magnifier key; the "Spectre" kit has the SpecterDR with a 3x magnifier. The M1 already has the bones `mag_on` and `mag_off` for it, so one model holds both places
 - **Scopes**: 19 of the old rifle's have a model on the M1. The other seven (`eot`, `d0cter`, `aimpoint`, `aim_low`, `point_aimpro`, `deltapoint`, `rakurs`) 3DSS took off this rifle. 3DSS leaves the SUSAT out too, but its model is there; its aim is worked out from the lens, on which the other scopes agree within 0.3 mm. The big March scope touches the laser a little
+- **The launcher of the old kit** (asked 2026-12-28, not built): the old rifle and its kit take an item of their own, the "Guard" 30 mm launcher (`wpn_addon_grenade_launcher_monolit`), which fires VOG-30; the M1 and so far our kit take the GP-25 with VOG-25. The Guard has its own pistol grip and a red dot on its left side. Trial: moved 2.2 mm down onto the M1's lower rail it fits, clear of the laser and the flashlight; only 21 of its 17,313 points come within 1 mm of the rifle (`ak12-model-trial/guard-launcher.jpg`)
+  - The engine knows one launcher per rifle (`grenade_launcher_name`, compared by name), so it is the Guard **or** the GP-25
+  - Both grenades name the same explosion (`wpn_fake_missile`); the Guard weighs 1.0 instead of 1.3 kg and shoots at 77 instead of 76 m/s. Nimble sells both launchers, the Monolith's trader only the GP-25
+  - To do: its parts are two- to four-bone meshes, to be turned into one-bone ones; an aim through its red dot, worked out like the SUSAT's; the M1's grenade is 14 mm further ahead, so the loading hand has to be looked at in game
 - **New sections instead of changed ones**: Retrogue's AM-17 inherits `wpn_ak12_custom`
 
 ## Tried: routes 1 and 2
