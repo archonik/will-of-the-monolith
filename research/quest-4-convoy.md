@@ -1,8 +1,26 @@
-# Quest 4 "Broken convoy": the Vehicle Graveyard in Garbage
+# Quest 4 "Broken convoy": Garbage, near the exit to Agroprom
 
 Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. Nothing here has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
 
-## The place
+## Decided
+
+By the user on 2026-12-28:
+
+- **Place**: the truck stands between the Vehicle Graveyard and the exit to Agroprom's military headquarters, right next to the exit if it can be placed there. The design had it in the graveyard
+- **Loot**: two locked cases, one with uniform parts (9.4 kg), one with armour parts (8.5 kg), instead of the design's Gauss rifle parts. They are for the spy: he and the captain have different bodies, and he has to look the part. Quest 4 is the gear-up for planting him
+- **Guards**: 3 squads of 1 master and 3 veterans. One stays at the truck, two rush the player
+- **Reinforcements**: 2 squads of 1 legend and 3 masters, once the guards are dead. They rush too, and their leader carries the orders from Kyiv
+- **Pay**: 20,000 RU and 200/200 goodwill with the Monolith and Sin. It is a breather
+- **Quest 5**: the spy takes the captain's knowledge, voice and face, not his build, and puts on the uniform made for him during the fade
+
+## The exit to Agroprom
+
+`gar_level_changer_to_agroprom_1` at (-279, -3.4, -182), 204 m west of the graveyard. It leads to the south-east of Agroprom.
+
+- No anomalies within 120 m in Anomaly's `all.spawn`; the nearest are gravitational ones on the way to the graveyard
+- The Makeshift Outpost (`gar_smart_terrain_1_7`) is 68 m from the exit: at most one squad of loners there, a new one once a day. Loners and army are enemies, so they may fight before the player comes
+
+## The graveyard
 
 `gar_smart_terrain_3_7`, centre at (-77, -2.6, -212) on `l02_garbage`. Positions come from Anomaly's own `all.spawn`; GAMMA's enabled mods replace that file (197), which has not been compared.
 
@@ -33,16 +51,16 @@ Guards have to stand clear of the anomalies, so their spots are marked by hand i
 
 - Vehicles don't drive by themselves, so it is broken down (lore note)
 - The base game has folders with models of the ZIL-130, ZIL-131, GAZ-66, KamAZ, UAZ and BTR (`meshes\dynamics\vehicles`)
-- Anomaly places a wrecked helicopter as a plain, fixed object (`[pri_a28_earth_helli_1]:physic_object` with `fixed_bones`). A truck could work the same way. To be tried: whether it stands still, stops bullets, and whether soldiers walk around it
-- Without a truck of our own, one of the graveyard's wrecks can play the transport
+- Anomaly places a wrecked helicopter as a plain, fixed object (`[pri_a28_earth_helli_1]:physic_object` with `fixed_bones`). Trucks for a test are built the same way, with every bone fixed: ZIL-131, GAZ-66 and KamAZ. Soldiers walk around such an object unless its section says otherwise (`is_ai_obstacle`, `PhysicObject.cpp`). To be tried: whether it stands still and stops bullets
+- The headlights' beams are part of the ZIL's and the GAZ's models, so they shine unless their bones are hidden
+- If no truck works there, one of the graveyard's wrecks plays the transport
 
 ## The loot
 
-- **Decided** (user, 2026-12-28): the case holds materials for the spy's uniform, so that the captain's fits in quest 5, instead of the design's Gauss rifle parts: the two have different bodies and the spy has to look the part. Quest 4 is the gear-up for planting the spy. It is one locked case like the one of GAMMA's "Drug Runner" task, and it weighs 9.4 kg
-- That case is `drx_sl_quest_item_2`, "Locked Case": 7 kg, 2x2, `dynamics\equipments\quest\safe_container.ogf`. It carries a story id and belongs to that task, so ours is an item of its own with the same model, like X-16's case
+- The cases look like the one of GAMMA's "Drug Runner" task, `drx_sl_quest_item_2`, "Locked Case": 7 kg, 2x2, `dynamics\equipments\quest\safe_container.ogf`. It carries a story id and belongs to that task, so ours are items of their own with the same model, like X-16's case
 
 ## Open
 
-1. A truck of our own, or one of the wrecks
-2. Where guards, reinforcements and loot go: marks from the user
-3. How hard, and what it pays
+1. Which truck, and whether it can stand there
+2. Where the cases, guards and reinforcements go: marks from the user
+3. Whether the Prophet knows about the captain before he sends the player. Proposed: only that Kyiv sends someone and that the transport carries his things; the orders give his name and route
