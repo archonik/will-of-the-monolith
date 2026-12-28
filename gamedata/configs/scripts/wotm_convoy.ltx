@@ -1,0 +1,30 @@
+; Quest 4: each squad around the broken truck holds the spot marked for it, like X-16's in wotm_lab.ltx. guard1 stays there; the
+; others go after the player once the player has hit any of them, and the help from Agroprom does so right away
+[logic]
+active = {=check_squad_name(wotm_convoy_guard1)} beh@guard1, {=check_squad_name(wotm_convoy_guard2)} beh@guard2, {=check_squad_name(wotm_convoy_guard3)} beh@guard3, {=check_squad_name(wotm_convoy_guard4)} beh@guard4, beh@attack
+
+[beh@base]
+target = {!is_squad_commander} commander, waypoint
+walk_dist = 500
+
+[beh@attacks]:beh@base
+on_info = {+wotm_convoy_alarm} beh@attack
+
+[beh@attack]
+target = {!is_squad_commander} commander, actor
+walk_dist = 500
+walk_anim = assault
+
+[beh@guard1]:beh@base
+pt1 = 35366,600000,guard | look:-178.7039,-3.8617,-143.6296
+combat_ignore_cond = {=wotm_keeps_post} true, false
+combat_ignore_keep_when_attacked = true
+
+[beh@guard2]:beh@attacks
+pt1 = 35768,600000,guard | look:-178.1224,-3.1555,-197.5156
+
+[beh@guard3]:beh@attacks
+pt1 = 7112,600000,guard | look:-242.7574,-6.2498,-160.0224
+
+[beh@guard4]:beh@attacks
+pt1 = 12451,600000,guard | look:-222.2605,-7.5286,-145.9442

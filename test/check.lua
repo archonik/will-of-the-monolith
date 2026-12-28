@@ -92,10 +92,10 @@ end
 info.wotm_regenerator_active = nil
 assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order, though the plans stay read")
 
--- Every result, all three plans and the case of quest 3 exist as quest items with its texts. With an i_arty kind the Technical
+-- Every result, all three plans and the cases of quests 3 and 4 exist as quest items with its texts. With an i_arty kind the Technical
 -- Part would eat its ingredients and give nothing: the workshop creates artefacts only from artefact ingredients.
 want.wotm_plans_technical, want.wotm_plans_artifact, want.wotm_plans_assembly = true, true, true
-want.wotm_lab_data = true
+want.wotm_lab_data, want.wotm_convoy_uniform, want.wotm_convoy_armor = true, true, true
 for sec in pairs(want) do
   local body = (items .. "\n["):match("%[" .. sec .. "%]:tch_quest(\n.-)\n%[")
   assert(body, sec .. " is a tch_quest item")

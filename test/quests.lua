@@ -1,6 +1,6 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 to 3 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
--- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16. The game skips a misspelled name silently, so every name is followed to its file.
+-- Plays quests 0 to 4 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
+-- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
 local psi_storm_started
@@ -103,7 +103,7 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
+  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return end
   next_id = next_id + 1
   local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
@@ -661,13 +661,13 @@ assert(ignores("wotm_lab_merc6", 20, 13, false), "not away from it, though")
 assert(not ignores("wotm_lab_merc6", 60, 13, true), "whoever he sees, he fights")
 for _, hit in ipairs({"npc_on_hit_callback", "squad_on_npc_death"}) do
   now = now + 60000
-  callbacks[hit](squads.wotm_lab_merc6)
+  if hit == "npc_on_hit_callback" then callbacks[hit]({}, 1) else callbacks[hit](squads.wotm_lab_merc6, {}) end
   assert(not ignores("wotm_lab_merc6", 60, 0, false) and ignores("wotm_lab_eco1", 60, 0, false), "who shoots a guard from the dark has his squad after him, and nobody else")
   now = now + 31000
   assert(ignores("wotm_lab_merc6", 60, 0, false), "until they lose him")
 end
 env.get_object_squad = function() end
-callbacks.npc_on_hit_callback({})
+callbacks.npc_on_hit_callback({}, 1)
 assert(not env.xr_conditions.wotm_keeps_post({}, {}), "everybody else in the Zone is GAMMA's")
 
 assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
@@ -700,6 +700,122 @@ assert(respawns("x162_st_burer"), "leaving the Monolith frees X-16 too")
 faction = "stalker"
 assert(lab() == "fail", "and fails the quest")
 info.wotm_left_monolith, faction = nil, "monolith"
+
+-- Quest 4: Broken Convoy
+info.wotm_lab_done = nil
+assert(not offered("wotm_prophet_convoy"), "quest 3 comes first")
+info.wotm_lab_done, squads, given, released, item_at = true, {}, {}, {}, {}
+goodwill.monolith, goodwill.greh, told, money, army, enemy = 0, 0, 0, 0, -500, "army"
+talk("wotm_prophet_convoy")
+assert(tasks[#tasks] == "wotm_convoy_quest<wotm_prophet" and not offered("wotm_prophet_convoy") and #given == 0, "the Prophet sends the player once")
+open("wotm_convoy_quest")
+local convoy = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
+target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
+env.SIMBOARD.smarts_by_names.gar_smart_terrain_1_7 = {id = "outpost"}
+local create, truck = env.alife_create, nil
+env.alife_create = function(sec, ...)
+  if sec ~= "wotm_convoy_truck" then return create(sec, ...) end
+  assert(not truck and level_name == "l02_garbage", "one truck, in Garbage"); truck = {}; return truck
+end
+level_name = "l01_escape"
+assert(convoy() == nil and not next(squads) and target() == "outpost" and text() == "st_wotm_convoy_quest_search", "nothing happens before Garbage, the marker leads there")
+level_name = "l02_garbage"
+convoy() convoy() convoy()
+assert(truck.angle.x < 0 and truck.angle.z > 0, "the truck leans with the ground")
+local items = read("configs/items/items/items_wotm.ltx")
+local bones = items:match("%[wotm_convoy_truck%]:physic_object\n[^%[]-fixed_bones%s*= ([^\n]+)")
+assert(select(2, bones:gsub(",", "")) == 42 and bones:find("^root,"), "all 43 bones of the truck are fixed, or its doors and wheels would swing")
+assert(item_at.wotm_convoy_uniform and item_at.wotm_convoy_armor and target() == "wotm_convoy_uniform", "both cases lie there")
+local function weight(sec) return items:match("%[" .. sec .. "%]:tch_quest\n[^%[]-\ninv_weight%s*= ([%d.]+)") end
+assert(weight("wotm_convoy_uniform") == "9.4" and weight("wotm_convoy_armor") == "8.5", "and they are heavy")
+
+local orders = read("configs/scripts/wotm_convoy.ltx")
+local function comes(sec, fighters) -- like holds above: where the user marked it, ranked, armed and safe from the despawner
+  local s, who = assert(squads["wotm_convoy_" .. sec], sec .. " is there"), {}
+  for i, m in ipairs(s.npcs) do
+    local npc = m.object.section
+    who[i] = npc:match("_(%a+)$")
+    assert(field(npc, "custom_data") == "scripts\\wotm_convoy.ltx", npc .. " has its orders")
+    assert(m.object.rank >= lab_ranks[who[i]][1] and m.object.rank <= lab_ranks[who[i]][2], npc .. " has its rank")
+    assert(loadouts:find("\n" .. npc .. " = army_" .. who[i] .. "\n", 1, true), npc .. " has the guns of its rank")
+  end
+  assert(table.concat(who, " ") == fighters, sec .. " is " .. fighters)
+  assert(field("wotm_convoy_" .. sec, "story_id") == "wotm_convoy_" .. sec and field("wotm_convoy_" .. sec, "faction") == "army", sec .. " is the army's")
+end
+for n = 1, 4 do
+  comes("guard" .. n, "master veteran veteran veteran")
+  assert(orders:find("{=check_squad_name(wotm_convoy_guard" .. n .. ")} beh@guard" .. n .. ",", 1, true), "guard" .. n .. " has a post")
+  local base, spot = orders:match("%[beh@guard" .. n .. "%]:beh@([%w_]+)\npt1 = (%d+),600000,guard | look:")
+  assert(tonumber(spot) == squads["wotm_convoy_guard" .. n].lvid and base == (n == 1 and "base" or "attacks"), "guard1 stays with the truck, the others leave their posts in the fight")
+end
+assert(count("^wotm_convoy_") == 4, "the help waits for the guards to die")
+assert(orders:match("%[beh@guard1%][^%[]+"):find("\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "guard1 keeps his post like X-16's guards")
+assert(ignores("wotm_convoy_guard1", 30, 0, false) and not ignores("wotm_convoy_guard1", 60, 13, true), "around the mark of the convoy")
+assert(orders:find("\n[beh@attacks]:beh@base\non_info = {+wotm_convoy_alarm} beh@attack\n", 1, true) and orders:match("%[beh@attack%]([^%[]+)"):find("commander, actor\n", 1, true), "the others go after the player on the alarm")
+assert(orders:match("\nactive = [^\n]+"):find(", beh@attack$"), "the help does so at once")
+
+local function by(id) return {id = function() return id end} end
+callbacks.npc_on_hit_callback({}, 1, nil, by(77))
+callbacks.squad_on_npc_death(squads.wotm_convoy_guard4, {}, {id = 77})
+callbacks.squad_on_npc_death(squads.wotm_convoy_guard4, {}, nil)
+assert(not info.wotm_convoy_alarm, "a fight with the outpost's loners sends nobody after a player who is far away")
+env.get_object_squad = function() return {section_name = function() return "army_sim_squad" end} end
+callbacks.npc_on_hit_callback({}, 1, nil, by(0))
+assert(not info.wotm_convoy_alarm, "nor does a shot at other soldiers")
+env.get_object_squad = function() return squads.wotm_convoy_guard1 end
+callbacks.npc_on_hit_callback({}, 1, nil, by(0))
+assert(info.wotm_convoy_alarm, "a shot by the player does")
+info.wotm_convoy_alarm = nil
+callbacks.squad_on_npc_death(squads.wotm_convoy_guard2, {}, {id = 0})
+assert(info.wotm_convoy_alarm, "also one that kills")
+env.get_object_squad = function() end
+
+local exposed_by
+env.character_community = function() return "actor_" .. looks end
+env.gameplay_disguise.expose_actor = function(npc, comm, enemies) assert(comm == "army" and enemies, "costs nothing: they are enemies already"); exposed_by = npc; looks = "monolith" end
+local function met(squad, disguise, sees) -- is the player found out?
+  looks, exposed_by = disguise, nil
+  env.get_object_squad = function() return squad end
+  callbacks.npc_on_update({see = function() return sees end})
+  return exposed_by ~= nil
+end
+for _, disguise in ipairs({"dolg", "ecolog", "stalker"}) do assert(met(squads.wotm_convoy_guard2, disguise, true), "only the army's uniform gets the player to the truck, not " .. disguise) end
+assert(not met(squads.wotm_convoy_guard2, "army", true) and looks == "army", "a proper soldier may take the cases")
+convoy()
+assert(looks == "army", "nor does the quest take the disguise off")
+assert(not met(squads.wotm_convoy_guard2, "dolg", false), "he has to be seen")
+assert(not met({section_name = function() return "army_sim_squad" end}, "dolg", true) and not met(nil, "dolg", true), "other soldiers are GAMMA's")
+assert(not met(squads.wotm_convoy_guard2, "monolith", true), "nothing to find out without a disguise")
+env.get_object_squad = function() end
+
+army = -510; convoy()
+assert(army == -500, "killing the soldiers costs no goodwill")
+squads.wotm_convoy_guard1, squads.wotm_convoy_guard2, squads.wotm_convoy_guard3 = nil, nil, nil
+for i = 1, 3 do squads.wotm_convoy_guard4.npcs[i].object.dead = true end
+convoy()
+assert(count("help") == 0, "one guard is still alive")
+squads.wotm_convoy_guard4.npcs[4].object.dead = true
+convoy() convoy()
+comes("help1", "legend master master master") comes("help2", "legend master master master")
+
+assert(not offered("wotm_prophet_convoy_cases"), "nothing to hand over yet")
+inv.wotm_convoy_uniform = item("wotm_convoy_uniform")
+assert(target() == "wotm_convoy_armor" and text() == "st_wotm_convoy_quest_search" and not offered("wotm_prophet_convoy_cases"), "one case is not enough")
+inv.wotm_convoy_armor = item("wotm_convoy_armor")
+assert(target() == "wotm_prophet" and text() == "st_wotm_convoy_quest_return", "the marker leads to the Prophet")
+level_name = "pripyat"
+assert(not info[quest_done], "still open")
+talk("wotm_prophet_convoy_cases")
+assert(info[quest_done] and money == 20000 and #given == 0 and released.wotm_convoy_uniform and released.wotm_convoy_armor, "20,000 RU for both cases")
+assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
+assert(count("^wotm_convoy_") == 0, "the survivors are gone")
+assert(not offered("wotm_prophet_convoy_cases"), "paid once")
+inv.wotm_convoy_uniform, inv.wotm_convoy_armor = nil, nil
+for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+info.wotm_convoy_done, info.wotm_left_monolith, faction = nil, true, "stalker"
+assert(convoy() == "fail", "leaving the Monolith fails the quest")
+info.wotm_left_monolith, faction = nil, "monolith"
+env.alife_create = create
 squads = factory
 
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.

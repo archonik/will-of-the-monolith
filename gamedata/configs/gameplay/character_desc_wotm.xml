@@ -22,6 +22,8 @@
 		<actor_dialog>wotm_prophet_raid_won</actor_dialog>
 		<actor_dialog>wotm_prophet_lab</actor_dialog>
 		<actor_dialog>wotm_prophet_lab_data</actor_dialog>
+		<actor_dialog>wotm_prophet_convoy</actor_dialog>
+		<actor_dialog>wotm_prophet_convoy_cases</actor_dialog>
 		<actor_dialog>actor_break_dialog</actor_dialog>
 	</specific_character>
 </xml>

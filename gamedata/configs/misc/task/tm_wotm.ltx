@@ -44,6 +44,15 @@ target_functor = wotm_lab_target
 status_functor = wotm_lab_step
 condlist_0 = {+wotm_lab_done} complete
 
+[wotm_convoy_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_convoy_quest_name
+descr = {=actor_has_item(wotm_convoy_uniform) =actor_has_item(wotm_convoy_armor)} st_wotm_convoy_quest_return, st_wotm_convoy_quest_search
+target_functor = wotm_convoy_target
+status_functor = wotm_convoy_step
+condlist_0 = {+wotm_convoy_done} complete
+
 ; The name puts it in Charon's list, in his dialogue and on the PDA's task board. 5 days, from the end of the last raid
 [lider_monolith_haron_task_3]
 icon = ui_inGame2_monolit_2

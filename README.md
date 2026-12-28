@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
 Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far quests 0
-to 3. The design is in
+to 4. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -120,6 +120,30 @@ machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-1
 the guards ran to the player at once: the elevator was the worst part and the second half almost empty. Then all of them kept
 their posts and nobody stood at the elevator, which was far too easy. Of the mix above only the fight at the ladder has been
 played.
+
+## Quest 4: Broken Convoy
+
+The Monolith has caught a wounded soldier with orders from Kyiv: a captain is on his way to the army's headquarters in
+Agroprom, and a transport with uniforms and armour broke down just short of it, in Garbage. The Prophet sends the player for
+the two locked cases in it, 9.4 and 8.5 kg, so that the spy who takes the captain's place looks the part. Soldiers, truck
+and cases appear when the player comes to Garbage, where they were marked in game, between the southern exit to Agroprom and
+the Vehicle Graveyard:
+
+| Squad | Where | Who |
+|---|---|---|
+| `guard1` | 24 m from the truck | 1 master, 3 veterans |
+| `guard2`, `guard3` | on the way to the graveyard, on the way to the exit | the same each |
+| `guard4` | the Makeshift Outpost, where GAMMA has loners | the same |
+| `help1`, `help2`, once all guards are dead | beside the exit to Agroprom | 1 legend, 3 masters each |
+
+`guard1` keeps his post like the guards in X-16. The other three leave theirs and go after the player once the player has
+hit any soldier of the convoy; the help does so right away. Nobody has to be killed: in an army disguise the player can walk
+up and take the cases, as long as GAMMA's suspicion meter allows. In any other disguise the first soldier of the convoy who
+sees the player exposes them. Until the quest is done, army kills in Garbage cost no goodwill. The Prophet pays 20,000 RU
+and 200 goodwill with the Monolith and Sin, and the survivors disappear; the truck stays.
+
+The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Its place and
+tilt were tried in game on 2026-12-28; the quest itself has not been played yet.
 
 ## Regenerator recipes
 

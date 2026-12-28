@@ -1,16 +1,17 @@
 # Quest 4 "Broken convoy": Garbage, near the exit to Agroprom
 
-Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. Nothing here has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
+Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. In game only the truck has been tried. The README has the quest as built. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
 
 ## Decided
 
 By the user on 2026-12-28:
 
 - **How the Prophet knows**: the Monolith captured an injured soldier who carried the orders from Kyiv, about the captain and this transport. The player is sent to act on them, so the orders are no longer loot
-- **Place**: the truck stands between the Vehicle Graveyard and the exit to Agroprom's military headquarters, right next to the exit if it can be placed there. The design had it in the graveyard
+- **Place**: the truck stands between the Vehicle Graveyard and the exit to Agroprom's military headquarters, where the ground is flat enough: 87 m from the exit. The design had it in the graveyard
 - **Loot**: two locked cases, one with uniform parts (9.4 kg), one with armour parts (8.5 kg), instead of the design's Gauss rifle parts. They are for the spy: he and the captain have different bodies, and he has to look the part. Quest 4 is the gear-up for planting him
-- **Guards**: 3 squads of 1 master and 3 veterans. One stays at the truck, two rush the player
-- **Reinforcements**: 2 squads of 1 legend and 3 masters, once the guards are dead. They rush too
+- **Guards**: 4 squads of 1 master and 3 veterans, one more than first agreed, since the user marked four spots. One stays near the truck, the others rush the player once the fight starts
+- **Reinforcements**: 2 squads of 1 legend and 3 masters, once the guards are dead. They come from Agroprom and rush too
+- **Disguise**: not everything has to be a fight. In a proper army disguise the player can steal the cases; in any other they are found out and fired upon at once. GAMMA would let Duty and ecologists pass, who are neutral to the army
 - **Pay**: 20,000 RU and 200/200 goodwill with the Monolith and Sin. It is a breather
 - **Quest 5**: the spy takes the captain's knowledge, voice and face, not his build, and puts on the uniform made for him during the fade
 
@@ -52,7 +53,7 @@ Guards have to stand clear of the anomalies, so their spots are marked by hand i
 
 - Vehicles don't drive by themselves, so it is broken down (lore note)
 - The base game has folders with models of the ZIL-130, ZIL-131, GAZ-66, KamAZ, UAZ and BTR (`meshes\dynamics\vehicles`)
-- Anomaly places a wrecked helicopter as a plain, fixed object (`[pri_a28_earth_helli_1]:physic_object` with `fixed_bones`). Trucks for a test are built the same way, with every bone fixed: ZIL-131, GAZ-66 and KamAZ. Soldiers walk around such an object unless its section says otherwise (`is_ai_obstacle`, `PhysicObject.cpp`). To be tried: whether it stands still and stops bullets
+- Anomaly places a wrecked helicopter as a plain, fixed object (`[pri_a28_earth_helli_1]:physic_object` with `fixed_bones`). Trucks for a test are built the same way, with every bone fixed: ZIL-131, GAZ-66 and KamAZ. Soldiers walk around such an object unless its section says otherwise (`is_ai_obstacle`, `PhysicObject.cpp`). The user placed the ZIL in game
 - The headlights' beams are part of the ZIL's and the GAZ's models, so they shine unless their bones are hidden
 - If no truck works there, one of the graveyard's wrecks plays the transport
 
@@ -62,6 +63,5 @@ Guards have to stand clear of the anomalies, so their spots are marked by hand i
 
 ## Open
 
-1. Which truck, and whether it can stand there
-2. Where the cases, guards and reinforcements go: marks from the user
-3. When the quest is done. Proposed: when the Prophet has both cases, nobody has to be killed, as in X-16
+1. When the quest is done. Proposed: when the Prophet has both cases, nobody has to be killed, as in X-16; built that way
+2. Whether the loners at the Makeshift Outpost get in the way of `guard4`, who stands there

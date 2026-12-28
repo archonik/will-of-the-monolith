@@ -42,6 +42,18 @@
 	<string id="st_wotm_lab_data_descr">
 		<text>A locked, fireproof case from the control center of Laboratory X-16. Inside are the measurements that tell a machine how loud the Monolith may speak.</text>
 	</string>
+	<string id="st_wotm_convoy_uniform">
+		<text>Case with Uniform Parts</text>
+	</string>
+	<string id="st_wotm_convoy_uniform_descr">
+		<text>A locked, heavy case from the army's transport. Officer's cloth, insignia and a tailor's tools, enough to make a uniform fit another man.</text>
+	</string>
+	<string id="st_wotm_convoy_armor">
+		<text>Case with Armour Parts</text>
+	</string>
+	<string id="st_wotm_convoy_armor_descr">
+		<text>A locked, heavy case from the army's transport. Plates, straps and padding for an officer's body armour.</text>
+	</string>
 	<string id="st_wotm_plans_read">
 		<text>You study the plans until you know them by heart. New recipes are available in the workshop.</text>
 	</string>
