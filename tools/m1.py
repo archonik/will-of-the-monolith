@@ -36,7 +36,7 @@ TEXTURES = mods / "76- Boomsticks and Sharpsticks - Mich/gamedata/textures/wpn"
 WORLD_TEXTURE = mods / "Burn's Optimised World Models/gamedata/textures/wpn/wpn_ak12_m1_world_Base.dds"
 SCOPES = "acog specter c-more 0kp2 ac10632 leupold e0t2 pn23 gauss rmr susat compm4s marchf kemper trijicon_rmr mark8_rmr spec_alt mepro ekp8_18".split()
 LIGHT_SCOPES = "specter", "leupold"  # what the Monolith's Light takes in place of its own
-CHILDREN, BONES, REST = 9, 13, 16  # OGF chunks
+CHILDREN, BONES, REST_POSE = 9, 13, 16  # OGF chunks
 HEADER, TEXTURE, VERTICES, INDICES, DETAIL = 1, 2, 3, 4, 6  # chunks of a child mesh
 ONE_BONE = (1, 0x12071980)
 VERTEX = np.dtype([("pos", "<f4", 3), ("normal", "<f4", 3), ("tangent", "<f4", 3), ("binormal", "<f4", 3), ("uv", "<f4", 2), ("bone", "<u4")])
@@ -119,14 +119,14 @@ def save(path, model, meshes):
     print(f"{path.name}: {len(meshes)} meshes, {sum(len(faces(m)) for m in meshes)} triangles")
 
 
-def at_rest(model, names):  # nothing animates a rifle on the ground: the game puts all its bones at 0, and what hangs on them moves along
-    data, at = bytearray(dict(model)[REST]), 0
+def at_rest(model, names):  # nothing animates a world model: on the ground all its bones are at 0, and what hangs on them moves along
+    data, at = bytearray(dict(model)[REST_POSE]), 0
     for _ in names:
         at = data.index(b"\0", at + 4) + 1 + 188  # the version, the material, the shape, the joint
         data[at:at + 24] = bytes(24)  # rotation and offset
         at += 24 + 16  # the mass and its centre
     assert at == len(data)
-    return [(kind, bytes(data) if kind == REST else part) for kind, part in model]
+    return [(kind, bytes(data) if kind == REST_POSE else part) for kind, part in model]
 
 
 def repainted(meshes, look, body="wpn_mak12_body"):
