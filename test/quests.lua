@@ -636,8 +636,9 @@ local function holds(sec, fighters) -- these fighters stand guard where the user
   assert(field("wotm_lab_" .. sec, "story_id") == "wotm_lab_" .. sec, sec .. " is safe from the despawner")
   assert(field("wotm_lab_" .. sec, "faction") == (sec:find("eco") and "ecolog" or "killer"), sec .. " has its faction")
   assert(posts:find("{=check_squad_name(wotm_lab_" .. sec .. ")} beh@" .. sec, 1, true) or posts:find(", beh@" .. sec .. "\n", 1, true), sec .. " has a post")
-  local base, x, y, z = posts:match("%[beh@" .. sec .. "%]:beh@([%w_]+)\npt1 = 600000,guard | pos:(%S-),(%S-),(%S+) look:")
-  assert(tonumber(x) == s.pos.x and tonumber(y) == s.pos.y and tonumber(z) == s.pos.z, sec .. " starts where it appears")
+  local base, spot, rest = posts:match("%[beh@" .. sec .. "%]:beh@([%w_]+)\npt1 = (%d+),600000,guard | look:([^%[]+)")
+  assert(tonumber(spot) == s.lvid, sec .. " starts where it appears, on the same floor")
+  assert((rest:find("\ncombat_type = camper\n", 1, true) ~= nil) == (sec == "merc1"), sec .. ": the legends at the top stay off the ladder, nobody else fights from one spot")
   assert(base == ((sec:find("^eco") or sec:find("^merc[678]$")) and "keeps_post" or "base"), sec .. ": the hall and its two ends wait, the rest overwhelm the player")
 end
 holds("merc1", "legend legend legend legend legend") holds("merc2", "veteran veteran")

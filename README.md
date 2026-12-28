@@ -108,7 +108,8 @@ they were marked in game:
 | `exit1`, once the case is taken | the way back, in the room with the toilets | 1 legend, 3 masters |
 | `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
 
-The ecologists and `merc6` to `merc8` keep their posts, all others come at the player. A guard who keeps his post fights whom he
+`merc1` fights from the top without moving, because in a normal fight all of them climbed down the ladder and died on it. The
+ecologists and `merc6` to `merc8` keep their posts, all others come at the player. A guard who keeps his post fights whom he
 sees, wherever that leads, but he does not go after anyone else who is more than 25 m from his post, nor once he is more than 10
 m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While the quest is
 open X-16 has no mutants, and a disguise comes off there. The Prophet pays 30,000 RU, the Tactical Kit (`mono_kit`), 200
