@@ -89,6 +89,15 @@ for key, value in pairs(sections.wotm_ak12_grip) do
 end
 assert(tilted == 18 and sections.wotm_ak12_tilt.aim_hud_offset_alt_rot:match("(%S+)$") == "-0.9")
 
+-- GAMMA has no small picture of these scopes to lay over the rifle's icon: without an icon of its own the rifle looks bare
+local icons = {["0,0"] = true}
+for _, scope in ipairs({"triji", "mark8_rmr", "spec_alt"}) do
+  local s = sections["wpn_wotm_ak12_" .. scope]
+  local place = s.inv_grid_x .. "," .. s.inv_grid_y
+  assert(not icons[place] and s.upgr_icon_y, scope .. " needs an icon of its own")
+  icons[place] = true
+end
+
 -- the foregrip and a launcher sit in the same place
 object_binder = {update = function() end}
 function class(name) return function() _G[name] = setmetatable({}, {__call = function(c, obj) return setmetatable({object = obj}, {__index = c}) end}) end end

@@ -3,8 +3,9 @@
 nix-shell -p blender imagemagick --run 'blender -b --factory-startup -P tools/m1_icons.py -- <GAMMA/mods> gamedata'
 
 wotm_ak12_icons.dds, 512 x 1024: two inventory icons of 250 x 100 below each other, to the right of the first the Monolith's Light
-without its sights and, from 250 down, the same three for the upgrade window, 300 x 100. The scopes' own small pictures lie over the
-first and the third one, so their scope mount is where GAMMA's AK-12 icon has it.
+without its sights and, from 250 down, all six for the upgrade window, 300 x 100. The scopes' own small pictures lie over the
+first and the third one, so their scope mount is where GAMMA's AK-12 icon has it. Three scopes
+have no such picture: GAMMA draws the whole rifle with them, and so do the last three.
 """
 import struct
 import subprocess
@@ -18,7 +19,8 @@ mods, out = map(Path, sys.argv[-2:])
 FOLDER = out / "meshes/dynamics/weapons/wotm_ak12_m1"
 FINE = 4  # drawn larger, then shrunk
 HIDDEN = {"none", "wpn_scope_pso_1m2-1_lens_diff", "acog_lum_centered", "laserbeam_green", "laserdot_green", "wpn_silencer_hexagon", "wpn_eft_ak74_gl_gp34_diff",
-          "wpn_addon_scope_cqbss", "sp34-fde_d", "leupold_cross"}  # the last three: the Leupold, its mount and reticle
+          "crosshair_red_dot_simple", "wpn_addon_lens_green"}
+LEUPOLD = {"wpn_addon_scope_cqbss", "sp34-fde_d"}
 
 
 def chunks(data):
@@ -31,17 +33,17 @@ def chunks(data):
 
 def texture_file(name):  # ours first, then the first mod that has it: they are the same picture everywhere it matters here
     ours = out / "textures" / (name + ".dds")
-    return ours if ours.exists() else next(iter(sorted(mods.glob(f"*/gamedata/textures/{name}.dds"))))
+    return ours if ours.exists() else next(iter(sorted(mods.glob(f"*/gamedata/textures/{name}.dds", case_sensitive=False))))
 
 
-def draw(model, target, folder):
+def draw(model, target, folder, hidden=()):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     data = dict(chunks((FOLDER / model).read_bytes()))
     for i, mesh in chunks(data[9]):
         mesh = dict(chunks(mesh))
         name = mesh[2].split(b"\0")[0].decode().replace("\\", "/")
-        if name.split("/")[-1] in HIDDEN:
+        if name.split("/")[-1] in HIDDEN or name.split("/")[-1] in hidden or "scope_reticles" in name:
             continue
         count, = struct.unpack_from("<I", mesh[3], 4)
         points = [struct.unpack_from("<14fI", mesh[3], 8 + 60 * k) for k in range(count)]
@@ -91,9 +93,11 @@ def draw(model, target, folder):
 ASIDE = {20}  # the bone mag_off: the thermal sight's second place
 with tempfile.TemporaryDirectory() as tmp:
     small, large = [], []
-    for i, (model, place) in enumerate((("wotm_ak12_m1_hud.ogf", "+0+0"), ("wotm_ak12_m1_light_hud.ogf", "+0+100"), ("wotm_ak12_m1_light_leupold_hud.ogf", "+250+0"))):
+    for i, (model, place, *hidden) in enumerate((
+        ("", "+0+0"), ("light_", "+0+100"), ("light_leupold_", "+250+0", LEUPOLD),
+        ("trijicon_rmr_", "+250+100"), ("mark8_rmr_", "+0+850"), ("spec_alt_", "+250+850"))):
         target = Path(tmp, f"icon{i}.png")
-        draw(model, target, tmp)
+        draw(f"wotm_ak12_m1_{model}hud.ogf", target, tmp, *hidden)
         small += ["(", target, "-resize", "250x100", "-unsharp", "0x.6", ")", "-geometry", place, "-composite"]
         large += ["(", target, "-resize", "300x100", "-unsharp", "0x.6", ")", "-geometry", f"+25+{250 + 100 * i}", "-composite"]
     icons = out / "textures/ui/wotm_ak12_icons.dds"
