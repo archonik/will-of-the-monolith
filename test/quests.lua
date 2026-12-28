@@ -930,7 +930,7 @@ local function escort(alarm)
     assert(not field(sec, "custom_data"), sec .. " has no orders of its own, they would stop the walk")
     assert(env.surge_manager_ignore_npc.ignore_npc[sec], "no emission does the player's work")
     if i > 1 then assert(m.object.rank >= lab_ranks[who[i]][1] and m.object.rank <= lab_ranks[who[i]][2], sec .. " has its rank") end
-    assert(m.spawned.x == 5, "level vertices of a level that isn't loaded would crash the game")
+    assert(m.spawned.x == 5 and squads.wotm_captain_squad.at[i] == 20, "level vertices of a level that isn't loaded would crash the game")
   end
   return table.concat(who, " ")
 end
