@@ -821,6 +821,7 @@ assert(info[quest_done] and money == 20000 and #given == 0 and released.wotm_con
 assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
 assert(count("^wotm_convoy_") == 0, "the survivors are gone")
 assert(not offered("wotm_prophet_convoy_cases"), "paid once")
+assert(info.wotm_convoy_alarm and info.wotm_convoy_help, "quest 5 still sees that it came to a fight")
 inv.wotm_convoy_uniform, inv.wotm_convoy_armor = nil, nil
 for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_convoy_done, info.wotm_left_monolith, faction = nil, true, "stalker"
