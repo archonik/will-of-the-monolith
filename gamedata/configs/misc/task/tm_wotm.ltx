@@ -34,3 +34,20 @@ target_functor = wotm_raid_target
 status_functor = wotm_raid_step
 condlist_0 = {+wotm_raid_done} complete
 on_fail = %+wotm_raid_lost%
+
+; The name puts it in Charon's list, in his dialogue and on the PDA's task board. 5 days, from the end of the last raid
+[lider_monolith_haron_task_3]
+icon = ui_inGame2_monolit_2
+storyline = false
+prior = 100
+repeat_timeout = 432000
+precondition = {+wotm_raid_done -wotm_left_monolith} true, false
+title = st_wotm_defend_name
+descr = {+wotm_defend_won} st_wotm_defend_return, {+wotm_defend_started} st_wotm_defend_defend, st_wotm_defend_go
+job_descr = st_wotm_defend_about
+task_complete_descr = st_wotm_defend_finish
+stage_complete = 1
+target_functor = wotm_defend_target
+status_functor = wotm_defend_step
+on_complete = %=wotm_finish_defence%
+on_fail = %=wotm_lose_defence%

@@ -57,7 +57,7 @@ local FACTORY_RADIUS = 90 -- short of the corner where the ecologists start, and
 local mutant_home = {}
 for _, m in ipairs(MUTANTS) do mutant_home[m[1]] = m[5] end
 
-local function place_squads(marks)
+local function place_squads(marks, group) -- group: the engine group of the first squad
 	for n, m in ipairs(marks) do
 		local sec, lvid, gvid = m[1], m[5], m[6]
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
@@ -69,7 +69,7 @@ local function place_squads(marks)
 			squad:add_new_member_forced(npc, level.vertex_position(v), v, gvid)
 		end
 		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
-			change_team_squad_group(k.object, k.object.team, k.object.squad, n + 1)
+			change_team_squad_group(k.object, k.object.team, k.object.squad, (group or 2) + n - 1)
 			local rank = ini_sys:r_float_ex(k.object:section_name(), "wotm_rank")
 			if rank then k.object:set_rank(rank) end
 		end
@@ -141,6 +141,9 @@ local function reward(money, items)
 		alife_create_item(sec, db.actor)
 		news_manager.relocate_item(db.actor, "in", sec, 1)
 	end
+end
+
+local function thanks()
 	for _, faction in ipairs({ "monolith", "greh" }) do -- greh is Sin
 		-- not GAMMA's inc_faction_goodwill_to_actor: that also takes goodwill from a random enemy faction
 		game_relations.change_factions_community_num(faction, db.actor:id(), 150)
@@ -150,6 +153,7 @@ end
 
 function finish_plans()
 	reward(30000, { "itm_artefactskit", "wotm_plans_assembly" }) -- the Battery needs the melter, which only ecologists sell
+	thanks()
 	give_info("wotm_plans_done")
 	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
 end
@@ -157,11 +161,12 @@ end
 function finish_regenerator()
 	take_items()
 	reward(20000, { "helm_metro" }) -- "Apocalypse" Helmet
+	thanks()
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")
 end
 
--- Quest 2, all marked in game: x, y, z, level vertex, game vertex
+-- Quest 2 and Charon's repeat raids, all marked in game: x, y, z, level vertex, game vertex
 local CNPP = "l12_stancia"
 local GATE = vector():set(387.4801, 0.3755, -0.7530) -- the entrance
 local GUARDS = {
@@ -178,7 +183,10 @@ local ATTACK = { -- a half circle around the entrance: one squad of every wave a
 -- The mark, 30 cm further from the wall behind it. The last number turns it, in radians: at 0 it faces -z, here -x, away
 -- from the wall
 local DEVICE = { "wotm_regenerator_device", 395.7031, -0.0028, 14.2724, 175518, 3193, -math.pi / 2 }
-local WAVES = 4
+-- name starts the raid's info portions, texts and saved variables
+local RAID = { name = "wotm_raid", waves = 4, giver = "wotm_prophet" }
+local DEFEND = { name = "wotm_defend", waves = 3, giver = "lider_monolith_haron" }
+local ATTACKERS = { "stalker", "isg", "killer", "dolg", "army" }
 local START_RADIUS = 40
 local LEAVE_RADIUS, LEAVE_TIME = 200, 30000
 local FIRST_PAUSE, PAUSE = 60000, 30000 -- before the first wave, before each later one
@@ -188,24 +196,43 @@ local STRAGGLERS = 2 -- the next wave does not wait for them
 local wave_at, away_since
 
 local function raid_on()
-	return has_alife_info("wotm_raid_started") and not has_alife_info("wotm_raid_won") and not has_alife_info("wotm_raid_lost")
+	for _, raid in ipairs({ RAID, DEFEND }) do
+		local function is(step) return has_alife_info(raid.name .. step) end
+		if is("_started") and not is("_won") and not is("_lost") then return true end
+	end
 end
 
-local function raid_message(text)
-	news_manager.send_tip(db.actor, game.translate_string(text), 0, nil, 10000)
+local function raid_message(text, ...)
+	news_manager.send_tip(db.actor, strformat(game.translate_string(text), ...), 0, nil, 10000)
 end
 
-local function each_soldier(f)
-	for wave = 1, WAVES do
+local function attacker(raid)
+	return raid == RAID and "army" or load_var(db.actor, "wotm_defend_faction", "army")
+end
+
+local function forgive(raid) -- kills in a raid cost no goodwill
+	relation_registry.set_community_goodwill(attacker(raid), 0, load_var(db.actor, raid.name .. "_goodwill", 0))
+end
+
+local function squad_name(raid, wave, n)
+	return raid.name .. (raid == RAID and "_" or "_" .. attacker(raid) .. "_") .. wave .. "_" .. n
+end
+
+local function each_squad(raid, f)
+	for wave = 1, raid.waves do
 		for n = 1, #ATTACK do
-			local squad = get_story_se_object("wotm_raid_" .. wave .. "_" .. n)
-			if squad then
-				for k in squad:squad_members() do
-					if k.object and k.object:alive() then f(k.object) end
-				end
-			end
+			local squad = get_story_se_object(squad_name(raid, wave, n))
+			if squad then f(squad) end
 		end
 	end
+end
+
+local function each_soldier(raid, f)
+	each_squad(raid, function(squad)
+		for k in squad:squad_members() do
+			if k.object and k.object:alive() then f(k.object) end
+		end
+	end)
 end
 
 local function place_device()
@@ -214,50 +241,64 @@ local function place_device()
 	hf_obj_manager.update_data(id, { is_world_obj = true, is_on = true }) -- a world object never runs out of fuel
 end
 
-local function away(now) -- true once the player has deserted
+local function prepare(raid) -- the player has just come to the CNPP
+	for n, guards in ipairs(GUARDS) do
+		if not get_story_se_object(guards[1]) then place_squads({ guards }, n + 1) end
+	end
+	if raid == RAID then return place_device() end
+	each_squad(raid, function(squad) squad:remove_squad() end) -- left from a lost raid
+	save_var(db.actor, "wotm_defend_faction", ATTACKERS[math.random(#ATTACKERS)])
+end
+
+local function away(raid, now) -- true once the player has deserted
 	if level.name() == CNPP and db.actor:position():distance_to(GATE) < LEAVE_RADIUS then
 		away_since = nil
 		return false
 	end
 	if not away_since then
 		away_since = now
-		actor_menu.set_msg(1, game.translate_string("st_wotm_raid_leaving"), 10)
+		actor_menu.set_msg(1, game.translate_string("st_" .. raid.name .. "_leaving"), 10)
 	end
 	return now - away_since > LEAVE_TIME
 end
 
-local function raid_step()
+local function raid_step(raid, tsk)
 	if monolith_only() then return "fail" end
-	if has_alife_info("wotm_raid_won") then return end
-	local now = time_global()
-	if not has_alife_info("wotm_raid_started") then
-		if level.name() ~= CNPP then return end
-		if not has_alife_info("wotm_raid_guards_placed") then
-			place_squads(GUARDS)
-			place_device()
-			give_info("wotm_raid_guards_placed")
-		end
-		if db.actor:position():distance_to(GATE) > START_RADIUS or xr_conditions.surge_started() then return end -- also a psi storm
-		save_var(db.actor, "wotm_army_goodwill", relation_registry.community_goodwill("army", 0))
-		give_info("wotm_raid_started")
-		raid_message("st_wotm_raid_coming")
+	local name, faction = raid.name, attacker(raid)
+	if has_alife_info(name .. "_won") then
+		tsk.stage = 1 -- Charon asks for it in his "finished" list
 		return
 	end
-	if away(now) then
-		actor_menu.set_msg(1, game.translate_string("st_wotm_raid_deserted"), 10)
-		db.actor:set_health_ex(0)
+	local now = time_global()
+	if not has_alife_info(name .. "_started") then
+		if level.name() ~= CNPP then return end
+		if not has_alife_info(name .. "_guards_placed") then
+			prepare(raid)
+			give_info(name .. "_guards_placed")
+			return
+		end
+		if db.actor:position():distance_to(GATE) > START_RADIUS or xr_conditions.surge_started() then return end -- also a psi storm
+		save_var(db.actor, name .. "_goodwill", relation_registry.community_goodwill(faction, 0))
+		give_info(name .. "_started")
+		wave_at = nil -- a raid lost during a pause leaves it set
+		raid_message("st_" .. name .. "_coming", game.translate_string("st_dyn_news_comm_" .. faction .. "_8"))
+		return
+	end
+	if away(raid, now) then
+		actor_menu.set_msg(1, game.translate_string("st_" .. name .. "_deserted"), 10)
+		if raid == RAID then db.actor:set_health_ex(0) end
 		return "fail"
 	end
 	if level.name() ~= CNPP then return end
 
 	local wave, alive = 0, 0
-	while has_alife_info("wotm_raid_wave_" .. wave + 1) do wave = wave + 1 end
-	each_soldier(function() alive = alive + 1 end)
-	if wave == WAVES then
+	while has_alife_info(name .. "_wave_" .. wave + 1) do wave = wave + 1 end
+	each_soldier(raid, function() alive = alive + 1 end)
+	if wave == raid.waves then
 		if alive > 0 then return end
-		relation_registry.set_community_goodwill("army", 0, load_var(db.actor, "wotm_army_goodwill", 0)) -- these kills are free
-		give_info("wotm_raid_won")
-		raid_message("st_wotm_raid_won")
+		forgive(raid)
+		give_info(name .. "_won")
+		raid_message("st_" .. name .. "_won")
 		return
 	end
 	if alive > STRAGGLERS then return end
@@ -266,11 +307,11 @@ local function raid_step()
 	wave_at = nil
 	local squads = {}
 	for n, spot in ipairs(ATTACK) do
-		squads[n] = { "wotm_raid_" .. wave + 1 .. "_" .. n, unpack(spot) }
+		squads[n] = { squad_name(raid, wave + 1, n), unpack(spot) }
 	end
 	place_squads(squads)
-	give_info("wotm_raid_wave_" .. wave + 1)
-	raid_message("st_wotm_raid_wave_" .. wave + 1)
+	give_info(name .. "_wave_" .. wave + 1)
+	raid_message("st_" .. name .. "_wave_" .. wave + 1)
 end
 
 -- The Regenerator heals like the campfire-regen mod, with its options if it is installed, at twice the rate. It is
@@ -324,11 +365,11 @@ local function regenerator_step()
 	if now - last_damage >= HEAL_DELAY then heal() end
 end
 
-local function raid_target() -- the nearest soldier, so the last ones are easy to find
-	if has_alife_info("wotm_raid_won") then return get_story_object_id("wotm_prophet") end
+local function raid_target(raid) -- the nearest soldier, so the last ones are easy to find
+	if has_alife_info(raid.name .. "_won") then return get_story_object_id(raid.giver) end
 	local id, near = nil, math.huge
 	if level.name() == CNPP then
-		each_soldier(function(soldier)
+		each_soldier(raid, function(soldier)
 			local dist = soldier.position:distance_to(db.actor:position())
 			if dist < near then id, near = soldier.id, dist end
 		end)
@@ -344,9 +385,30 @@ end
 
 function finish_raid()
 	reward(20000, { "wpn_ak12_custom" })
+	thanks()
 	for _ = 1, 6 do alife_create_item("ammo_5.45x39_fmj", db.actor) end -- 15 rounds each
 	news_manager.relocate_item(db.actor, "in", "ammo_5.45x39_fmj", 90)
 	give_info("wotm_raid_done")
+end
+
+-- when it ends, not when the next one is given: the task reads its first text and marker before on_init
+local function clear_defence()
+	for _, step in ipairs({ "guards_placed", "started", "won" }) do disable_info("wotm_defend_" .. step) end
+	for wave = 1, DEFEND.waves do disable_info("wotm_defend_wave_" .. wave) end
+end
+
+local function finish_defence()
+	reward(40000, { "medkit_army", "medkit_army", "akvatab" }) -- akvatab is Ibuprofen
+	clear_defence()
+end
+
+local function lose_defence() -- also when the player cancels the task in the PDA
+	if has_alife_info("wotm_defend_started") and not has_alife_info("wotm_defend_won") then
+		forgive(DEFEND)
+		game_relations.change_factions_community_num("monolith", db.actor:id(), -200)
+		dialogs_mlr.show_goodwill_change_message("monolith", nil, nil, false)
+	end
+	clear_defence()
 end
 
 local function no_surge(flags)
@@ -388,8 +450,12 @@ function on_game_start()
 	task_status_functor.wotm_monolith_only = monolith_only
 	task_status_functor.wotm_plans_step = plans_step
 	task_functor.wotm_plans_target = plans_target
-	task_status_functor.wotm_raid_step = raid_step
-	task_functor.wotm_raid_target = raid_target
+	task_status_functor.wotm_raid_step = function(tsk) return raid_step(RAID, tsk) end
+	task_functor.wotm_raid_target = function() return raid_target(RAID) end
+	task_status_functor.wotm_defend_step = function(tsk) return raid_step(DEFEND, tsk) end
+	task_functor.wotm_defend_target = function() return raid_target(DEFEND) end
+	xr_effects.wotm_finish_defence = finish_defence
+	xr_effects.wotm_lose_defence = lose_defence
 	RegisterScriptCallback("actor_on_update", regenerator_step)
 	RegisterScriptCallback("actor_on_before_hit", function() last_damage = time_global() end)
 	RegisterScriptCallback("on_before_surge", no_surge)

@@ -1,5 +1,5 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 to 2 against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
+-- Plays quests 0 to 2 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
 -- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
@@ -14,7 +14,7 @@ local env = setmetatable({
   get_story_object_id = function(sid) return sid end,
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
   has_alife_info = function(i) return info[i] or false end,
-  RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {},
+  RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {}, xr_effects = {},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
@@ -103,13 +103,14 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == (sec:find("^wotm_raid") and "l12_stancia" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
+  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return end
   next_id = next_id + 1
   local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
   function squad:add_new_member_forced(npc, _, v) table.insert(self.npcs, {object = {section = npc, team = 0, squad = 0, id = self.id * 100 + #self.npcs, position = self.pos,
     section_name = function() return npc end, alive = function(o) return not o.dead end, set_rank = function(o, rank) o.rank = rank end}}); table.insert(self.at, v) end
   function squad:squad_members() local i = 0; return function() i = i + 1; return self.npcs[i] end end
+  function squad:remove_squad() squads[sec] = nil end
   assert(not squads[sec], sec .. " comes once")
   squads[sec] = squad
   return squad
@@ -278,13 +279,15 @@ env.utils_obj = {save_var = function(_, k, v) limbs[k] = v end}
 env.db.actor.change_health = function(_, h) healed = healed + h end
 env.db.actor.bleeding = 0
 env.actor_menu = {set_msg = function(_, s) has_text(s); hud = s end}
-env.game = {translate_string = function(s) has_text(s); return s end}
+env.game = {translate_string = function(s) if not s:find("^st_dyn_news_comm_") then has_text(s) end; return s end} -- those are GAMMA's
 env.news_manager.send_tip = function(_, s) hud = s end
-env.relation_registry = {community_goodwill = function(c, id) assert(c == "army" and id == 0); return army end, set_community_goodwill = function(c, id, n) assert(c == "army" and id == 0); army = n end}
+local enemy = "army"
+env.relation_registry = {community_goodwill = function(c, id) assert(c == enemy and id == 0); return army end, set_community_goodwill = function(c, id, n) assert(c == enemy and id == 0); army = n end}
+env.strformat = string.format
 env.save_var = function(_, k, v) saved[k] = v end
 env.load_var = function(_, k, d) return saved[k] or d end
 env.get_story_se_object = function(sec) return squads[sec] end
-env.get_story_object_id = function(sec) return (sec == "wotm_prophet" or squads[sec]) and sec end
+env.get_story_object_id = function(sec) return (sec == "wotm_prophet" or sec == "lider_monolith_haron" or squads[sec]) and sec end
 env.SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost4 = {id = "gate"}
 env.db.actor.set_health_ex = function(_, h) health = h end
 
@@ -295,7 +298,8 @@ info.wotm_regenerator_done, squads = true, {}
 talk("wotm_prophet_raid")
 assert(tasks[4] == "wotm_raid_quest<wotm_prophet" and not offered("wotm_prophet_raid"), "the Prophet sends the player once")
 open("wotm_raid_quest")
-local raid = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the raid runs")
+local raid_functor, raid_task = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the raid runs"), {}
+local function raid() return raid_functor(raid_task) end
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows the raid")
 local storm_running = false
 env.level.get_time_factor = function() return 6 end
@@ -416,7 +420,114 @@ assert(raid() == "fail" and health == 1, "leaving the Monolith fails the raid to
 assert(not surge(), "still on until the task notices")
 info[assert(quest:match("\non_fail = %%%+([%w_]+)%%\n"), "failing is recorded")] = true
 assert(surge(), "a lost raid doesn't hold emissions back for good")
-faction, squads = "monolith", factory
+faction = "monolith"
+
+-- Charon's repeat raids
+local defend = assert(task:match("%[lider_monolith_haron_task_3%]\n([^%[]+)"), "GAMMA finds Charon's tasks by this name")
+quest = "\n" .. defend
+local function line(key) return (assert(quest:match("\n" .. key .. " = ([^\n]+)"), key)) end
+assert(line("title") == "st_wotm_defend_name" and texts:find('"st_wotm_defend_name">%s*<text>Defend CNPP Entrance<'), "its name on the task board")
+assert(line("repeat_timeout") == "432000", "every 5 days")
+assert(line("precondition") == "{+wotm_raid_done -wotm_left_monolith} true, false", "after quest 2, for the Monolith only")
+for _, key in ipairs({"job_descr", "task_complete_descr"}) do has_text(line(key)) end
+local function effects(key) -- runs a condlist's effects like the game
+  for sign, what in line(key):gmatch("([%+%-=])([%w_]+)") do
+    if sign == "=" then assert(env.xr_effects[what], what)() else info[what] = sign == "+" or nil end
+  end
+end
+local defence, defence_task = assert(env.task_status_functor[line("status_functor")]), nil
+raid = function() return defence(defence_task) end
+target = assert(env.task_functor[line("target_functor")])
+local rank_of = {veteran = 20000, master = 42000, legend = 55000}
+local function arrive(who) -- accepts the task and comes to the entrance
+  defence_task = {stage = 0}
+  enemy, army, health, hud = who, -300, 1, nil
+  level_name, actor_pos = "pripyat", vec(0, 0, 0)
+  assert(text() == "st_wotm_defend_go" and target() ~= "lider_monolith_haron", "the first text is not the last raid's")
+  raid()
+  assert(text() == "st_wotm_defend_go" and not info.wotm_defend_guards_placed and target() ~= nil, "it begins at the CNPP")
+  local names = {"stalker", "isg", "killer", "dolg", "army"}
+  local random = math.random
+  math.random = function(n) assert(n == #names, "one of five"); for i, f in ipairs(names) do if f == who then return i end end end
+  level_name, actor_pos = "l12_stancia", vec(918, 0, -412); raid()
+  math.random = random
+  assert(count("^wotm_defend") == 0, "nobody is left from the last raid")
+  assert(count("guards") == 3, "every post has guards again")
+  local taken = {}
+  for sec, s in pairs(squads) do if sec:find("guards") then
+    local group = s.npcs[1].object.group
+    assert(not taken[group], "a new pair does not join another post's"); taken[group] = true
+  end end
+  actor_pos = gate; raid()
+  assert(hud == "st_wotm_defend_coming" and text() == "st_wotm_defend_defend" and not surge(), "a warning, and no emission")
+  raid()
+end
+assert(texts:match('"st_wotm_defend_coming">%s*<text>([^<]+)'):find("%%s"), "it says who is coming")
+squads.wotm_raid_guards_inside = nil -- fell in the last raid
+local placed = device
+for _, who in ipairs({"dolg", "stalker", "isg", "killer", "army"}) do
+  arrive(who)
+  assert(device == placed, "still one Regenerator")
+  for wave, want in ipairs({{master = 4, veteran = 12}, {legend = 4, master = 12}, {legend = 16}}) do
+    now = now + (wave == 1 and 59000 or 29000); raid()
+    assert(count("^wotm_defend") == (wave - 1) * 4, "a minute first, then 30 seconds")
+    now = now + 2000; raid(); raid()
+    assert(count("^wotm_defend_" .. who) == wave * 4 and hud == "st_wotm_defend_wave_" .. wave, who .. " wave " .. wave)
+    local kinds, all = {}, {}
+    for n = 1, 4 do
+      local s = assert(squads["wotm_defend_" .. who .. "_" .. wave .. "_" .. n])
+      assert(field(s.section_name(), "faction") == who and field(s.section_name(), "story_id") == s.section_name(), "GAMMA's despawner leaves it alone")
+      for _, m in ipairs(s.npcs) do
+        local sec, kind = m.object.section, m.object.section:match("_(%a+)$")
+        all[#all + 1], kinds[kind] = m.object, (kinds[kind] or 0) + 1
+        assert(m.object.rank == rank_of[kind], sec .. " has its rank")
+        assert(loadouts:find("\n" .. sec .. " = " .. who .. "_" .. kind .. "\n"), sec .. " has the guns of its faction and rank")
+        assert(field(sec, "custom_data") == "scripts\\wotm_raid_army.ltx", sec .. " comes for the player")
+        local look = sec
+        repeat look = ini:match("%[" .. look .. "%]:([%w_]+)") until look:find("^sim_default_")
+        assert(look:match("^sim_default_(%a+)_") == (({dolg = "duty", army = "military"})[who] or who), sec .. " looks like one")
+      end
+    end
+    for kind, n in pairs(want) do assert(kinds[kind] == n, "wave " .. wave .. ": " .. n .. " " .. kind) end
+    assert(#all == 16 and tostring(target()):match("^%d+$"), "16, and the marker shows one")
+    army = army - 100
+    for _, o in ipairs(all) do o.dead = true end
+    raid()
+  end
+  raid()
+  assert(info.wotm_defend_won and defence_task.stage == tonumber(line("stage_complete")) and army == -300 and surge(), "won: Charon knows, the kills are free, emissions are back")
+  assert(target() == "lider_monolith_haron" and text() == "st_wotm_defend_return", "back to Charon")
+  level_name, actor_pos, now = "pripyat", vec(0, 0, 0), now + 100000
+  assert(raid() == nil, "the player may leave now")
+  money, given = 0, {}
+  effects("on_complete")
+  assert(money == 40000 and table.concat(given, " ") == "medkit_army medkit_army akvatab" and liked(3), "40,000 RU, 2 army medkits, Ibuprofen and no goodwill")
+end
+local function lost() return 450 - goodwill.monolith end
+env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(c == "monolith" and not gain) end
+arrive("killer")
+now = now + 61000; raid()
+army = -900
+for i = 1, 4 do for n = 1, i == 4 and 2 or 4 do squads["wotm_defend_killer_1_" .. i].npcs[n].object.dead = true end end
+raid() -- 2 left: wave 2 is counting down
+actor_pos = vec(gate.x, gate.y, gate.z - 210); raid()
+assert(hud == "st_wotm_defend_leaving", "a warning first")
+now = now + 31000
+assert(raid() == "fail" and health == 1 and hud == "st_wotm_defend_deserted", "leaving loses the raid and does not kill")
+effects("on_fail")
+assert(lost() == 200 and army == -300 and surge(), "it costs 200 goodwill with the Monolith, none with the attackers, and emissions are back")
+arrive("killer") -- the survivors of the lost raid are gone, and the minute starts again
+now = now + 59000; raid()
+assert(count("^wotm_defend") == 0 and hud == "st_wotm_defend_coming", "a full minute again")
+effects("on_fail")
+assert(lost() == 400, "cancelling during the raid costs the same as leaving it")
+effects("on_fail")
+assert(lost() == 400, "cancelling before it starts is free")
+info.wotm_defend_started, info.wotm_defend_won = true, true
+effects("on_fail")
+assert(lost() == 400, "and so is cancelling after the win")
+raid = function() return raid_functor(raid_task) end
+squads = factory
 
 -- The Regenerator inside the entrance
 assert(device.sec == "wotm_regenerator_device" and device_data.is_world_obj and device_data.is_on, "it is on, and nobody can take it")
