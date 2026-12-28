@@ -93,12 +93,11 @@ Played in game on 2026-12-28 against loners: once left and lost, once from the t
 ## Quest 3: Calibration
 
 The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them a Psy-block.
-46 people guard it, mercenaries and ecologists in scientists' suits. The squads stand where they were marked in game:
+42 people guard it, mercenaries and ecologists in scientists' suits. The squads stand where they were marked in game:
 
 | Squad | Where | Who |
 |---|---|---|
 | `merc1` | the top | 4 legends |
-| `merc2` | the old elevator | 4 veterans |
 | `merc3` to `merc5` | the way down | 2 masters and 2 veterans each |
 | `merc6` | the way in to the ecologists | 2 legends |
 | `eco1` to `eco4` | the hall with the brain | 2 each: a trainee, experienced or veteran mix |
@@ -107,12 +106,15 @@ The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-cal
 | `exit1`, once the case is taken | the way back, in the room with the toilets | 1 legend, 3 masters |
 | `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
 
-Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays
+A guard fights whom he sees, but does not go after others who are more than 25 m from his post, nor further than 10 m from it
+himself. Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays
 30,000 RU, the Tactical Kit (`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12 if the player carries none; the
 survivors disappear and the mutants may return.
 
 GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the machine
-(`mod_yantar_psi_radiotion_75_wotm.ltx`). Not played in game yet.
+(`mod_yantar_psi_radiotion_75_wotm.ltx`). First played in game on
+2026-12-28, down to the hall with the brain: all the guards ran to the player at once, which the posts and four veterans fewer at
+the old elevator are meant to stop.
 
 ## Regenerator recipes
 

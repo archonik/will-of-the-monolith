@@ -426,7 +426,6 @@ end
 local X16 = "l08u_brainlab"
 local LAB_GUARDS = {
 	{ "wotm_lab_merc1", 130.7577, 30.6466, -17.5932, 7277, 3805 },
-	{ "wotm_lab_merc2", 101.4700, 5.5661, -15.9958, 6748, 3806 },
 	{ "wotm_lab_merc3", 34.0633, 5.5844, -2.6863, 4801, 3807 },
 	{ "wotm_lab_merc4", 40.6773, 5.5763, 15.2566, 5100, 3807 },
 	{ "wotm_lab_merc5", -8.6710, 3.3417, 15.4319, 4083, 3799 },
@@ -444,6 +443,11 @@ local LAB_EXITS = {
 	{ "wotm_lab_exit2", -117.0263, 21.5630, -31.1075, 204, 3808 },
 }
 local LAB_DATA = { "wotm_lab_data", -39.6926, 19.1839, 8.2964, 2812, 3792 }
+local POST_RADIUS, POST_LEASH = 25, 10
+local lab_posts = {}
+for _, marks in ipairs({ LAB_GUARDS, LAB_EXITS }) do
+	for _, m in ipairs(marks) do lab_posts[m[1]] = vector():set(m[2], m[3], m[4]) end
+end
 -- X-16's room triggers spawn mutants once each and remember it in these
 local LAB_TRIGGERS = { "yan_test_info", "x16_zasada_2", "x16_zasada_3", "x16_zasada_4", "yan_controller_respawn_01", "brain_snork_respawn_01" }
 
@@ -459,6 +463,14 @@ local function clear_mutants() -- from an earlier visit, or wandered in
 		if obj and (IsMonster(obj) or IsStalker(obj) and obj:community() == "zombied")
 			and graph:vertex(obj.m_game_vertex_id):level_id() == here then alife_release(obj) end
 	end
+end
+
+-- A guard fights whom he sees. Anyone else he ignores once they are far from his post, or he is
+local function keeps_post(enemy, npc)
+	local squad = get_object_squad(npc)
+	local post = squad and lab_posts[squad:section_name()]
+	return post ~= nil and not npc:see(enemy)
+		and (enemy:position():distance_to(post) > POST_RADIUS or npc:position():distance_to(post) > POST_LEASH)
 end
 
 local function lab_step()
@@ -561,6 +573,7 @@ function on_game_start()
 	task_functor.wotm_defend_target = function() return raid_target(DEFEND) end
 	task_status_functor.wotm_lab_step = lab_step
 	task_functor.wotm_lab_target = lab_target
+	xr_conditions.wotm_keeps_post = keeps_post
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
 	RegisterScriptCallback("actor_on_update", regenerator_step)

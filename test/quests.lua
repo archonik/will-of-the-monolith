@@ -14,7 +14,7 @@ local env = setmetatable({
   get_story_object_id = function(sid) return sid end,
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
   has_alife_info = function(i) return info[i] or false end,
-  RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {}, xr_effects = {},
+  RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {}, xr_effects = {}, xr_conditions = {},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
@@ -305,7 +305,7 @@ local function raid() return raid_functor(raid_task) end
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows the raid")
 local storm_running = false
 env.level.get_time_factor = function() return 6 end
-env.xr_conditions = {surge_started = function() return storm_running end}
+env.xr_conditions.surge_started = function() return storm_running end
 local function surge() -- whether an emission and a psi storm may start
   local f = {allow = true}; callbacks.on_before_surge(f)
   local storm; local m = setmetatable({skip_psi_storm = function(s) assert(s.game_time_factor == 6); storm = false end}, {__index = env.psi_storm_manager.CPsiStormManager})
@@ -637,12 +637,27 @@ local function holds(sec, fighters) -- these fighters stand guard where the user
   local x, y, z = posts:match("%[beh@" .. sec .. "%]:beh@base\npt1 = 600000,guard | pos:(%S-),(%S-),(%S+) look:")
   assert(tonumber(x) == s.pos.x and tonumber(y) == s.pos.y and tonumber(z) == s.pos.z, sec .. " stays where it appears")
 end
-holds("merc1", "legend legend legend legend") holds("merc2", "veteran veteran veteran veteran")
+holds("merc1", "legend legend legend legend")
 for _, sec in ipairs({"merc3", "merc4", "merc5"}) do holds(sec, "master master veteran veteran") end
 for _, sec in ipairs({"merc6", "merc7", "merc8"}) do holds(sec, "legend legend") end
 holds("eco1", "experienced trainee") holds("eco2", "veteran experienced") holds("eco3", "veteran trainee") holds("eco4", "veteran experienced")
 holds("eco5", "master experienced experienced experienced")
 assert(count("^wotm_lab_") == placed, "nobody else, and nobody at the exits yet")
+
+-- In the first run nearly everybody left their post and died at the elevator, up to 170 m away
+assert(posts:find("\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "the guards ask before they give chase, also after a hit")
+local function ignores(sec, player_away, guard_away, sees)
+  local p = squads[sec].pos
+  env.get_object_squad = function() return squads[sec] end
+  local function at(d) return function() return vec(p.x, p.y - d, p.z) end end -- X-16 goes down
+  return env.xr_conditions.wotm_keeps_post({position = at(player_away)}, {position = at(guard_away), see = function() return sees end})
+end
+assert(ignores("wotm_lab_merc1", 30, 0, false), "shots elsewhere call nobody away")
+assert(not ignores("wotm_lab_merc1", 20, 0, false), "but near his post a guard goes looking")
+assert(ignores("wotm_lab_merc1", 20, 13, false), "not down the shaft, though")
+assert(not ignores("wotm_lab_merc1", 60, 13, true), "whoever he sees, he fights")
+env.get_object_squad = function() end
+assert(not env.xr_conditions.wotm_keeps_post({}, {}), "everybody else in the Zone is GAMMA's")
 
 assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
 inv.wotm_lab_data = item("wotm_lab_data")

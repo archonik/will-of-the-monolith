@@ -1,16 +1,16 @@
-; Quest 3: each squad in X-16 holds the spot marked for it; the leader stands on it, the rest around him
+; Quest 3: each squad in X-16 holds the spot marked for it; the leader stands on it, the rest around him.
+; Without the ignore lines all of them ran to the player at the first shots
 [logic]
-active = {=check_squad_name(wotm_lab_merc1)} beh@merc1, {=check_squad_name(wotm_lab_merc2)} beh@merc2, {=check_squad_name(wotm_lab_merc3)} beh@merc3, {=check_squad_name(wotm_lab_merc4)} beh@merc4, {=check_squad_name(wotm_lab_merc5)} beh@merc5, {=check_squad_name(wotm_lab_merc6)} beh@merc6, {=check_squad_name(wotm_lab_merc7)} beh@merc7, {=check_squad_name(wotm_lab_merc8)} beh@merc8, {=check_squad_name(wotm_lab_eco1)} beh@eco1, {=check_squad_name(wotm_lab_eco2)} beh@eco2, {=check_squad_name(wotm_lab_eco3)} beh@eco3, {=check_squad_name(wotm_lab_eco4)} beh@eco4, {=check_squad_name(wotm_lab_eco5)} beh@eco5, {=check_squad_name(wotm_lab_exit1)} beh@exit1, beh@exit2
+active = {=check_squad_name(wotm_lab_merc1)} beh@merc1, {=check_squad_name(wotm_lab_merc3)} beh@merc3, {=check_squad_name(wotm_lab_merc4)} beh@merc4, {=check_squad_name(wotm_lab_merc5)} beh@merc5, {=check_squad_name(wotm_lab_merc6)} beh@merc6, {=check_squad_name(wotm_lab_merc7)} beh@merc7, {=check_squad_name(wotm_lab_merc8)} beh@merc8, {=check_squad_name(wotm_lab_eco1)} beh@eco1, {=check_squad_name(wotm_lab_eco2)} beh@eco2, {=check_squad_name(wotm_lab_eco3)} beh@eco3, {=check_squad_name(wotm_lab_eco4)} beh@eco4, {=check_squad_name(wotm_lab_eco5)} beh@eco5, {=check_squad_name(wotm_lab_exit1)} beh@exit1, beh@exit2
 
 [beh@base]
 target = {!is_squad_commander} commander, waypoint
 walk_dist = 500
+combat_ignore_cond = {=wotm_keeps_post} true, false
+combat_ignore_keep_when_attacked = true
 
 [beh@merc1]:beh@base
 pt1 = 600000,guard | pos:130.7577,30.6466,-17.5932 look:130.1275,30.6466,-16.8168
-
-[beh@merc2]:beh@base
-pt1 = 600000,guard | pos:101.4700,5.5661,-15.9958 look:100.4703,5.5661,-16.0222
 
 [beh@merc3]:beh@base
 pt1 = 600000,guard | pos:34.0633,5.5844,-2.6863 look:34.7645,5.5844,-1.9733
