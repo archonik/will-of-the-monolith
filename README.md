@@ -118,8 +118,8 @@ X-16's smart terrains bring mutants again.
 GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the
 machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-12-28, from the Prophet to his payment. First all
 the guards ran to the player at once: the elevator was the worst part and the second half almost empty. Then all of them kept
-their posts and nobody stood at the elevator, which was far too easy. Of the mix above only the fight at the ladder has been
-played.
+their posts and nobody stood at the elevator, which was far too easy. The mix above, played to the case and `exit2` the same
+day, is what the user wants: time to heal after the ladder, then real pressure, and legends who wait at both ends of the hall.
 
 ## Regenerator recipes
 
