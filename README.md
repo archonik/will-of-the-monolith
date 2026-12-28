@@ -113,7 +113,7 @@ survivors disappear and the mutants may return.
 
 GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the machine
 (`mod_yantar_psi_radiotion_75_wotm.ltx`). First played in game on
-2026-12-28, down to the hall with the brain: all the guards ran to the player at once, which the posts and four veterans fewer at
+2026-12-28, about half of it: nearly all the guards ran to the player at once, which the posts and four veterans fewer at
 the old elevator are meant to stop.
 
 ## Regenerator recipes
