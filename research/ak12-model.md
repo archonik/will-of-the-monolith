@@ -19,8 +19,14 @@ Routes 1 to 3 run as scripts in headless Blender and Python; the user needs no 3
 
 Route 1, for both rifles; the README's "The Monolith's AK-12s" describes the result. The user's choices:
 
-- **The rifle** (for `wpn_ak12_custom`): 45 rounds, laser on top, the scopes the old one takes, vertical grip, slightly better than GAMMA's, no launcher even after upgrades; green and black
+- **The rifle** (for `wpn_ak12_custom`): 45 rounds, laser, the scopes the old one takes, vertical grip, slightly better than GAMMA's, no launcher even after upgrades; green and black
 - **"Monolith's Light"** (for `wpn_ak12_custom_mono_kit`): 60 rounds, laser on top, flashlight on the right, vertical grip that goes when a launcher is attached, a built-in scope with an optional heat sight like the AUG kit's; the camouflage of the Monolith's armour, as on the kit's picture
+
+After the first try in game (2026-12-28):
+
+- **Laser of the rifle**: the big one on top (PEQ-16A) hid the iron sights, so the rifle has a small one from 3DSS's KSG-23 on the right. "Monolith's Light" always has its scope and keeps the big one
+- **Leaning aim**: mirrored on both rifles, because the folded thermal sight stood in the view (it and the rifle hid 61% of the middle, now 19%)
+- **Only GAMMA's own parts**: checked against an installation with nothing but GAMMA and GOAT. The flashlight was a model of Universal Tactical Light Framework and is now the X400 of 3DSS's USP; its light still needs that framework, GAMMA has nothing for it
 
 Looked up for it:
 

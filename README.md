@@ -172,7 +172,7 @@ bloodsucker heart icon of New mutants icons parts (TDLemon). Ask both authors be
 
 ## The Monolith's AK-12s
 
-Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with its animations and sounds. Not tried in game yet.
+Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with its animations and sounds. Partly tried in game (2026-12-28).
 
 | | GAMMA's AK-12 | The Monolith's AK-12 | "Monolith's Light" |
 |---|---|---|---|
@@ -182,11 +182,16 @@ Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with it
 | Shots per minute | 650 | 675 | 700 |
 | Spread | 0.35 | 0.33 | 0.30 |
 | Damage | 0.50 | 0.50 | 0.51 |
-| Laser, foregrip | no | yes | yes; a launcher takes the foregrip's place |
+| Laser | no | small, on the right, so the iron sights stay free | on top |
+| Foregrip | no | yes | yes; a launcher takes its place |
 | Scope | any | 19 | ACOG, with a thermal sight that 3DSS's magnifier key flips aside |
-| Flashlight | an item | an item | built in, on the right (Universal Tactical Light Framework) |
+| Flashlight | an item | an item | built in, on the right; it shines only with Universal Tactical Light Framework, which GAMMA lacks |
 | Grenade launcher | yes | no | yes |
 | Look | black | green and black, emblem | the camouflage of the Monolith's suits, black furniture, golden emblem |
+
+The second way to aim leans both rifles to the other side than GAMMA's, away from the folded thermal sight; the four scopes with
+a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a canted dot) keep theirs. Models, textures and
+scripts need no mod outside GAMMA.
 
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
 `mod_system_wotm_ak12_m1.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
@@ -194,8 +199,8 @@ All three share GAMMA's upgrades for this rifle; none of them adds a launcher. T
 a model without redoing its animations, so the foregrip hangs on one that holds nothing else.
 
 They carry the work of many people. Ask them before a public release: SeDzhiMol (the rifle's animations), Mich (its model, the
-45-round magazine and the foregrip), the authors of 3DSS for GAMMA (sights, laser, flip-aside), Kmack (the thermal sight), Burn
-(the model on the ground), IENCE (the camouflage) and the authors of the flashlight framework.
+45-round magazine and the foregrip), the authors of 3DSS for GAMMA (sights, lasers, flashlight, flip-aside), Kmack (the thermal sight), Burn
+(the model on the ground) and IENCE (the camouflage).
 
 ```lua
 alife_create_item("wpn_wotm_ak12", db.actor)

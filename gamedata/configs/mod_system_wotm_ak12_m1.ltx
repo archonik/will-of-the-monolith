@@ -22,9 +22,17 @@ upgr_icon_y             = 250
 silencer_x              = 196
 silencer_y              = 9
 
+; the second way to aim leans the rifle to the other side than GAMMA's: the kit's thermal sight folds into the view there.
+; Not for the four scopes with a second sight of their own
+[wotm_ak12_tilt]
+aim_hud_offset_alt_pos      = 0.015912, 0.031389, -0.02
+aim_hud_offset_alt_pos_16x9 = 0.015912, 0.031389, -0.02
+aim_hud_offset_alt_rot      = -0.000043, 0.000212, -0.9
+aim_hud_offset_alt_rot_16x9 = -0.000043, 0.000212, -0.9
+
 [wpn_wotm_ak12]:wpn_ak12_m1, wotm_ak12_rifle
 hud = wpn_wotm_ak12_hud
-[wpn_wotm_ak12_hud]:wpn_ak12_m1_hud
+[wpn_wotm_ak12_hud]:wpn_ak12_m1_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_hud.ogf
 
 ; the Tactical Kit turns it into the Monolith's Light. Its numbers are the old Monolith's Light's
@@ -73,10 +81,10 @@ s3ds_image_type            = 2
 custom_ui_func             = magnifier_switch.on_hud_attach
 lens_hide_mag_off_restore  = true
 magnifier_inherit_zoom     = true
-; the flashlight (Universal Tactical Light Framework), its lens in metres
+; the flashlight, its lens in metres. It shines only with Universal Tactical Light Framework, which GAMMA lacks; without it nothing reads this
 utlf_mode            = built_in
 utlf_mount_bone      = wpn_body
-utlf_mount_position  = 0.0376, 0.044, 0.36
+utlf_mount_position  = 0.0269, 0.05, 0.335
 utlf_mount_rotation  = 0, 0, 0
 utlf_mount_scale     = 0.001
 utlf_light_direction = 0, 0, 0
@@ -85,7 +93,7 @@ utlf_color           = 1, 0.96, 0.88, 0.55
 utlf_cone_deg        = 62
 utlf_range           = 40
 utlf_shadow          = true
-[wpn_wotm_ak12_mono_kit_hud]:wpn_ak12_m1_acog_hud
+[wpn_wotm_ak12_mono_kit_hud]:wpn_ak12_m1_acog_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_hud.ogf
 ; grenades leave from the same place, but not from the bone muzzle_gl: the foregrip hangs on it and a launcher hides it
 fire_bone2  = wpn_body
@@ -103,7 +111,7 @@ s3ds_reticle_type = 3
 ; the rifle with a scope
 [wpn_wotm_ak12_acog]:wpn_ak12_m1_acog, wotm_ak12_rifle
 hud = wpn_wotm_ak12_acog_hud
-[wpn_wotm_ak12_acog_hud]:wpn_ak12_m1_acog_hud
+[wpn_wotm_ak12_acog_hud]:wpn_ak12_m1_acog_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_acog_hud.ogf
 [wpn_wotm_ak12_specter]:wpn_ak12_m1_specter, wotm_ak12_rifle
 hud = wpn_wotm_ak12_specter_hud
@@ -111,55 +119,55 @@ hud = wpn_wotm_ak12_specter_hud
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_specter_hud.ogf
 [wpn_wotm_ak12_c-more]:wpn_ak12_m1_c-more, wotm_ak12_rifle
 hud = wpn_wotm_ak12_c-more_hud
-[wpn_wotm_ak12_c-more_hud]:wpn_ak12_m1_c-more_hud
+[wpn_wotm_ak12_c-more_hud]:wpn_ak12_m1_c-more_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_c-more_hud.ogf
 [wpn_wotm_ak12_0kp2]:wpn_ak12_m1_0kp2, wotm_ak12_rifle
 hud = wpn_wotm_ak12_0kp2_hud
-[wpn_wotm_ak12_0kp2_hud]:wpn_ak12_m1_0kp2_hud
+[wpn_wotm_ak12_0kp2_hud]:wpn_ak12_m1_0kp2_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_0kp2_hud.ogf
 [wpn_wotm_ak12_ac10632]:wpn_ak12_m1_ac10632, wotm_ak12_rifle
 hud = wpn_wotm_ak12_ac10632_hud
-[wpn_wotm_ak12_ac10632_hud]:wpn_ak12_m1_ac10632_hud
+[wpn_wotm_ak12_ac10632_hud]:wpn_ak12_m1_ac10632_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_ac10632_hud.ogf
 [wpn_wotm_ak12_leupold]:wpn_ak12_m1_leupold, wotm_ak12_rifle
 hud = wpn_wotm_ak12_leupold_hud
-[wpn_wotm_ak12_leupold_hud]:wpn_ak12_m1_leupold_hud
+[wpn_wotm_ak12_leupold_hud]:wpn_ak12_m1_leupold_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_leupold_hud.ogf
 [wpn_wotm_ak12_e0t2]:wpn_ak12_m1_e0t2, wotm_ak12_rifle
 hud = wpn_wotm_ak12_e0t2_hud
-[wpn_wotm_ak12_e0t2_hud]:wpn_ak12_m1_e0t2_hud
+[wpn_wotm_ak12_e0t2_hud]:wpn_ak12_m1_e0t2_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_e0t2_hud.ogf
 [wpn_wotm_ak12_pn23]:wpn_ak12_m1_pn23, wotm_ak12_rifle
 hud = wpn_wotm_ak12_pn23_hud
-[wpn_wotm_ak12_pn23_hud]:wpn_ak12_m1_pn23_hud
+[wpn_wotm_ak12_pn23_hud]:wpn_ak12_m1_pn23_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_pn23_hud.ogf
 [wpn_wotm_ak12_gauss_sight]:wpn_ak12_m1_gauss_sight, wotm_ak12_rifle
 hud = wpn_wotm_ak12_gauss_sight_hud
-[wpn_wotm_ak12_gauss_sight_hud]:wpn_ak12_m1_gauss_sight_hud
+[wpn_wotm_ak12_gauss_sight_hud]:wpn_ak12_m1_gauss_sight_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_gauss_hud.ogf
 [wpn_wotm_ak12_rmr]:wpn_ak12_m1_rmr, wotm_ak12_rifle
 hud = wpn_wotm_ak12_rmr_hud
-[wpn_wotm_ak12_rmr_hud]:wpn_ak12_m1_rmr_hud
+[wpn_wotm_ak12_rmr_hud]:wpn_ak12_m1_rmr_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_rmr_hud.ogf
 ; 3DSS leaves the SUSAT out on this rifle: its settings, and an aim worked out from its lens as on the others
 [wpn_wotm_ak12_susat]:wpn_ak12_m1_susat, susat_s, wotm_ak12_rifle
 hud = wpn_wotm_ak12_susat_hud
 1icon_layer = susat_x
-[wpn_wotm_ak12_susat_hud]:wpn_ak12_m1_susat_hud
+[wpn_wotm_ak12_susat_hud]:wpn_ak12_m1_susat_hud, wotm_ak12_tilt
 aim_hud_offset_pos      = -0.06691, -0.00733, -0.0472
 aim_hud_offset_pos_16x9 = -0.06691, -0.00733, -0.0472
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_susat_hud.ogf
 [wpn_wotm_ak12_compm4s]:wpn_ak12_m1_compm4s, wotm_ak12_rifle
 hud = wpn_wotm_ak12_compm4s_hud
-[wpn_wotm_ak12_compm4s_hud]:wpn_ak12_m1_compm4s_hud
+[wpn_wotm_ak12_compm4s_hud]:wpn_ak12_m1_compm4s_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_compm4s_hud.ogf
 [wpn_wotm_ak12_marchf]:wpn_ak12_m1_marchf, wotm_ak12_rifle
 hud = wpn_wotm_ak12_marchf_hud
-[wpn_wotm_ak12_marchf_hud]:wpn_ak12_m1_marchf_hud
+[wpn_wotm_ak12_marchf_hud]:wpn_ak12_m1_marchf_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_marchf_hud.ogf
 [wpn_wotm_ak12_kemper]:wpn_ak12_m1_kemper, wotm_ak12_rifle
 hud = wpn_wotm_ak12_kemper_hud
-[wpn_wotm_ak12_kemper_hud]:wpn_ak12_m1_kemper_hud
+[wpn_wotm_ak12_kemper_hud]:wpn_ak12_m1_kemper_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_kemper_hud.ogf
 [wpn_wotm_ak12_triji]:wpn_ak12_m1_triji, wotm_ak12_rifle
 hud = wpn_wotm_ak12_triji_hud
@@ -175,9 +183,9 @@ hud = wpn_wotm_ak12_spec_alt_hud
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_spec_alt_hud.ogf
 [wpn_wotm_ak12_mepro]:wpn_ak12_m1_mepro, wotm_ak12_rifle
 hud = wpn_wotm_ak12_mepro_hud
-[wpn_wotm_ak12_mepro_hud]:wpn_ak12_m1_mepro_hud
+[wpn_wotm_ak12_mepro_hud]:wpn_ak12_m1_mepro_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_mepro_hud.ogf
 [wpn_wotm_ak12_ekp8_18]:wpn_ak12_m1_ekp8_18, wotm_ak12_rifle
 hud = wpn_wotm_ak12_ekp8_18_hud
-[wpn_wotm_ak12_ekp8_18_hud]:wpn_ak12_m1_ekp8_18_hud
+[wpn_wotm_ak12_ekp8_18_hud]:wpn_ak12_m1_ekp8_18_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_ekp8_18_hud.ogf
