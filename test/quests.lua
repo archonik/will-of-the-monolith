@@ -858,7 +858,7 @@ local function stop(id) -- a squad has arrived when the test says so
   return {id = id, at = false, position = vec(5, 5, 5), m_level_vertex_id = 20, m_game_vertex_id = "darkscape", am_i_reached = function(s) return s.at end}
 end
 local cordon, darkscape = stop("cordon"), stop("darkscape")
-env.SIMBOARD.smarts_by_names.esc_8_10, env.SIMBOARD.smarts_by_names.ds_ptr4 = cordon, darkscape
+env.SIMBOARD.smarts_by_names.esc_smart_terrain_8_10, env.SIMBOARD.smarts_by_names.ds_ptr4 = cordon, darkscape
 env.SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2 = {id = "headquarters"}
 local colonel, brought_back, forgotten = {id = 9, alive = function(o) return not o.dead end}, 0, nil
 env.get_story_se_object = function(sid) if sid == KUZNETSOV then return colonel end return squads[sid] end
@@ -956,13 +956,13 @@ assert(env.CAI_Stalker__BeforeHitCallback(item("wotm_prophet"), {power = 1}, 0) 
 -- there and back
 local captain = squads.wotm_captain_squad
 assert(target() == "wotm_captain_squad" and text() == "st_wotm_captain_quest_hunt", "the marker leads to the captain")
-assert(captain.scripted_target == "esc_8_10" and env.sim_offline_combat.task_squads[captain.id], "he leaves for Cordon, nobody else kills him on the way")
+assert(captain.scripted_target == "esc_smart_terrain_8_10" and env.sim_offline_combat.task_squads[captain.id], "he leaves for Cordon, nobody else kills him on the way")
 captain_step()
-assert(captain.scripted_target == "esc_8_10", "he keeps going")
+assert(captain.scripted_target == "esc_smart_terrain_8_10", "he keeps going")
 cordon.at = true; captain_step(); cordon.at = false; captain_step()
 assert(captain.scripted_target == "ds_ptr4", "then back to Darkscape")
 darkscape.at = true; captain_step(); darkscape.at = false
-assert(captain.scripted_target == "esc_8_10", "and again")
+assert(captain.scripted_target == "esc_smart_terrain_8_10", "and again")
 
 -- the fight
 level_name, enemy, army = "l01_escape", "army", 300
@@ -974,11 +974,11 @@ army = 60; captain_step()
 assert(army == 200, "killing him and his men costs none")
 objects[captain.npcs[2].id] = {best_enemy = function() return foe end}
 captain_step()
-assert(captain.scripted_target == "esc_8_10", "a player in disguise can walk along")
+assert(captain.scripted_target == "esc_smart_terrain_8_10", "a player in disguise can walk along")
 foe = {}; captain_step()
 assert(captain.scripted_target == tostring(captain.id), "nobody leaves the level in the middle of a fight")
 foe = nil; captain_step()
-assert(captain.scripted_target == "esc_8_10", "then they go on")
+assert(captain.scripted_target == "esc_smart_terrain_8_10", "then they go on")
 now = now + 60000
 callbacks.npc_on_hit_callback({squad = captain}, nil, nil, item("actor") and {id = function() return 0 end})
 captain_step()

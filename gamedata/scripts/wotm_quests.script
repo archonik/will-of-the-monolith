@@ -667,7 +667,7 @@ end
 local SPIES = { wotm_spy = true, wotm_impostor = true }
 local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
 -- Nothing respawns at the camp in Cordon; around the truck in Darkscape there are dogs
-local STOPS = { "esc_8_10", "ds_ptr4" }
+local STOPS = { "esc_smart_terrain_8_10", "ds_ptr4" }
 local SPY_NEAR = 10
 
 local function place_by(npc, sec)
