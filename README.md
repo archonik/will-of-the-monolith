@@ -78,17 +78,17 @@ both ways of leaving, on foot and through the entrance of the CNPP.
 
 ## Repeat raids: Defend CNPP Entrance
 
-After quest 2, Charon offers the raid again as an ordinary task, in his dialogue and on the PDA's task board, 5 days after the
-last one ended. It runs like quest 2, with these differences:
+After quest 2, Charon offers the raid again as an ordinary task: always on the PDA's task board, now and then when asked for
+work, and again 5 days after the last one ended. It runs like quest 2, with these differences:
 
 - The attackers are loners, UNISG, mercenaries, Duty or the army, picked at random when the player arrives at the CNPP
 - Three waves of 16: 4 masters and 12 veterans, then 4 legends and 12 masters, then 16 legends
 - A guard post whose pair fell has a new pair when the player arrives
-- Leaving loses the raid and 200 goodwill with the Monolith, but does not kill; cancelling the task after the attack has
-  begun costs the same
+- Leaving loses the raid and 200 goodwill with the Monolith, but does not kill; cancelling the task between the warning and
+  the win costs the same. The goodwill the attackers had at the start comes back either way
 - Charon pays 40,000 RU, 2 army medkits and Ibuprofen, and no goodwill
 
-It has not been played in game yet.
+Played in game on 2026-12-28 against loners: once left and lost, once from the task board to the payment.
 
 ## Regenerator recipes
 

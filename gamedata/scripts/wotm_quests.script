@@ -57,7 +57,7 @@ local FACTORY_RADIUS = 90 -- short of the corner where the ecologists start, and
 local mutant_home = {}
 for _, m in ipairs(MUTANTS) do mutant_home[m[1]] = m[5] end
 
-local function place_squads(marks)
+local function place_squads(marks, group) -- group: the engine group of the first squad
 	for n, m in ipairs(marks) do
 		local sec, lvid, gvid = m[1], m[5], m[6]
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
@@ -69,7 +69,7 @@ local function place_squads(marks)
 			squad:add_new_member_forced(npc, level.vertex_position(v), v, gvid)
 		end
 		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
-			change_team_squad_group(k.object, k.object.team, k.object.squad, n + 1)
+			change_team_squad_group(k.object, k.object.team, k.object.squad, (group or 2) + n - 1)
 			local rank = ini_sys:r_float_ex(k.object:section_name(), "wotm_rank")
 			if rank then k.object:set_rank(rank) end
 		end
@@ -200,7 +200,6 @@ local function raid_on()
 		local function is(step) return has_alife_info(raid.name .. step) end
 		if is("_started") and not is("_won") and not is("_lost") then return true end
 	end
-	return false
 end
 
 local function raid_message(text, ...)
@@ -209,6 +208,10 @@ end
 
 local function attacker(raid)
 	return raid == RAID and "army" or load_var(db.actor, "wotm_defend_faction", "army")
+end
+
+local function forgive(raid) -- kills in a raid cost no goodwill
+	relation_registry.set_community_goodwill(attacker(raid), 0, load_var(db.actor, raid.name .. "_goodwill", 0))
 end
 
 local function squad_name(raid, wave, n)
@@ -239,11 +242,9 @@ local function place_device()
 end
 
 local function prepare(raid) -- the player has just come to the CNPP
-	local missing = {}
-	for _, guards in ipairs(GUARDS) do
-		if not get_story_se_object(guards[1]) then missing[#missing + 1] = guards end
+	for n, guards in ipairs(GUARDS) do
+		if not get_story_se_object(guards[1]) then place_squads({ guards }, n + 1) end
 	end
-	place_squads(missing)
 	if raid == RAID then return place_device() end
 	each_squad(raid, function(squad) squad:remove_squad() end) -- left from a lost raid
 	save_var(db.actor, "wotm_defend_faction", ATTACKERS[math.random(#ATTACKERS)])
@@ -295,7 +296,7 @@ local function raid_step(raid, tsk)
 	each_soldier(raid, function() alive = alive + 1 end)
 	if wave == raid.waves then
 		if alive > 0 then return end
-		relation_registry.set_community_goodwill(faction, 0, load_var(db.actor, name .. "_goodwill", 0)) -- these kills are free
+		forgive(raid)
 		give_info(name .. "_won")
 		raid_message("st_" .. name .. "_won")
 		return
@@ -390,14 +391,24 @@ function finish_raid()
 	give_info("wotm_raid_done")
 end
 
+-- when it ends, not when the next one is given: the task reads its first text and marker before on_init
+local function clear_defence()
+	for _, step in ipairs({ "guards_placed", "started", "won" }) do disable_info("wotm_defend_" .. step) end
+	for wave = 1, DEFEND.waves do disable_info("wotm_defend_wave_" .. wave) end
+end
+
 local function finish_defence()
 	reward(40000, { "medkit_army", "medkit_army", "akvatab" }) -- akvatab is Ibuprofen
+	clear_defence()
 end
 
 local function lose_defence() -- also when the player cancels the task in the PDA
-	if not has_alife_info("wotm_defend_started") then return end
-	game_relations.change_factions_community_num("monolith", db.actor:id(), -200)
-	dialogs_mlr.show_goodwill_change_message("monolith", nil, nil, false)
+	if has_alife_info("wotm_defend_started") and not has_alife_info("wotm_defend_won") then
+		forgive(DEFEND)
+		game_relations.change_factions_community_num("monolith", db.actor:id(), -200)
+		dialogs_mlr.show_goodwill_change_message("monolith", nil, nil, false)
+	end
+	clear_defence()
 end
 
 local function no_surge(flags)

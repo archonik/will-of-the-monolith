@@ -152,8 +152,7 @@ wotm_rank = 20000
 [wotm_defend_stalker_master]:sim_default_stalker_4
 custom_data = scripts\wotm_raid_army.ltx
 wotm_rank = 42000
-[wotm_defend_stalker_legend]:sim_default_stalker_4
-custom_data = scripts\wotm_raid_army.ltx
+[wotm_defend_stalker_legend]:wotm_defend_stalker_master
 wotm_rank = 55000
 [wotm_defend_isg_veteran]:sim_default_isg_3
 custom_data = scripts\wotm_raid_army.ltx
@@ -161,8 +160,7 @@ wotm_rank = 20000
 [wotm_defend_isg_master]:sim_default_isg_4
 custom_data = scripts\wotm_raid_army.ltx
 wotm_rank = 42000
-[wotm_defend_isg_legend]:sim_default_isg_4
-custom_data = scripts\wotm_raid_army.ltx
+[wotm_defend_isg_legend]:wotm_defend_isg_master
 wotm_rank = 55000
 [wotm_defend_killer_veteran]:sim_default_killer_3
 custom_data = scripts\wotm_raid_army.ltx
@@ -170,8 +168,7 @@ wotm_rank = 20000
 [wotm_defend_killer_master]:sim_default_killer_4
 custom_data = scripts\wotm_raid_army.ltx
 wotm_rank = 42000
-[wotm_defend_killer_legend]:sim_default_killer_4
-custom_data = scripts\wotm_raid_army.ltx
+[wotm_defend_killer_legend]:wotm_defend_killer_master
 wotm_rank = 55000
 [wotm_defend_dolg_veteran]:sim_default_duty_3
 custom_data = scripts\wotm_raid_army.ltx
@@ -179,8 +176,7 @@ wotm_rank = 20000
 [wotm_defend_dolg_master]:sim_default_duty_4
 custom_data = scripts\wotm_raid_army.ltx
 wotm_rank = 42000
-[wotm_defend_dolg_legend]:sim_default_duty_4
-custom_data = scripts\wotm_raid_army.ltx
+[wotm_defend_dolg_legend]:wotm_defend_dolg_master
 wotm_rank = 55000
 
 [wotm_defend_stalker_1_1]:online_offline_group
@@ -194,8 +190,7 @@ story_id = wotm_defend_stalker_1_3
 [wotm_defend_stalker_1_4]:wotm_defend_stalker_1_1
 story_id = wotm_defend_stalker_1_4
 
-[wotm_defend_stalker_2_1]:online_offline_group
-faction = stalker
+[wotm_defend_stalker_2_1]:wotm_defend_stalker_1_1
 npc = wotm_defend_stalker_legend, wotm_defend_stalker_master, wotm_defend_stalker_master, wotm_defend_stalker_master
 story_id = wotm_defend_stalker_2_1
 [wotm_defend_stalker_2_2]:wotm_defend_stalker_2_1
@@ -205,8 +200,7 @@ story_id = wotm_defend_stalker_2_3
 [wotm_defend_stalker_2_4]:wotm_defend_stalker_2_1
 story_id = wotm_defend_stalker_2_4
 
-[wotm_defend_stalker_3_1]:online_offline_group
-faction = stalker
+[wotm_defend_stalker_3_1]:wotm_defend_stalker_1_1
 npc = wotm_defend_stalker_legend, wotm_defend_stalker_legend, wotm_defend_stalker_legend, wotm_defend_stalker_legend
 story_id = wotm_defend_stalker_3_1
 [wotm_defend_stalker_3_2]:wotm_defend_stalker_3_1
@@ -227,8 +221,7 @@ story_id = wotm_defend_isg_1_3
 [wotm_defend_isg_1_4]:wotm_defend_isg_1_1
 story_id = wotm_defend_isg_1_4
 
-[wotm_defend_isg_2_1]:online_offline_group
-faction = isg
+[wotm_defend_isg_2_1]:wotm_defend_isg_1_1
 npc = wotm_defend_isg_legend, wotm_defend_isg_master, wotm_defend_isg_master, wotm_defend_isg_master
 story_id = wotm_defend_isg_2_1
 [wotm_defend_isg_2_2]:wotm_defend_isg_2_1
@@ -238,8 +231,7 @@ story_id = wotm_defend_isg_2_3
 [wotm_defend_isg_2_4]:wotm_defend_isg_2_1
 story_id = wotm_defend_isg_2_4
 
-[wotm_defend_isg_3_1]:online_offline_group
-faction = isg
+[wotm_defend_isg_3_1]:wotm_defend_isg_1_1
 npc = wotm_defend_isg_legend, wotm_defend_isg_legend, wotm_defend_isg_legend, wotm_defend_isg_legend
 story_id = wotm_defend_isg_3_1
 [wotm_defend_isg_3_2]:wotm_defend_isg_3_1
@@ -260,8 +252,7 @@ story_id = wotm_defend_killer_1_3
 [wotm_defend_killer_1_4]:wotm_defend_killer_1_1
 story_id = wotm_defend_killer_1_4
 
-[wotm_defend_killer_2_1]:online_offline_group
-faction = killer
+[wotm_defend_killer_2_1]:wotm_defend_killer_1_1
 npc = wotm_defend_killer_legend, wotm_defend_killer_master, wotm_defend_killer_master, wotm_defend_killer_master
 story_id = wotm_defend_killer_2_1
 [wotm_defend_killer_2_2]:wotm_defend_killer_2_1
@@ -271,8 +262,7 @@ story_id = wotm_defend_killer_2_3
 [wotm_defend_killer_2_4]:wotm_defend_killer_2_1
 story_id = wotm_defend_killer_2_4
 
-[wotm_defend_killer_3_1]:online_offline_group
-faction = killer
+[wotm_defend_killer_3_1]:wotm_defend_killer_1_1
 npc = wotm_defend_killer_legend, wotm_defend_killer_legend, wotm_defend_killer_legend, wotm_defend_killer_legend
 story_id = wotm_defend_killer_3_1
 [wotm_defend_killer_3_2]:wotm_defend_killer_3_1
@@ -293,8 +283,7 @@ story_id = wotm_defend_dolg_1_3
 [wotm_defend_dolg_1_4]:wotm_defend_dolg_1_1
 story_id = wotm_defend_dolg_1_4
 
-[wotm_defend_dolg_2_1]:online_offline_group
-faction = dolg
+[wotm_defend_dolg_2_1]:wotm_defend_dolg_1_1
 npc = wotm_defend_dolg_legend, wotm_defend_dolg_master, wotm_defend_dolg_master, wotm_defend_dolg_master
 story_id = wotm_defend_dolg_2_1
 [wotm_defend_dolg_2_2]:wotm_defend_dolg_2_1
@@ -304,8 +293,7 @@ story_id = wotm_defend_dolg_2_3
 [wotm_defend_dolg_2_4]:wotm_defend_dolg_2_1
 story_id = wotm_defend_dolg_2_4
 
-[wotm_defend_dolg_3_1]:online_offline_group
-faction = dolg
+[wotm_defend_dolg_3_1]:wotm_defend_dolg_1_1
 npc = wotm_defend_dolg_legend, wotm_defend_dolg_legend, wotm_defend_dolg_legend, wotm_defend_dolg_legend
 story_id = wotm_defend_dolg_3_1
 [wotm_defend_dolg_3_2]:wotm_defend_dolg_3_1
@@ -315,9 +303,7 @@ story_id = wotm_defend_dolg_3_3
 [wotm_defend_dolg_3_4]:wotm_defend_dolg_3_1
 story_id = wotm_defend_dolg_3_4
 
-[wotm_defend_army_1_1]:online_offline_group
-faction = army
-npc = wotm_raid_master, wotm_raid_veteran, wotm_raid_veteran, wotm_raid_veteran
+[wotm_defend_army_1_1]:wotm_raid_3_1
 story_id = wotm_defend_army_1_1
 [wotm_defend_army_1_2]:wotm_defend_army_1_1
 story_id = wotm_defend_army_1_2
@@ -326,9 +312,7 @@ story_id = wotm_defend_army_1_3
 [wotm_defend_army_1_4]:wotm_defend_army_1_1
 story_id = wotm_defend_army_1_4
 
-[wotm_defend_army_2_1]:online_offline_group
-faction = army
-npc = wotm_raid_legend, wotm_raid_master, wotm_raid_master, wotm_raid_master
+[wotm_defend_army_2_1]:wotm_raid_4_1
 story_id = wotm_defend_army_2_1
 [wotm_defend_army_2_2]:wotm_defend_army_2_1
 story_id = wotm_defend_army_2_2
@@ -337,8 +321,7 @@ story_id = wotm_defend_army_2_3
 [wotm_defend_army_2_4]:wotm_defend_army_2_1
 story_id = wotm_defend_army_2_4
 
-[wotm_defend_army_3_1]:online_offline_group
-faction = army
+[wotm_defend_army_3_1]:wotm_raid_4_1
 npc = wotm_raid_legend, wotm_raid_legend, wotm_raid_legend, wotm_raid_legend
 story_id = wotm_defend_army_3_1
 [wotm_defend_army_3_2]:wotm_defend_army_3_1

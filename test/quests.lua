@@ -279,13 +279,11 @@ env.utils_obj = {save_var = function(_, k, v) limbs[k] = v end}
 env.db.actor.change_health = function(_, h) healed = healed + h end
 env.db.actor.bleeding = 0
 env.actor_menu = {set_msg = function(_, s) has_text(s); hud = s end}
-env.game = {translate_string = function(s) has_text(s); return s end}
+env.game = {translate_string = function(s) if not s:find("^st_dyn_news_comm_") then has_text(s) end; return s end} -- those are GAMMA's
 env.news_manager.send_tip = function(_, s) hud = s end
 local enemy = "army"
 env.relation_registry = {community_goodwill = function(c, id) assert(c == enemy and id == 0); return army end, set_community_goodwill = function(c, id, n) assert(c == enemy and id == 0); army = n end}
-env.strformat = function(s, ...) local a, i = {...}, 0; return (s:gsub("%%s", function() i = i + 1; return tostring(a[i]) end)) end
-local translate = env.game and env.game.translate_string
-env.game.translate_string = function(s) if not s:find("^st_dyn_news_comm_") then return translate(s) end; return s end
+env.strformat = string.format
 env.save_var = function(_, k, v) saved[k] = v end
 env.load_var = function(_, k, d) return saved[k] or d end
 env.get_story_se_object = function(sec) return squads[sec] end
@@ -442,9 +440,11 @@ raid = function() return defence(defence_task) end
 target = assert(env.task_functor[line("target_functor")])
 local rank_of = {veteran = 20000, master = 42000, legend = 55000}
 local function arrive(who) -- accepts the task and comes to the entrance
-  effects("on_init"); defence_task = {stage = 0}
+  defence_task = {stage = 0}
   enemy, army, health, hud = who, -300, 1, nil
-  level_name, actor_pos = "pripyat", vec(0, 0, 0); raid()
+  level_name, actor_pos = "pripyat", vec(0, 0, 0)
+  assert(text() == "st_wotm_defend_go" and target() ~= "lider_monolith_haron", "the first text is not the last raid's")
+  raid()
   assert(text() == "st_wotm_defend_go" and not info.wotm_defend_guards_placed and target() ~= nil, "it begins at the CNPP")
   local names = {"stalker", "isg", "killer", "dolg", "army"}
   local random = math.random
@@ -453,6 +453,11 @@ local function arrive(who) -- accepts the task and comes to the entrance
   math.random = random
   assert(count("^wotm_defend") == 0, "nobody is left from the last raid")
   assert(count("guards") == 3, "every post has guards again")
+  local taken = {}
+  for sec, s in pairs(squads) do if sec:find("guards") then
+    local group = s.npcs[1].object.group
+    assert(not taken[group], "a new pair does not join another post's"); taken[group] = true
+  end end
   actor_pos = gate; raid()
   assert(hud == "st_wotm_defend_coming" and text() == "st_wotm_defend_defend" and not surge(), "a warning, and no emission")
   raid()
@@ -478,7 +483,9 @@ for _, who in ipairs({"dolg", "stalker", "isg", "killer", "army"}) do
         assert(m.object.rank == rank_of[kind], sec .. " has its rank")
         assert(loadouts:find("\n" .. sec .. " = " .. who .. "_" .. kind .. "\n"), sec .. " has the guns of its faction and rank")
         assert(field(sec, "custom_data") == "scripts\\wotm_raid_army.ltx", sec .. " comes for the player")
-        assert(ini:match("%[" .. sec .. "%]:sim_default_(%a+)_") == ({dolg = "duty", army = "military"})[who] or ini:match("%[" .. sec .. "%]:sim_default_(%a+)_") == who, sec .. " looks like one")
+        local look = sec
+        repeat look = ini:match("%[" .. look .. "%]:([%w_]+)") until look:find("^sim_default_")
+        assert(look:match("^sim_default_(%a+)_") == (({dolg = "duty", army = "military"})[who] or who), sec .. " looks like one")
       end
     end
     for kind, n in pairs(want) do assert(kinds[kind] == n, "wave " .. wave .. ": " .. n .. " " .. kind) end
@@ -500,6 +507,7 @@ local function lost() return 450 - goodwill.monolith end
 env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(c == "monolith" and not gain) end
 arrive("killer")
 now = now + 61000; raid()
+army = -900
 for i = 1, 4 do for n = 1, i == 4 and 2 or 4 do squads["wotm_defend_killer_1_" .. i].npcs[n].object.dead = true end end
 raid() -- 2 left: wave 2 is counting down
 actor_pos = vec(gate.x, gate.y, gate.z - 210); raid()
@@ -507,12 +515,17 @@ assert(hud == "st_wotm_defend_leaving", "a warning first")
 now = now + 31000
 assert(raid() == "fail" and health == 1 and hud == "st_wotm_defend_deserted", "leaving loses the raid and does not kill")
 effects("on_fail")
-assert(lost() == 200 and surge(), "it costs 200 goodwill, and emissions are back")
+assert(lost() == 200 and army == -300 and surge(), "it costs 200 goodwill with the Monolith, none with the attackers, and emissions are back")
 arrive("killer") -- the survivors of the lost raid are gone, and the minute starts again
 now = now + 59000; raid()
 assert(count("^wotm_defend") == 0 and hud == "st_wotm_defend_coming", "a full minute again")
-effects("on_init"); effects("on_fail")
-assert(lost() == 200, "cancelling before it starts is free")
+effects("on_fail")
+assert(lost() == 400, "cancelling during the raid costs the same as leaving it")
+effects("on_fail")
+assert(lost() == 400, "cancelling before it starts is free")
+info.wotm_defend_started, info.wotm_defend_won = true, true
+effects("on_fail")
+assert(lost() == 400, "and so is cancelling after the win")
 raid = function() return raid_functor(raid_task) end
 squads = factory
 

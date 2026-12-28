@@ -49,6 +49,5 @@ task_complete_descr = st_wotm_defend_finish
 stage_complete = 1
 target_functor = wotm_defend_target
 status_functor = wotm_defend_step
-on_init = %-wotm_defend_guards_placed -wotm_defend_started -wotm_defend_wave_1 -wotm_defend_wave_2 -wotm_defend_wave_3 -wotm_defend_won -wotm_defend_lost%
 on_complete = %=wotm_finish_defence%
-on_fail = %=wotm_lose_defence +wotm_defend_lost%
+on_fail = %=wotm_lose_defence%
