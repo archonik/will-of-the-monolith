@@ -443,7 +443,7 @@ local LAB_EXITS = {
 	{ "wotm_lab_exit2", -117.0263, 21.5630, -31.1075, 204, 3808 },
 }
 local LAB_DATA = { "wotm_lab_data", -39.6926, 19.1839, 8.2964, 2812, 3792 }
-local POST_RADIUS, POST_LEASH = 25, 10
+local POST_RADIUS, POST_LEASH, ALARM_TIME = 25, 10, 30000
 local lab_posts = {}
 for _, marks in ipairs({ LAB_GUARDS, LAB_EXITS }) do
 	for _, m in ipairs(marks) do lab_posts[m[1]] = vector():set(m[2], m[3], m[4]) end
@@ -461,15 +461,25 @@ local function clear_mutants() -- from an earlier visit, or wandered in
 	for id = 1, 65534 do
 		local obj = alife_object(id)
 		if obj and (IsMonster(obj) or IsStalker(obj) and obj:community() == "zombied")
-			and graph:vertex(obj.m_game_vertex_id):level_id() == here then alife_release(obj) end
+			and graph:vertex(obj.m_game_vertex_id):level_id() == here and not alife_release(obj) then
+			alife():release(obj, true) -- alife_release does nothing for a mutant without a squad
+		end
 	end
 end
 
--- A guard fights whom he sees. Anyone else he ignores once they are far from his post, or he is
+local hit_at = {} -- when each squad was last hit
+local function squad_hit(squad)
+	if squad then hit_at[squad:section_name()] = time_global() end
+end
+
+-- A guard fights whom he sees, and anyone while his squad is under fire. Others he ignores once they are far from his
+-- post, or he is
 local function keeps_post(enemy, npc)
 	local squad = get_object_squad(npc)
-	local post = squad and lab_posts[squad:section_name()]
-	return post ~= nil and not npc:see(enemy)
+	local name = squad and squad:section_name()
+	local post = lab_posts[name]
+	if not post or hit_at[name] and time_global() - hit_at[name] < ALARM_TIME then return false end
+	return not npc:see(enemy)
 		and (enemy:position():distance_to(post) > POST_RADIUS or npc:position():distance_to(post) > POST_LEASH)
 end
 
@@ -578,6 +588,8 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_before_hit", function() last_damage = time_global() end)
 	RegisterScriptCallback("on_before_surge", no_surge)
 	RegisterScriptCallback("on_try_respawn", no_mutants)
+	RegisterScriptCallback("npc_on_hit_callback", function(npc) squad_hit(get_object_squad(npc)) end)
+	RegisterScriptCallback("squad_on_npc_death", squad_hit) -- for a kill in one shot, when the guard may be out of his squad already
 	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)

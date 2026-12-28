@@ -592,13 +592,15 @@ local lab = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
 env.SIMBOARD.smarts_by_names.x162_st_snork = {id = "x16"}
 local zone, gone = { -- what an earlier visit left behind: id, kind, level
-  [3] = {monster = true, m_game_vertex_id = "l08u_brainlab"}, [4] = {comm = "zombied", m_game_vertex_id = "l08u_brainlab"},
+  [3] = {monster = true, m_game_vertex_id = "l08u_brainlab"}, [4] = {comm = "zombied", group_id = 9, m_game_vertex_id = "l08u_brainlab"},
   [5] = {comm = "stalker", m_game_vertex_id = "l08u_brainlab"}, [6] = {monster = true, m_game_vertex_id = "yantar"}, [7] = {m_game_vertex_id = "l08u_brainlab"},
 }, {}
 for id, o in pairs(zone) do o.id = id; o.community = function() return o.comm end end
 local squad_object, release = env.alife_object, env.alife_release
 env.alife_object = function(id) return zone[id] end
-env.alife_release = function(o) gone[o.id] = true end
+env.alife_release = function(o) if o.group_id then gone[o.id] = true end return o.group_id ~= nil end -- like GAMMA's
+local sim = env.alife
+env.alife = function() return {release = function(_, o, now) assert(now and not o.group_id, "a squad member leaves through his squad"); gone[o.id] = true end} end
 env.IsMonster = function(o) return o.monster end
 env.IsStalker = function(o) return o.comm ~= nil end
 env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return v end} end} end
@@ -612,7 +614,7 @@ level_name = "l08u_brainlab"
 lab() lab() lab()
 assert(looks == "monolith" and hud == "st_wotm_no_disguise", "but not for walking past the guards")
 assert(gone[3] and gone[4] and not gone[5] and not gone[6] and not gone[7], "X-16's mutants and zombies are gone, and nothing else")
-env.alife_object, env.alife_release = squad_object, release
+env.alife_object, env.alife_release, env.alife = squad_object, release, sim
 assert(item_at.wotm_lab_data and target() == "wotm_lab_data", "the case lies there")
 local posts, lab_groups, placed = read("configs/scripts/wotm_lab.ltx"), {}, 0
 local lab_ranks = {trainee = {4000, 5999}, experienced = ranks.wotm_raid_experienced, veteran = ranks.wotm_raid_veteran, master = ranks.wotm_raid_master, legend = ranks.wotm_raid_legend}
@@ -656,7 +658,15 @@ assert(ignores("wotm_lab_merc1", 30, 0, false), "shots elsewhere call nobody awa
 assert(not ignores("wotm_lab_merc1", 20, 0, false), "but near his post a guard goes looking")
 assert(ignores("wotm_lab_merc1", 20, 13, false), "not down the shaft, though")
 assert(not ignores("wotm_lab_merc1", 60, 13, true), "whoever he sees, he fights")
+for _, hit in ipairs({"npc_on_hit_callback", "squad_on_npc_death"}) do
+  now = now + 60000
+  callbacks[hit](squads.wotm_lab_merc1)
+  assert(not ignores("wotm_lab_merc1", 60, 0, false) and ignores("wotm_lab_merc3", 60, 0, false), "who shoots a guard from the dark has his squad after him, and nobody else")
+  now = now + 31000
+  assert(ignores("wotm_lab_merc1", 60, 0, false), "until they lose him")
+end
 env.get_object_squad = function() end
+callbacks.npc_on_hit_callback({})
 assert(not env.xr_conditions.wotm_keeps_post({}, {}), "everybody else in the Zone is GAMMA's")
 
 assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")

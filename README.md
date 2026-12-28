@@ -108,7 +108,7 @@ they were marked in game:
 | `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
 
 A guard fights whom he sees, wherever that leads. He does not go after anyone else who is more than 25 m from his post, nor once
-he is more than 10 m from it himself. Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes
+he is more than 10 m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes
 off there. The Prophet pays 30,000 RU, the Tactical Kit (`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12
 if the player carries none; the survivors disappear and X-16's smart terrains bring mutants again.
 
