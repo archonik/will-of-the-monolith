@@ -214,6 +214,12 @@ local function attacker(raid)
 	return raid == RAID and "army" or load_var(db.actor, "wotm_defend_faction", "army")
 end
 
+local function strip_disguise() -- the outfit stays on; unlike being caught, it costs no goodwill
+	if not gameplay_disguise.is_actor_disguised() then return end
+	gameplay_disguise.set_comm(gameplay_disguise.get_default_comm())
+	actor_menu.set_msg(1, game.translate_string("st_wotm_no_disguise"), 10)
+end
+
 local function forgive(raid) -- kills in a raid cost no goodwill
 	relation_registry.set_community_goodwill(attacker(raid), 0, load_var(db.actor, raid.name .. "_goodwill", 0))
 end
@@ -294,6 +300,7 @@ local function raid_step(raid, tsk)
 		return "fail"
 	end
 	if level.name() ~= CNPP then return end
+	strip_disguise()
 
 	local wave, alive = 0, 0
 	while has_alife_info(name .. "_wave_" .. wave + 1) do wave = wave + 1 end
@@ -454,6 +461,7 @@ end
 local function lab_step()
 	if monolith_only() then return "fail" end
 	if level.name() ~= X16 then return end
+	strip_disguise()
 	if not has_alife_info("wotm_lab_ready") then
 		clear_mutants()
 		place_squads(LAB_GUARDS)

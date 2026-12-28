@@ -12,7 +12,7 @@ Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 
 | Place | On arrival | Later |
 |---|---|---|
 | Brain Scorcher bunker (`l10u_bunker`) | 26 Monolith fighters (`bun_spawn_monolith_ambush.ltx`), 3 bloodsuckers (`bun_krovosos_nest_squad`) | |
-| X-16 today | 10 mutants (`labx16\x16_spawner.ltx`) | 11 mutants behind room triggers, 6 at the switches, and squads from the lab's four smart terrains (see "Staying put") |
+| X-16 today | 11 mutants (`labx16\x16_spawner.ltx`, from G.A.M.M.A. Miracle Machine Remake) | 11 mutants behind room triggers, 6 at the switches, and squads from the lab's four smart terrains (see "Staying put") |
 
 - 1.5 times the 26 fighters is 39
 - The 6 mutants at the switches never come for a Monolith player: their switches count as off from the start
@@ -27,7 +27,7 @@ Proposal: about 14 ecologists and 26 mercenaries spread over the lab's floors, a
 - **An earlier visit**: mutants that already appeared are in the save, so the DLTX file does not remove them
 - **Spots**: the lab's own patrol paths give 44 spots at least 5 m apart. If the squads bunch up, they need hand-placed spots
 - **Staying put**: X-16's smart terrains (`x162_st_burer`, `x162_st_gigant`, `x162_st_poltergeist`, `x162_st_snork`) wake up once `yan_kill_brain_done` is set. A Monolith player starts without it but gets it on entering the Yantar tunnel (`yantar_tunnel_start.ltx`). From then on they spawn 2, 1, 2 and 3 squads, mostly mutants, so the quest has to hold them back too. Check in game that our own squads stay where they are put
-- **Disguise**: X-16's psi field (`yantar_psi_radiotion_75.ltx`) spares the player while they look like Monolith. In another faction's outfit it can kill without a psi helmet
+- **Disguise**: X-16's psi field (`yantar_psi_radiotion_75.ltx`) spares the player while they look like Monolith. In a mercenary's outfit it killed the user within seconds (2026-12-28), although a Monolith starts with the machine off: unlike the fields outside in Yantar, it never asks for `yan_labx16_switcher_primary_off`. Ours adds that (`mod_yantar_psi_radiotion_75_wotm.ltx`)
 
 ## Precedents
 
@@ -102,6 +102,7 @@ GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not 
 - All of X-16's mutants go while the quest is open, and the unlock is for Monolith players only (2026-12-27)
 - Who stands where, the pay, the Psy-block and what happens to survivors: see the design (2026-12-28). A player without the raid's rifle gets another plain one with the kit
 - The ecologists are `sim_default_ecolog_01`, the only ones who all wear the scientists' suits. Mercenaries and ecologists are neutral to each other (`game_relations.ltx`)
+- A disguise is stripped in X-16 while the quest is open, and in the CNPP raids from the announcement to the end (user, 2026-12-28)
 - The smart terrains are held back through the callback `on_try_respawn`, so their files stay GAMMA's
 
 ## Open

@@ -123,6 +123,9 @@
 	<string id="st_wotm_prophet_lab_data_1">
 		<text>The Monolith sees clearly now. Take this money and this kit. It fits the rifle you were given. (Placeholder: quest 3 is complete, quest 4 is not built yet.)</text>
 	</string>
+	<string id="st_wotm_no_disguise">
+		<text>The Monolith's voice is too strong here. You cannot hide what you are.</text>
+	</string>
 	<string id="st_wotm_lab_quest_name">
 		<text>Calibration</text>
 	</string>

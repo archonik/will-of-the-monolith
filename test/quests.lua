@@ -290,6 +290,8 @@ env.get_story_se_object = function(sec) return squads[sec] end
 env.get_story_object_id = function(sec) return (sec == "wotm_prophet" or sec == "lider_monolith_haron" or squads[sec]) and sec end
 env.SIMBOARD.smarts_by_names.aes_smart_terrain_monolit_blockpost4 = {id = "gate"}
 env.db.actor.set_health_ex = function(_, h) health = h end
+local looks = "monolith"
+env.gameplay_disguise = {is_actor_disguised = function() return looks ~= "monolith" end, get_default_comm = function() return "monolith" end, set_comm = function(c) looks = c end}
 
 info.wotm_regenerator_done = nil
 assert(not offered("wotm_prophet_raid"), "quest 1 comes first")
@@ -329,10 +331,14 @@ end
 actor_pos = nil
 for x in read("scripts/wotm_quests.script"):gmatch("local GATE = vector%(%):set%(([^)]+)%)") do local a, b, c = x:match("(%S+), (%S+), (%S+)"); actor_pos = vec(tonumber(a), tonumber(b), tonumber(c)) end
 local gate = actor_pos
-storm_running = true; raid()
+looks, storm_running = "army", true; raid()
+assert(looks == "army", "a disguise holds until the attack is announced")
 assert(not info.wotm_raid_started, "a storm that is already on ends first")
 storm_running = false; raid()
 assert(count("_%d_%d") == 0 and hud == "st_wotm_raid_coming" and text() == "st_wotm_raid_quest_defend" and not surge(), "a warning first, and no emission from now on")
+
+raid()
+assert(looks == "monolith" and hud == "st_wotm_no_disguise", "then nobody can pass for a soldier")
 
 local ranks = {wotm_raid_experienced = {6000, 9999}, wotm_raid_veteran = {16000, 23999}, wotm_raid_master = {35000, 49999}, wotm_raid_legend = {50000, 1e9}} -- GAMMA's ladder
 local expected = {{wotm_raid_experienced = 16}, {wotm_raid_veteran = 16}, {wotm_raid_master = 4, wotm_raid_veteran = 12}, {wotm_raid_legend = 4, wotm_raid_master = 12}}
@@ -579,6 +585,8 @@ local spawner = read("configs/scripts/labx16/mod_x16_spawner_wotm.ltx")
 assert(spawner:find("\nactive = {+wotm_lab_given -wotm_lab_done -wotm_left_monolith} sr_idle@wotm, sr_idle@spawner\n", 1, true), "GAMMA's own spawner comes back after the quest")
 assert(select(2, spawner:gsub("=spawn_object", "")) == 1 and spawner:find("main_story_3_lab_x16_documents:x16_ghost_deadway:0", 1, true), "it leaves only the documents of GAMMA's story")
 
+assert(read("configs/scripts/labx16/mod_yantar_psi_radiotion_75_wotm.ltx"):find("\nactive = {+yan_labx16_switcher_primary_off} sr_idle@nil, sr_idle@check_story\n", 1, true), "no deadly psi field while the machine is off")
+
 open("wotm_lab_quest")
 local lab = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
@@ -598,8 +606,11 @@ env.db.actor.game_vertex_id = function() return level_name end
 
 level_name = "yantar"
 assert(lab() == nil and not next(squads) and not next(gone) and target() == "x16" and text() == "st_wotm_lab_quest_search", "nothing happens before X-16, the marker leads there")
+looks = "killer"; lab()
+assert(looks == "killer", "a disguise is good for the way to X-16")
 level_name = "l08u_brainlab"
 lab() lab() lab()
+assert(looks == "monolith" and hud == "st_wotm_no_disguise", "but not for walking past the guards")
 assert(gone[3] and gone[4] and not gone[5] and not gone[6] and not gone[7], "X-16's mutants and zombies are gone, and nothing else")
 env.alife_object, env.alife_release = squad_object, release
 assert(item_at.wotm_lab_data and target() == "wotm_lab_data", "the case lies there")
