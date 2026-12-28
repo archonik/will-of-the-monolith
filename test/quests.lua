@@ -1022,6 +1022,10 @@ online.wotm_impostor.at = here
 assert(not offered("wotm_prophet_captain_planted"), "nothing to report yet")
 talk("wotm_kuznetsov_guide")
 assert(not offered("wotm_kuznetsov_guide") and not offered("wotm_kuznetsov_soldier"), "once")
+assert(info.wotm_captain_guide, "Kuznetsov remembers a guide, who can't live to the end of the quest line")
+info.wotm_captain_planted, info.wotm_captain_guide, looks = nil, nil, "army"
+talk("wotm_kuznetsov_soldier")
+assert(info.wotm_captain_planted and not info.wotm_captain_guide, "a soldier can")
 assert(target() == "wotm_prophet" and text() == "st_wotm_captain_quest_return", "the marker leads to the Prophet")
 talking = true
 captain_step()

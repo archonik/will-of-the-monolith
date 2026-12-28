@@ -274,6 +274,8 @@
 			<phrase id="3">
 				<text>st_wotm_kuznetsov_captain_3</text>
 				<give_info>wotm_captain_planted</give_info>
+				<!-- for quest 7: as a guide the player is a witness and dies at the end, as a soldier they live -->
+				<give_info>wotm_captain_guide</give_info>
 			</phrase>
 		</phrase_list>
 	</dialog>
