@@ -61,7 +61,7 @@ soldiers run to the player and fight every enemy they see on the way:
 Every wave is four squads of four, one at each of four spots in a half circle 125 to 230 m around the entrance. Three
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
 there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 200 m from the entrance, or to another
-level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid,
+level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid, a disguise comes off,
 and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the older AK-12
 (`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
 
@@ -89,6 +89,30 @@ work, and again 5 days after the last one ended. It runs like quest 2, with thes
 - Charon pays 40,000 RU, 2 army medkits and Ibuprofen, and no goodwill
 
 Played in game on 2026-12-28 against loners: once left and lost, once from the task board to the payment.
+
+## Quest 3: Calibration
+
+The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them a Psy-block.
+46 people guard it, mercenaries and ecologists in scientists' suits. The squads stand where they were marked in game:
+
+| Squad | Where | Who |
+|---|---|---|
+| `merc1` | the top | 4 legends |
+| `merc2` | the old elevator | 4 veterans |
+| `merc3` to `merc5` | the way down | 2 masters and 2 veterans each |
+| `merc6` | the way in to the ecologists | 2 legends |
+| `eco1` to `eco4` | the hall with the brain | 2 each: a trainee, experienced or veteran mix |
+| `eco5` | the control center, with the case | 1 master, 3 experienced |
+| `merc7`, `merc8` | the way on to the exit to Yantar | 2 legends each |
+| `exit1`, once the case is taken | the way back, in the room with the toilets | 1 legend, 3 masters |
+| `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
+
+Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays
+30,000 RU, the Tactical Kit (`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12 if the player carries none; the
+survivors disappear and the mutants may return.
+
+GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the machine
+(`mod_yantar_psi_radiotion_75_wotm.ltx`). Not played in game yet.
 
 ## Regenerator recipes
 

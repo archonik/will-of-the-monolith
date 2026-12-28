@@ -1,43 +1,52 @@
 ; Quest 3: each squad in X-16 holds the spot marked for it; the leader stands on it, the rest around him
 [logic]
-active = {=check_squad_name(wotm_lab_merc1)} beh@merc1, {=check_squad_name(wotm_lab_merc2)} beh@merc2, {=check_squad_name(wotm_lab_merc3)} beh@merc3, {=check_squad_name(wotm_lab_merc4)} beh@merc4, {=check_squad_name(wotm_lab_merc5)} beh@merc5, {=check_squad_name(wotm_lab_merc6)} beh@merc6, {=check_squad_name(wotm_lab_eco1)} beh@eco1, {=check_squad_name(wotm_lab_eco2)} beh@eco2, {=check_squad_name(wotm_lab_eco3)} beh@eco3, {=check_squad_name(wotm_lab_eco4)} beh@eco4, {=check_squad_name(wotm_lab_exit1)} beh@exit1, beh@exit2
+active = {=check_squad_name(wotm_lab_merc1)} beh@merc1, {=check_squad_name(wotm_lab_merc2)} beh@merc2, {=check_squad_name(wotm_lab_merc3)} beh@merc3, {=check_squad_name(wotm_lab_merc4)} beh@merc4, {=check_squad_name(wotm_lab_merc5)} beh@merc5, {=check_squad_name(wotm_lab_merc6)} beh@merc6, {=check_squad_name(wotm_lab_merc7)} beh@merc7, {=check_squad_name(wotm_lab_merc8)} beh@merc8, {=check_squad_name(wotm_lab_eco1)} beh@eco1, {=check_squad_name(wotm_lab_eco2)} beh@eco2, {=check_squad_name(wotm_lab_eco3)} beh@eco3, {=check_squad_name(wotm_lab_eco4)} beh@eco4, {=check_squad_name(wotm_lab_eco5)} beh@eco5, {=check_squad_name(wotm_lab_exit1)} beh@exit1, beh@exit2
 
 [beh@base]
 target = {!is_squad_commander} commander, waypoint
 walk_dist = 500
 
 [beh@merc1]:beh@base
-pt1 = 600000,guard | pos:1.5000,-0.2500,0.1250 look:2.1000,-0.2500,0.9250
+pt1 = 600000,guard | pos:130.7577,30.6466,-17.5932 look:130.1275,30.6466,-16.8168
 
 [beh@merc2]:beh@base
-pt1 = 600000,guard | pos:11.5000,-1.2500,7.1250 look:12.1000,-1.2500,7.9250
+pt1 = 600000,guard | pos:101.4700,5.5661,-15.9958 look:100.4703,5.5661,-16.0222
 
 [beh@merc3]:beh@base
-pt1 = 600000,guard | pos:21.5000,-2.2500,14.1250 look:22.1000,-2.2500,14.9250
+pt1 = 600000,guard | pos:34.0633,5.5844,-2.6863 look:34.7645,5.5844,-1.9733
 
 [beh@merc4]:beh@base
-pt1 = 600000,guard | pos:31.5000,-3.2500,21.1250 look:32.1000,-3.2500,21.9250
+pt1 = 600000,guard | pos:40.6773,5.5763,15.2566 look:40.9185,5.5763,14.2861
 
 [beh@merc5]:beh@base
-pt1 = 600000,guard | pos:41.5000,-4.2500,28.1250 look:42.1000,-4.2500,28.9250
+pt1 = 600000,guard | pos:-8.6710,3.3417,15.4319 look:-8.4006,3.3417,14.4691
 
 [beh@merc6]:beh@base
-pt1 = 600000,guard | pos:51.5000,-5.2500,35.1250 look:52.1000,-5.2500,35.9250
+pt1 = 600000,guard | pos:-15.3202,0.6818,-12.0991 look:-14.3202,0.6818,-12.0865
+
+[beh@merc7]:beh@base
+pt1 = 600000,guard | pos:-80.4338,21.5758,-13.0929 look:-81.4319,21.5758,-13.1546
+
+[beh@merc8]:beh@base
+pt1 = 600000,guard | pos:-90.7957,21.5753,-28.0393 look:-90.8468,21.5753,-27.0406
 
 [beh@eco1]:beh@base
-pt1 = 600000,guard | pos:61.5000,-6.2500,42.1250 look:62.1000,-6.2500,42.9250
+pt1 = 600000,guard | pos:-34.9514,-4.1207,-11.5233 look:-35.9461,-4.1207,-11.6256
 
 [beh@eco2]:beh@base
-pt1 = 600000,guard | pos:71.5000,-7.2500,49.1250 look:72.1000,-7.2500,49.9250
+pt1 = 600000,guard | pos:-45.9691,3.4666,-20.5046 look:-45.7847,3.4666,-19.5217
 
 [beh@eco3]:beh@base
-pt1 = 600000,guard | pos:81.5000,-8.2500,56.1250 look:82.1000,-8.2500,56.9250
+pt1 = 600000,guard | pos:-42.5644,11.5633,3.7555 look:-42.6149,11.5633,2.7568
 
 [beh@eco4]:beh@base
-pt1 = 600000,guard | pos:91.5000,-9.2500,63.1250 look:92.1000,-9.2500,63.9250
+pt1 = 600000,guard | pos:-59.1869,11.5642,-17.8666 look:-60.1676,11.5642,-17.6707
+
+[beh@eco5]:beh@base
+pt1 = 600000,guard | pos:-44.5836,19.1817,6.2770 look:-44.6883,19.1817,5.2825
 
 [beh@exit1]:beh@base
-pt1 = 600000,guard | pos:101.5000,-10.2500,70.1250 look:102.1000,-10.2500,70.9250
+pt1 = 600000,guard | pos:82.5052,5.5711,-13.1464 look:81.5053,5.5711,-13.1304
 
 [beh@exit2]:beh@base
-pt1 = 600000,guard | pos:111.5000,-11.2500,77.1250 look:112.1000,-11.2500,77.9250
+pt1 = 600000,guard | pos:-117.0263,21.5630,-31.1075 look:-117.9875,21.5630,-30.8319

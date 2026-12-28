@@ -614,40 +614,40 @@ assert(looks == "monolith" and hud == "st_wotm_no_disguise", "but not for walkin
 assert(gone[3] and gone[4] and not gone[5] and not gone[6] and not gone[7], "X-16's mutants and zombies are gone, and nothing else")
 env.alife_object, env.alife_release = squad_object, release
 assert(item_at.wotm_lab_data and target() == "wotm_lab_data", "the case lies there")
-local kinds = {
-  legends = {wotm_lab_legend = 1, wotm_lab_master = 3}, masters = {wotm_lab_master = 1, wotm_lab_veteran = 3},
-  veterans = {wotm_lab_veteran = 4}, ecologists = {wotm_lab_ecolog_veteran = 2, wotm_lab_ecolog_experienced = 2},
-}
 local posts, lab_groups, placed = read("configs/scripts/wotm_lab.ltx"), {}, 0
-local function holds(sec, kind) -- a squad of this kind stands guard where it was marked
-  local s, n = assert(squads["wotm_lab_" .. sec], sec .. " is there"), {}
+local lab_ranks = {trainee = {4000, 5999}, experienced = ranks.wotm_raid_experienced, veteran = ranks.wotm_raid_veteran, master = ranks.wotm_raid_master, legend = ranks.wotm_raid_legend}
+local function holds(sec, fighters) -- these fighters stand guard where the user marked them
+  local s, who = assert(squads["wotm_lab_" .. sec], sec .. " is there"), {}
   placed = placed + 1
-  for _, m in ipairs(s.npcs) do
+  for i, m in ipairs(s.npcs) do
     local npc = m.object.section
-    n[npc] = (n[npc] or 0) + 1
+    local rank = npc:match("_(%a+)$")
+    who[i] = rank
     assert(not lab_groups[m.object.group] or lab_groups[m.object.group] == sec, sec .. " follows its own leader")
     lab_groups[m.object.group] = sec
     assert(field(npc, "custom_data") == "scripts\\wotm_lab.ltx", npc .. " knows its post")
-    local rank = npc:match("_(%a+)$")
-    local ladder = ranks["wotm_raid_" .. rank]
-    assert(m.object.rank >= ladder[1] and m.object.rank <= ladder[2], npc .. " has its rank")
+    assert(m.object.rank >= lab_ranks[rank][1] and m.object.rank <= lab_ranks[rank][2], npc .. " has its rank")
     assert(loadouts:find("\n" .. npc .. " = " .. (npc:find("ecolog") and "ecolog_" or "killer_") .. rank .. "\n", 1, true), npc .. " has the guns of its rank")
+    assert((npc:find("ecolog") ~= nil) == (sec:find("eco") ~= nil), npc .. " is in the right squad")
   end
-  for npc, many in pairs(kinds[kind]) do assert(n[npc] == many, sec .. ": " .. many .. " " .. npc) end
+  assert(table.concat(who, " ") == fighters, sec .. " is " .. fighters)
   assert(field("wotm_lab_" .. sec, "story_id") == "wotm_lab_" .. sec, sec .. " is safe from the despawner")
-  assert(#s.npcs == 4 and field("wotm_lab_" .. sec, "faction") == (kind == "ecologists" and "ecolog" or "killer"), sec .. " is a squad of 4")
+  assert(field("wotm_lab_" .. sec, "faction") == (sec:find("eco") and "ecolog" or "killer"), sec .. " has its faction")
   assert(posts:find("{=check_squad_name(wotm_lab_" .. sec .. ")} beh@" .. sec, 1, true) or posts:find(", beh@" .. sec .. "\n", 1, true), sec .. " has a post")
   local x, y, z = posts:match("%[beh@" .. sec .. "%]:beh@base\npt1 = 600000,guard | pos:(%S-),(%S-),(%S+) look:")
   assert(tonumber(x) == s.pos.x and tonumber(y) == s.pos.y and tonumber(z) == s.pos.z, sec .. " stays where it appears")
 end
-holds("merc1", "legends") holds("merc2", "veterans") holds("merc3", "masters") holds("merc4", "masters") holds("merc5", "masters") holds("merc6", "legends")
-for n = 1, 4 do holds("eco" .. n, "ecologists") end
+holds("merc1", "legend legend legend legend") holds("merc2", "veteran veteran veteran veteran")
+for _, sec in ipairs({"merc3", "merc4", "merc5"}) do holds(sec, "master master veteran veteran") end
+for _, sec in ipairs({"merc6", "merc7", "merc8"}) do holds(sec, "legend legend") end
+holds("eco1", "experienced trainee") holds("eco2", "veteran experienced") holds("eco3", "veteran trainee") holds("eco4", "veteran experienced")
+holds("eco5", "master experienced experienced experienced")
 assert(count("^wotm_lab_") == placed, "nobody else, and nobody at the exits yet")
 
 assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
 inv.wotm_lab_data = item("wotm_lab_data")
 lab() lab()
-holds("exit1", "legends") holds("exit2", "masters")
+holds("exit1", "legend master master master") holds("exit2", "master veteran veteran veteran")
 assert(count("^wotm_lab_") == placed and target() == "wotm_prophet" and text() == "st_wotm_lab_quest_return", "both ways out are held, and the marker leads to the Prophet")
 inv.wotm_lab_data = nil
 lab()
