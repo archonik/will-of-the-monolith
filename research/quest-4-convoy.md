@@ -38,7 +38,7 @@ Guards have to stand clear of the anomalies, so their spots are marked by hand i
 
 ## The loot
 
-- **Decided** (user, 2026-12-28): the case holds materials for the spy's uniform, so that the captain's fits in quest 5, instead of the design's Gauss rifle parts. It is one locked case like the one of GAMMA's "Drug Runner" task, and it weighs 9.4 kg
+- **Decided** (user, 2026-12-28): the case holds materials for the spy's uniform, so that the captain's fits in quest 5, instead of the design's Gauss rifle parts: the two have different bodies and the spy has to look the part. Quest 4 is the gear-up for planting the spy. It is one locked case like the one of GAMMA's "Drug Runner" task, and it weighs 9.4 kg
 - That case is `drx_sl_quest_item_2`, "Locked Case": 7 kg, 2x2, `dynamics\equipments\quest\safe_container.ogf`. It carries a story id and belongs to that task, so ours is an item of its own with the same model, like X-16's case
 
 ## Open
