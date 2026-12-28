@@ -12,7 +12,7 @@ By the user on 2026-12-28:
 - **Guards**: 4 squads of 1 master and 3 veterans, one more than first agreed, since the user marked four spots. One stays near the truck, the others rush the player once the fight starts
 - **Reinforcements**: 2 squads of 1 legend and 3 masters, once fewer than 3 guards are alive. They come from Agroprom and rush too
 - **Disguise**: not everything has to be a fight. In a proper army disguise the player can steal the cases; any other works by GAMMA's rules until the player takes a case, then they are found out and fired upon. GAMMA lets Duty and ecologists pass, who are neutral to the army
-- **What it changes later**: with the cases taken in disguise quest 5 gets easier; taken by force, the army is on alert and quest 5 has more guards of higher rank. The save tells: `wotm_convoy_alarm` (the player hit a soldier or was found out taking a case) or `wotm_convoy_help` (fewer than 3 guards left) mean force
+- **What it changes later**: with the cases taken in disguise quest 5 gets easier; taken by force, the army is on alert and quest 5 has more guards of higher rank. Force means fewer than 60% of the 16 guards left, not all dead: the player can kill half, grab the cases and run for Cordon. The save tells: `wotm_convoy_alarm` (the player hit a soldier, was hit by one or was found out taking a case), `wotm_convoy_losses` (9 guards or fewer left)
 - **Pay**: 20,000 RU and 200/200 goodwill with the Monolith and Sin. It is a breather
 - **Quest 5**: the spy takes the captain's knowledge, voice and face, not his build, and puts on the uniform made for him during the fade
 

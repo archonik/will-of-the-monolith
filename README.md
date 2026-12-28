@@ -137,11 +137,11 @@ the Vehicle Graveyard:
 | `help1`, `help2`, once fewer than 3 guards are alive | beside the exit to Agroprom | 1 legend, 3 masters each |
 
 `guard1` keeps his post like the guards in X-16. The other three leave theirs and go after the player once the player has
-hit any soldier of the convoy; the help does so right away. Nobody has to be killed: in an army disguise the player can walk
-up and take the cases, as long as GAMMA's suspicion meter allows. Other disguises work as in the rest of GAMMA, which lets
-Duty and ecologists near the army, until the player takes a case: then they are found out and the squads come. Until the
-quest is done, army kills in Garbage cost no goodwill. The Prophet pays 20,000 RU and 200 goodwill with the Monolith and
-Sin, and the survivors disappear; the truck stays.
+hit any soldier of the convoy or been hit by one; the help does so right away. Nobody has to be killed: in an army disguise
+the player can walk up and take the cases, as long as GAMMA's suspicion meter allows. Other disguises work as in the rest of
+GAMMA, which lets Duty and ecologists near the army, until the player takes a case: then they are found out and the squads
+come. Emissions and psi storms spare the convoy's soldiers. Until the quest is done, army kills in Garbage cost no goodwill.
+The Prophet pays 20,000 RU and 200 goodwill with the Monolith and Sin, and the survivors disappear; the truck stays.
 
 The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Its place and
 tilt were tried in game on 2026-12-28; the quest itself has not been played yet.

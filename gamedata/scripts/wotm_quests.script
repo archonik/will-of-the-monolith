@@ -500,8 +500,10 @@ local function clear_mutants() -- from an earlier visit, or wandered in
 end
 
 local hit_at = {} -- when each squad was last hit
-local function squad_hit(squad)
-	if squad then hit_at[squad:section_name()] = time_global() end
+local function squad_hit(squad, by)
+	if not squad then return end
+	hit_at[squad:section_name()] = time_global()
+	if by == db.actor:id() and squad:section_name():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
 
 -- A guard fights whom he sees, and anyone while his squad is under fire. Others he ignores once they are far from his
@@ -560,8 +562,9 @@ function finish_lab()
 	give_info("wotm_lab_done")
 end
 
-local function convoy_attacked(squad, by) -- by the player: the squads that don't stay with the truck go after them
-	if squad and squad:section_name():find("^wotm_convoy_") and by == db.actor:id() then give_info("wotm_convoy_alarm") end
+local function player_hit(hit)
+	last_damage = time_global()
+	if hit.draftsman and hit.draftsman:section():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
 
 local function count_alive(marks)
@@ -586,6 +589,11 @@ local function case_taken(item)
 	give_info("wotm_convoy_alarm")
 end
 
+-- Emissions and psi storms spare them, or the help would come without a fight
+for _, rank in ipairs({ "veteran", "master", "legend" }) do
+	surge_manager_ignore_npc.ignore_npc["wotm_convoy_" .. rank] = true
+end
+
 local army_goodwill -- when the player came to Garbage; the game loads the scripts anew for every level
 
 local function convoy_step()
@@ -598,8 +606,12 @@ local function convoy_step()
 		for _, case in ipairs(CONVOY_CASES) do place_object(case) end
 		place_object(CONVOY_TRUCK).angle = CONVOY_TRUCK_ANGLE
 		give_info("wotm_convoy_ready")
-	elseif not has_alife_info("wotm_convoy_help") and count_alive(CONVOY_GUARDS) < 3 then
-		place_squads(CONVOY_HELP)
+		return
+	end
+	local alive = count_alive(CONVOY_GUARDS)
+	if alive < 10 then give_info("wotm_convoy_losses") end -- under 60% of the 16, for quest 5
+	if alive < 3 and not has_alife_info("wotm_convoy_help") then
+		place_squads(CONVOY_HELP, 2 + #CONVOY_GUARDS)
 		give_info("wotm_convoy_help")
 	end
 end
@@ -691,21 +703,20 @@ function on_game_start()
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
 	RegisterScriptCallback("actor_on_update", regenerator_step)
-	RegisterScriptCallback("actor_on_before_hit", function() last_damage = time_global() end)
+	RegisterScriptCallback("actor_on_before_hit", player_hit)
 	RegisterScriptCallback("on_before_surge", no_surge)
 	RegisterScriptCallback("on_try_respawn", no_mutants)
 	RegisterScriptCallback("npc_on_hit_callback", function(npc, _, _, who)
-		local squad = get_object_squad(npc)
-		squad_hit(squad)
-		convoy_attacked(squad, who and who:id())
+		squad_hit(get_object_squad(npc), who and who:id())
 	end)
 	RegisterScriptCallback("squad_on_npc_death", function(squad, _, killer) -- for a kill in one shot, when the guard may be out of his squad already
-		squad_hit(squad)
-		convoy_attacked(squad, killer and killer.id)
+		squad_hit(squad, killer and killer.id)
 	end)
 	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
-	RegisterScriptCallback("actor_on_item_take", case_taken)
+	RegisterScriptCallback("actor_on_first_update", function() -- not earlier: while a save loads, all the player carries is taken once more
+		RegisterScriptCallback("actor_on_item_take", case_taken)
+	end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)

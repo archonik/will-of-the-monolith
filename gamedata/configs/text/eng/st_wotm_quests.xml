@@ -151,7 +151,7 @@
 		<text>Broken Convoy</text>
 	</string>
 	<string id="st_wotm_convoy_quest_search">
-		<text>Quest 4, step 1 of 2 (placeholder text). Go to the broken-down army truck in Garbage, near the southern exit to Agroprom, and take both cases, one with uniforms and one with armour. You do not have to kill the guards: in an army disguise you can walk up and take them. Anyone else who touches a case is found out. If all of them die, the headquarters in Agroprom sends help.</text>
+		<text>Quest 4, step 1 of 2 (placeholder text). Go to the broken-down army truck in Garbage, near the southern exit to Agroprom, and take both cases, one with uniforms and one with armour. You do not have to kill the guards: in an army disguise you can walk up and take them. Anyone else who touches a case is found out. If too many of them die, the headquarters in Agroprom sends help.</text>
 	</string>
 	<string id="st_wotm_convoy_quest_return">
 		<text>Quest 4, step 2 of 2 (placeholder text). Bring both cases to the Prophet. Complete when you have talked to him.</text>

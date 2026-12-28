@@ -15,6 +15,7 @@ local env = setmetatable({
   task_manager = {get_task_manager = function() return {give_task = function(_, id, giver) table.insert(tasks, id .. "<" .. giver) end} end},
   has_alife_info = function(i) return info[i] or false end,
   RegisterScriptCallback = function() end, task_functor = {}, task_status_functor = {}, xr_effects = {}, xr_conditions = {},
+  surge_manager_ignore_npc = {ignore_npc = {}},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   grok_bo = {invincible_npcs_sections = {}},
 }, {__index = _G})
@@ -104,7 +105,7 @@ env.level = {
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
   assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
-  if not field(sec, "faction") then item_at[sec] = pos; return end
+  if not field(sec, "faction") then item_at[sec] = pos; return pos end
   next_id = next_id + 1
   local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
   function squad:add_new_member_forced(npc, _, v) table.insert(self.npcs, {object = {section = npc, team = 0, squad = 0, id = self.id * 100 + #self.npcs, position = self.pos,
@@ -560,7 +561,7 @@ healed, psy = 0, 0.2
 stay(5)
 assert(near(healed - 5 * 0.06) and near(psy - 0.3), "with campfire-regen: twice its options")
 assert(limbs["health.head"] == 10 and limbs["health.torso"] == 6, "limbs too, up to their maximum")
-healed = 0; callbacks.actor_on_before_hit(); stay(4)
+healed = 0; callbacks.actor_on_before_hit({}); stay(4)
 assert(healed == 0, "no healing within 5 seconds of a hit")
 stay(1); assert(healed > 0, "then it goes on")
 env.db.actor.bleeding, healed = 0.1, 0; stay(20); assert(healed == 0, "bleeding is damage too")
@@ -712,15 +713,11 @@ open("wotm_convoy_quest")
 local convoy = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
 env.SIMBOARD.smarts_by_names.gar_smart_terrain_1_7 = {id = "outpost"}
-local create, truck = env.alife_create, nil
-env.alife_create = function(sec, ...)
-  if sec ~= "wotm_convoy_truck" then return create(sec, ...) end
-  assert(not truck and level_name == "l02_garbage", "one truck, in Garbage"); truck = {}; return truck
-end
 level_name = "l01_escape"
 assert(convoy() == nil and not next(squads) and target() == "outpost" and text() == "st_wotm_convoy_quest_search", "nothing happens before Garbage, the marker leads there")
 level_name = "l02_garbage"
 convoy() convoy() convoy()
+local truck = assert(item_at.wotm_convoy_truck, "the truck is there")
 assert(truck.angle.x < 0 and truck.angle.z > 0, "the truck leans with the ground")
 local items = read("configs/items/items/items_wotm.ltx")
 local bones = items:match("%[wotm_convoy_truck%]:physic_object\n[^%[]-fixed_bones%s*= ([^\n]+)")
@@ -768,6 +765,12 @@ assert(info.wotm_convoy_alarm, "a shot by the player does")
 info.wotm_convoy_alarm = nil
 callbacks.squad_on_npc_death(squads.wotm_convoy_guard2, {}, {id = 0})
 assert(info.wotm_convoy_alarm, "also one that kills")
+info.wotm_convoy_alarm = nil
+callbacks.actor_on_before_hit({draftsman = item("army_sim_veteran")}); callbacks.actor_on_before_hit({})
+assert(not info.wotm_convoy_alarm, "other soldiers and falls are not their fight")
+callbacks.actor_on_before_hit({draftsman = item("wotm_convoy_veteran")})
+assert(info.wotm_convoy_alarm, "whom one of them shoots, all of them hunt")
+for _, rank in ipairs({"veteran", "master", "legend"}) do assert(env.surge_manager_ignore_npc.ignore_npc["wotm_convoy_" .. rank], "no emission kills them, that would call the help") end
 env.get_object_squad = function() end
 
 local exposed
@@ -779,6 +782,8 @@ local function takes(sec, disguise) -- is the player found out, with the guards 
   assert(exposed == (info.wotm_convoy_alarm or false), "whoever is found out has the squads after them")
   return exposed
 end
+assert(not callbacks.actor_on_item_take, "a loading save hands the player all they carry, that is not taking a case")
+callbacks.actor_on_first_update()
 looks = "dolg"; convoy()
 assert(looks == "dolg", "GAMMA's disguises hold on the way to the truck")
 for _, sec in ipairs({"wotm_convoy_uniform", "wotm_convoy_armor"}) do
@@ -793,7 +798,14 @@ level_name, looks = "l02_garbage", "monolith"
 
 army = -510; convoy()
 assert(army == -500, "killing the soldiers costs no goodwill")
-squads.wotm_convoy_guard1, squads.wotm_convoy_guard2, squads.wotm_convoy_guard3 = nil, nil, nil
+squads.wotm_convoy_guard1 = nil
+for i = 1, 2 do squads.wotm_convoy_guard2.npcs[i].object.dead = true end
+convoy()
+assert(not info.wotm_convoy_losses, "10 of 16 left are more than 60%")
+squads.wotm_convoy_guard2.npcs[3].object.dead = true
+convoy()
+assert(info.wotm_convoy_losses and count("help") == 0, "9 are not: quest 5 will know, though nobody comes to help yet")
+squads.wotm_convoy_guard2, squads.wotm_convoy_guard3 = nil, nil
 local last = squads.wotm_convoy_guard4.npcs
 last[1].object.dead = true
 convoy()
@@ -807,6 +819,8 @@ convoy() convoy()
 last[3].object.dead, last[4].object.dead = true, true
 assert(takes("wotm_convoy_armor", "dolg"), "and so does the help")
 looks = "monolith"
+local first, second = squads.wotm_convoy_help1.npcs[1].object.group, squads.wotm_convoy_help2.npcs[1].object.group
+assert(first ~= second and math.min(first, second) > last[1].object.group, "the help shares no engine group with the guards still alive")
 comes("help1", "legend master master master") comes("help2", "legend master master master")
 
 assert(not offered("wotm_prophet_convoy_cases"), "nothing to hand over yet")
@@ -821,13 +835,12 @@ assert(info[quest_done] and money == 20000 and #given == 0 and released.wotm_con
 assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
 assert(count("^wotm_convoy_") == 0, "the survivors are gone")
 assert(not offered("wotm_prophet_convoy_cases"), "paid once")
-assert(info.wotm_convoy_alarm and info.wotm_convoy_help, "quest 5 still sees that it came to a fight")
+assert(info.wotm_convoy_alarm and info.wotm_convoy_losses, "quest 5 still sees that it came to a fight, and how bad")
 inv.wotm_convoy_uniform, inv.wotm_convoy_armor = nil, nil
 for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_convoy_done, info.wotm_left_monolith, faction = nil, true, "stalker"
 assert(convoy() == "fail", "leaving the Monolith fails the quest")
 info.wotm_left_monolith, faction = nil, "monolith"
-env.alife_create = create
 squads = factory
 
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.
