@@ -12,9 +12,7 @@ By the user, 2026-12-27 and 28:
 - **How many**: without any aggression in quest 4 (`wotm_convoy_alarm` not set) 8 escorts, 4 masters and 4 veterans; with any, 16: 4 legends, 8 masters, 4 veterans. The captain comes on top
 - **During the fade** the spy takes over the captain's knowledge, voice and face, but not his build, and puts on the uniform made for him from quest 4's cases
 - **Kuznetsov**: the player takes him to Agroprom in an army, Duty or ecologist disguise; the captain does the talking and disappears after that, he works in the background. The guards of the base are not touched, whatever happened in quest 4. The risk is part of it: gear in top shape, no gun in hand, move with purpose. A blown disguise is not a failure: leave and try again
-- Then report to the Prophet
-
-Proposed, not confirmed: 40,000 RU and 200/200 goodwill.
+- Then report to the Prophet. **Pay**: 30,000 RU and 150/150 goodwill with the Monolith and Sin
 
 ## The spy
 
