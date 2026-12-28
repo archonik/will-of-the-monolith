@@ -663,6 +663,7 @@ assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
 inv.wotm_lab_data = item("wotm_lab_data")
 lab() lab()
 holds("exit1", "legend master master master") holds("exit2", "master veteran veteran veteran")
+assert(ignores("wotm_lab_exit1", 30, 0, false) and ignores("wotm_lab_exit2", 30, 0, false), "they wait at the exits")
 assert(count("^wotm_lab_") == placed and target() == "wotm_prophet" and text() == "st_wotm_lab_quest_return", "both ways out are held, and the marker leads to the Prophet")
 inv.wotm_lab_data = nil
 lab()
