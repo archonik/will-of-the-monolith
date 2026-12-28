@@ -48,6 +48,14 @@ The user wants to keep the 45- and 60-round magazines, or to reuse others (2026-
 - To check in game: the hand during the reload. The animation holds a 30-round magazine; the 45 is 56 mm longer, the 60 is 34 mm longer and 8 mm wider on each side
 - Others in the installed mods, all separate meshes: another 45 (`wpn_mag_5x45_45rnd_black`, fits too), a finer 30 (`ak105_tactical\mag`, 12,850 triangles, Pedritos), the RPK-74M's (`magazine_rpk74m`), a 60 of Gunslinger's (`wpn_mag_5x45_60rnd`) and the RPK-16's 95-round drum, whose place on the gun is not worked out
 
+### Other parts
+
+**Tried** as a picture (`parts.jpg`, `explode.py`), 2026-12-28.
+
+- **M1**: silencer, iron sights, grenade launcher and magazines are meshes of their own. The body is one mesh of 153 loose pieces, which a script can sort: stock, pistol grip, handguard, front sight, muzzle brake, receiver. Each can be painted, left out or replaced alone. This also solves the boxes of the first paint trial
+- **Old rifle and Monolith's Light**: separate are the laser unit (`wpn_anpeq16a`), the foregrip (`wpn_foregrip_zenit_rk_1_diff`), the ACOG and its mount, the red dot with its mount, the silencer, the grenade launcher and the magazines. The laser and the foregrip sit on the M1's rails after moving them only (laser 8 mm down and 56 mm back, still a little over the handguard's end, so further back). Beam and dot have to move with the laser
+- **Building a part in is not the same as taking it off in the game**. The engine shows and hides three bones on one model: `wpn_scope`, `wpn_silencer`, `wpn_launcher`. Silencer and launcher work that way here. Every scope is a mesh of its own too, but GAMMA has a complete rifle model per scope and swaps the whole rifle, which is why there are 31 files. Laser, foregrip, grip and stock are part of the model for good. A second set of models could switch them, at the price of doubling the files; GOAT attaches such parts to rails in the game and has the M1
+
 ## Downloads
 
 From Sketchfab's API and pages, 2026-12-28. A download needs a Sketchfab account.
