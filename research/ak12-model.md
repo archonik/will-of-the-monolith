@@ -1,0 +1,76 @@
+# A better AK-12 for the mod
+
+Research of 2026-12-28 for GAMMA 0.9.5.1. The user asked whether we can use a downloaded model, rebuild the rifle as code, or rework one we have, and wants a Monolith texture and logo on it. **Tried** marks what was run here; nothing has been tried in game.
+
+## Recommendation
+
+**Rework GAMMA's current AK-12 (`wpn_ak12_m1`) with a script**: its shape, animations and scopes stay, our script paints it for the Monolith and puts the logo on. A downloaded model is the second choice, for a shape GAMMA does not have. Drawing a whole rifle as code is not worth it; single parts are.
+
+| Route | Result | What is left to do | Weak spot |
+|---|---|---|---|
+| **1. Rework `wpn_ak12_m1`** | GAMMA's most detailed AK-12, in our colours | Better paint and logo; the texture's name in each scope's model; config sections; moving the rewards over | A public release needs the authors' permission, as today |
+| 2. Rework the old rifle (`wpn_ak12_custom`) | The rifle we have, repainted | Paint and logo only | Coarser, older animations, red dots without 3DSS, no GOAT rails |
+| 3. A downloaded model | Any shape we like | Split it into moving parts, fit it to the hands, sights, scopes, magazine; pack the textures; world model | Most work; nobody states how much |
+| 4. Our own from scratch | Fully ours | All of route 3, plus modelling, unwrapping and painting | Surface painting decides the look, and scripts alone do it poorly |
+
+Routes 1 to 3 run as scripts in headless Blender and Python; the user needs no 3D program.
+
+## Tried: routes 1 and 2
+
+Trial in `research/ak12-model-trial/` (2026-12-28), Blender 5.2.3 from `nix-shell -p blender`, about 2 seconds a picture:
+
+- `toobj.py` turns a game model into an OBJ, `uv.py` works out which point of the gun each texel shows, `paint.py` paints by place on the gun and stamps the logo, `view.py` renders it. All files go in one folder, with the textures next to them
+- `old-and-m1.jpg`: the old rifle and the M1 as the player sees them. `painted.jpg`: the M1 with green receiver, barrel and an emblem
+- **Logo**: the receiver and dust cover share only 3-4% of their texture between left and right, so a logo there is not mirrored. The stock and barrel share 50-100%: whatever is painted there shows on both sides
+- **Still crude**: the green areas are boxes and cut through stock and handguard; the real one has to pick whole parts. The emblem is a placeholder. The game's own logo is 64x64 pixels, too small to copy
+
+| | Old (`wpn_ak12_custom`) | M1 (`wpn_ak12_m1`) |
+|---|---|---|
+| Body | 10,800 triangles, 2 textures of 2048 | 16,600 triangles, texture of 4096 |
+| Magazine | 1,400 triangles | 5,000 triangles |
+| Scopes | 10 magnified ones repaired by us, red dots old | 25, made for 3DSS |
+| GOAT | not adapted | adapted (rails, bare model) |
+| Shape | early AK-12 style | current production AK-12 |
+
+What route 1 needs in the mod:
+
+- 30 model files name the body's texture (31 files, 2-3 MB each). Changing it in GAMMA would repaint everybody's AK-12, so ours need their own copies with another texture name, written by a tool like `tools/ak12.py`
+- Own sections that inherit `wpn_ak12_m1` and its scopes; magazines (Mags Reloaded lists rifles by name); the rewards of quests 2 and 3 and the Tactical Kit then point to them
+- Rifles already in a save keep the old sections, so those have to stay
+
+## Downloads
+
+From Sketchfab's API and pages, 2026-12-28. A download needs a Sketchfab account.
+
+| Model | Triangles | Textures | Licence |
+|---|---|---|---|
+| [The user's link, jotao234](https://sketchfab.com/3d-models/ak-12-3df42c6ddf764978afa1089619409577) | 59,535 | **none**, 2 plain materials | CC BY |
+| [ICEDICE](https://sketchfab.com/3d-models/ak-12-2773c2d8528241488e8e384cd151c41e) | 37,628 | 28, up to 4096, 7 materials | CC BY |
+| [rwroclav](https://sketchfab.com/3d-models/ak-12-f78ad7ae10ad4335b3ad81be3ec15bb0) | 11,845 | 6, 2048 | CC BY |
+| [Revver](https://sketchfab.com/3d-models/ak-12-47b96856872b409d90281ae79b2429f0) | 136,851 | 4, 4096 | CC BY |
+| [Karosio](https://sketchfab.com/3d-models/ak-12-08c9878dbe184ff2bbc2ba597b7a68a0), parts already separate | 29,821 | 4, 2048 | CC BY-NC-SA |
+
+CC BY only asks for credit, so such a rifle could go into a public release. The licence is only as good as the uploader's right to give it: one candidate says it is put together from other people's models, so check where a model comes from first. ICEDICE's is the best start: complete, textured, and a sensible size.
+
+## What the engine needs from a new model (route 3)
+
+- **Export**: the [Blender X-Ray addon](https://github.com/PavelBlend/blender-xray) (2.47.0, 2026-10-19, Blender up to 5.2) reads and writes `.ogf` and `.omf`, and its own tests run it without a window. From a script pass `fmt_version='cscop'` and `files=[...]`; it reports success even when the export failed, so check the file
+- **Size**: 65,536 vertices per material and 64 bones ([engine](https://github.com/themrdemonized/xray-monolith/blob/5bfd2f82bd1f90800c9d40ca5b8e260e83c5cf12/src/Layers/xrRender/FVisual.cpp#L171-L188)). The median first-person gun in this GAMMA has 54,000 triangles, so none of the candidates is too big except Revver's, which is wasteful
+- **Animations** can be an existing rifle's: keep its bones' names, count, order and rest position, and replace only the meshes ([bones are matched by name](https://github.com/themrdemonized/xray-monolith/blob/5bfd2f82bd1f90800c9d40ca5b8e260e83c5cf12/src/xrEngine/SkeletonMotions.cpp#L82-L137)). Magazine, bolt, trigger, selector and muzzle have to sit on the old gun's places, or the hands miss them
+- **Textures**: the installed Atmospherics shaders have a real metal and roughness mode, turned on by `material = 4.5` in a small `.ltx` next to the texture; 695 textures of Retrogue's and Pedrito's guns use it. The download's maps then only need sorting into the channels of `_bump` (normal, height) and `_bump#` (occlusion, roughness, metal). Without Atmospherics such textures look wrong. The direction of the normal map's green channel is unknown and needs a test
+- **World model**: a second, simple model with a collision box on `wpn_body`
+- No guide from a downloaded gun to Anomaly was found, nor any figure for the effort
+
+## As code
+
+- **OpenSCAD**: weakest. No 3D fillets, and no export format carries texture coordinates or smooth shading (tried with a rail segment, build 2026.07.20; [UV export was turned down](https://github.com/openscad/openscad/issues/3324))
+- **[build123d](https://github.com/gumyr/build123d)** (Python): real fillets, and since 0.15.0 (2026-12-18) OBJ with texture coordinates and normals. The best choice for a mount, a rail or a muzzle device of our own
+- **Onshape**: works for parts too, and the user knows it. On the free plan [every document is public and anyone may reuse it](https://www.onshape.com/en/legal/terms-of-use): never import a game or Sketchfab mesh there, not even as a reference
+- **Blender by script** joins it together: bevels, unwrapping, baking and painting
+- No example of a rifle of this quality made in OpenSCAD or CadQuery was found. Artists who model guns in CAD still bevel, unwrap, bake and paint them elsewhere ([example](https://80.lv/articles/making-a-steampunk-machine-gun-in-fusion-360-substance-3d-painter))
+
+## Open
+
+1. Which route; with route 1, does the M1 replace the old rifle in quests 2 and 3, or only the Monolith's Light?
+2. Colours and logo: which parts green, and what the emblem looks like
+3. A first test in game: one repainted M1 without a scope, to see the paint, wear and logo under the game's light
