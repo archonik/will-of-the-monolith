@@ -50,6 +50,7 @@ for key, value in pairs(light) do
     assert(sections.wpn_wotm_ak12_mono_kit_off[key] == value, key .. " is missing with the thermal sight aside")
   end
 end
+assert(light.canted_sights == "", "the folded thermal sight stands before canted sights")
 assert(sections.wpn_wotm_ak12_mono_kit_hud.fire_bone2 == "wpn_body", "the foregrip's bone is hidden under a launcher, so grenades can't start there")
 
 -- The second way to aim leans away from the folded thermal sight, but a scope with a second sight of its own needs its own aim.

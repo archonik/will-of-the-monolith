@@ -185,6 +185,7 @@ Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with it
 | Laser | no | small, on the right, so the iron sights stay free | on top |
 | Foregrip | no | yes | yes; a launcher takes its place |
 | Scope | any | 19 | ACOG, with a thermal sight that 3DSS's magnifier key flips aside |
+| Canted sights (3DSS) | yes | yes | no, the folded thermal sight stands before them |
 | Flashlight | an item | an item | built in, on the right; it shines only with Universal Tactical Light Framework, which GAMMA lacks |
 | Grenade launcher | yes | no | yes |
 | Look | black | green and black, emblem | the camouflage of the Monolith's suits, black furniture, golden emblem |
