@@ -1,6 +1,6 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 to 2 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
--- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate. The game skips a misspelled name silently, so every name is followed to its file.
+-- Plays quests 0 to 3 and the repeat raids against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
+-- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
 local psi_storm_started
@@ -103,7 +103,7 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
+  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return end
   next_id = next_id + 1
   local squad = {id = next_id, pos = pos, lvid = lvid, npcs = {}, at = {}, section_name = function() return sec end}
@@ -560,6 +560,110 @@ stay(1); assert(healed > 0, "then it goes on")
 env.db.actor.bleeding, healed = 0.1, 0; stay(20); assert(healed == 0, "bleeding is damage too")
 env.db.actor.bleeding = 0
 local on = level_name; level_name = "pripyat"; stay(20); assert(healed == 0, "only at the CNPP"); level_name = on
+
+-- Quest 3: Calibration
+info.wotm_raid_done, info.wotm_left_monolith = nil, nil
+assert(not offered("wotm_prophet_lab"), "quest 2 comes first")
+info.wotm_raid_done, squads, given = true, {}, {}
+goodwill.monolith, goodwill.greh, told, money = 0, 0, 0, 0
+env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end
+talk("wotm_prophet_lab")
+assert(tasks[#tasks] == "wotm_lab_quest<wotm_prophet" and not offered("wotm_prophet_lab"), "the Prophet sends the player once")
+assert(#given == 1 and given[1] == "drug_psy_blockade", "with one Psy-block")
+for _, trigger in ipairs({"yan_test_info", "x16_zasada_2", "x16_zasada_3", "x16_zasada_4", "yan_controller_respawn_01", "brain_snork_respawn_01"}) do
+  assert(info[trigger], trigger .. " spawns no more mutants")
+end
+local function respawns(name) local f = {disabled = false}; callbacks.on_try_respawn({name = function() return name end}, f); return not f.disabled end
+assert(not respawns("x162_st_burer") and respawns("yan_smart_terrain_6_4"), "nor do X-16's smart terrains; the rest of the Zone goes on")
+local spawner = read("configs/scripts/labx16/mod_x16_spawner_wotm.ltx")
+assert(spawner:find("\nactive = {+wotm_lab_given -wotm_lab_done -wotm_left_monolith} sr_idle@wotm, sr_idle@spawner\n", 1, true), "GAMMA's own spawner comes back after the quest")
+assert(select(2, spawner:gsub("=spawn_object", "")) == 1 and spawner:find("main_story_3_lab_x16_documents:x16_ghost_deadway:0", 1, true), "it leaves only the documents of GAMMA's story")
+
+open("wotm_lab_quest")
+local lab = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
+target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
+env.SIMBOARD.smarts_by_names.x162_st_snork = {id = "x16"}
+local zone, gone = { -- what an earlier visit left behind: id, kind, level
+  [3] = {monster = true, m_game_vertex_id = "l08u_brainlab"}, [4] = {comm = "zombied", m_game_vertex_id = "l08u_brainlab"},
+  [5] = {comm = "stalker", m_game_vertex_id = "l08u_brainlab"}, [6] = {monster = true, m_game_vertex_id = "yantar"}, [7] = {m_game_vertex_id = "l08u_brainlab"},
+}, {}
+for id, o in pairs(zone) do o.id = id; o.community = function() return o.comm end end
+local squad_object, release = env.alife_object, env.alife_release
+env.alife_object = function(id) return zone[id] end
+env.alife_release = function(o) gone[o.id] = true end
+env.IsMonster = function(o) return o.monster end
+env.IsStalker = function(o) return o.comm ~= nil end
+env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return v end} end} end
+env.db.actor.game_vertex_id = function() return level_name end
+
+level_name = "yantar"
+assert(lab() == nil and not next(squads) and not next(gone) and target() == "x16" and text() == "st_wotm_lab_quest_search", "nothing happens before X-16, the marker leads there")
+level_name = "l08u_brainlab"
+lab() lab() lab()
+assert(gone[3] and gone[4] and not gone[5] and not gone[6] and not gone[7], "X-16's mutants and zombies are gone, and nothing else")
+env.alife_object, env.alife_release = squad_object, release
+assert(item_at.wotm_lab_data and target() == "wotm_lab_data", "the case lies there")
+local kinds = {
+  legends = {wotm_lab_legend = 1, wotm_lab_master = 3}, masters = {wotm_lab_master = 1, wotm_lab_veteran = 3},
+  veterans = {wotm_lab_veteran = 4}, ecologists = {wotm_lab_ecolog_veteran = 2, wotm_lab_ecolog_experienced = 2},
+}
+local posts, lab_groups, placed = read("configs/scripts/wotm_lab.ltx"), {}, 0
+local function holds(sec, kind) -- a squad of this kind stands guard where it was marked
+  local s, n = assert(squads["wotm_lab_" .. sec], sec .. " is there"), {}
+  placed = placed + 1
+  for _, m in ipairs(s.npcs) do
+    local npc = m.object.section
+    n[npc] = (n[npc] or 0) + 1
+    assert(not lab_groups[m.object.group] or lab_groups[m.object.group] == sec, sec .. " follows its own leader")
+    lab_groups[m.object.group] = sec
+    assert(field(npc, "custom_data") == "scripts\\wotm_lab.ltx", npc .. " knows its post")
+    local rank = npc:match("_(%a+)$")
+    local ladder = ranks["wotm_raid_" .. rank]
+    assert(m.object.rank >= ladder[1] and m.object.rank <= ladder[2], npc .. " has its rank")
+    assert(loadouts:find("\n" .. npc .. " = " .. (npc:find("ecolog") and "ecolog_" or "killer_") .. rank .. "\n", 1, true), npc .. " has the guns of its rank")
+  end
+  for npc, many in pairs(kinds[kind]) do assert(n[npc] == many, sec .. ": " .. many .. " " .. npc) end
+  assert(field("wotm_lab_" .. sec, "story_id") == "wotm_lab_" .. sec, sec .. " is safe from the despawner")
+  assert(#s.npcs == 4 and field("wotm_lab_" .. sec, "faction") == (kind == "ecologists" and "ecolog" or "killer"), sec .. " is a squad of 4")
+  assert(posts:find("{=check_squad_name(wotm_lab_" .. sec .. ")} beh@" .. sec, 1, true) or posts:find(", beh@" .. sec .. "\n", 1, true), sec .. " has a post")
+  local x, y, z = posts:match("%[beh@" .. sec .. "%]:beh@base\npt1 = 600000,guard | pos:(%S-),(%S-),(%S+) look:")
+  assert(tonumber(x) == s.pos.x and tonumber(y) == s.pos.y and tonumber(z) == s.pos.z, sec .. " stays where it appears")
+end
+holds("merc1", "legends") holds("merc2", "veterans") holds("merc3", "masters") holds("merc4", "masters") holds("merc5", "masters") holds("merc6", "legends")
+for n = 1, 4 do holds("eco" .. n, "ecologists") end
+assert(count("^wotm_lab_") == placed, "nobody else, and nobody at the exits yet")
+
+assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
+inv.wotm_lab_data = item("wotm_lab_data")
+lab() lab()
+holds("exit1", "legends") holds("exit2", "masters")
+assert(count("^wotm_lab_") == placed and target() == "wotm_prophet" and text() == "st_wotm_lab_quest_return", "both ways out are held, and the marker leads to the Prophet")
+inv.wotm_lab_data = nil
+lab()
+assert(count("^wotm_lab_") == placed and target() == "wotm_lab_data", "a dropped case is marked again and brings nobody new")
+
+level_name, inv.wotm_lab_data, inv.rifle = "pripyat", item("wotm_lab_data"), nil
+assert(not info[quest_done], "still open")
+given, released = {}, {}
+talk("wotm_prophet_lab_data")
+assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "mono_kit wpn_ak12_custom" and released.wotm_lab_data, "30,000 RU, the kit and a rifle for it")
+assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
+assert(count("^wotm_lab_") == 0, "the survivors are gone")
+assert(respawns("x162_st_burer"), "and the mutants may come back")
+for _, rifle in ipairs({"wpn_ak12_custom", "wpn_ak12_custom_acog", "wpn_ak12_custom_mono_kit"}) do
+  info.wotm_lab_done, given, inv.rifle, inv.wotm_lab_data = nil, {}, item(rifle), item("wotm_lab_data")
+  talk("wotm_prophet_lab_data")
+  assert(table.concat(given, " ") == "mono_kit", "no second rifle for a player with " .. rifle)
+end
+inv.rifle, inv.wotm_lab_data = nil, nil
+assert(not offered("wotm_prophet_lab_data"), "paid once")
+for _, d in ipairs({"lab", "lab_data"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+info.wotm_lab_done, info.wotm_left_monolith = nil, true
+assert(respawns("x162_st_burer"), "leaving the Monolith frees X-16 too")
+faction = "stalker"
+assert(lab() == "fail", "and fails the quest")
+info.wotm_left_monolith, faction = nil, "monolith"
+squads = factory
 
 -- Leaving the Monolith fails whatever quest is open, and there is no way back in.
 open("wotm_regenerator_quest")

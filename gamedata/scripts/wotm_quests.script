@@ -135,25 +135,29 @@ function start_plans()
 	task_manager.get_task_manager():give_task("wotm_plans_quest", get_story_object_id("wotm_prophet"))
 end
 
-local function reward(money, items)
-	dialogs.relocate_money(db.actor, money, "in")
+local function give(items)
 	for _, sec in ipairs(items) do
 		alife_create_item(sec, db.actor)
 		news_manager.relocate_item(db.actor, "in", sec, 1)
 	end
 end
 
-local function thanks()
+local function reward(money, items)
+	dialogs.relocate_money(db.actor, money, "in")
+	give(items)
+end
+
+local function thanks(goodwill)
 	for _, faction in ipairs({ "monolith", "greh" }) do -- greh is Sin
 		-- not GAMMA's inc_faction_goodwill_to_actor: that also takes goodwill from a random enemy faction
-		game_relations.change_factions_community_num(faction, db.actor:id(), 150)
+		game_relations.change_factions_community_num(faction, db.actor:id(), goodwill)
 		dialogs_mlr.show_goodwill_change_message(faction, nil, nil, true)
 	end
 end
 
 function finish_plans()
 	reward(30000, { "itm_artefactskit", "wotm_plans_assembly" }) -- the Battery needs the melter, which only ecologists sell
-	thanks()
+	thanks(150)
 	give_info("wotm_plans_done")
 	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
 end
@@ -161,7 +165,7 @@ end
 function finish_regenerator()
 	take_items()
 	reward(20000, { "helm_metro" }) -- "Apocalypse" Helmet
-	thanks()
+	thanks(150)
 	disable_info("wotm_regenerator_active")
 	give_info("wotm_regenerator_done")
 end
@@ -385,7 +389,7 @@ end
 
 function finish_raid()
 	reward(20000, { "wpn_ak12_custom" })
-	thanks()
+	thanks(150)
 	for _ = 1, 6 do alife_create_item("ammo_5.45x39_fmj", db.actor) end -- 15 rounds each
 	news_manager.relocate_item(db.actor, "in", "ammo_5.45x39_fmj", 90)
 	give_info("wotm_raid_done")
@@ -409,6 +413,96 @@ local function lose_defence() -- also when the player cancels the task in the PD
 		dialogs_mlr.show_goodwill_change_message("monolith", nil, nil, false)
 	end
 	clear_defence()
+end
+
+-- Quest 3, X-16. The squads are named after the marks made in game; their posts are in wotm_lab.ltx
+local X16 = "l08u_brainlab"
+local LAB_GUARDS = {
+	{ "wotm_lab_merc1", 1.5000, -0.2500, 0.1250, 1000, 3300 },
+	{ "wotm_lab_merc2", 11.5000, -1.2500, 7.1250, 1001, 3301 },
+	{ "wotm_lab_merc3", 21.5000, -2.2500, 14.1250, 1002, 3302 },
+	{ "wotm_lab_merc4", 31.5000, -3.2500, 21.1250, 1003, 3303 },
+	{ "wotm_lab_merc5", 41.5000, -4.2500, 28.1250, 1004, 3304 },
+	{ "wotm_lab_merc6", 51.5000, -5.2500, 35.1250, 1005, 3305 },
+	{ "wotm_lab_eco1", 61.5000, -6.2500, 42.1250, 1006, 3306 },
+	{ "wotm_lab_eco2", 71.5000, -7.2500, 49.1250, 1007, 3307 },
+	{ "wotm_lab_eco3", 81.5000, -8.2500, 56.1250, 1008, 3308 },
+	{ "wotm_lab_eco4", 91.5000, -9.2500, 63.1250, 1009, 3309 },
+}
+local LAB_EXITS = {
+	{ "wotm_lab_exit1", 101.5000, -10.2500, 70.1250, 1010, 3310 },
+	{ "wotm_lab_exit2", 111.5000, -11.2500, 77.1250, 1011, 3311 },
+}
+local LAB_DATA = { "wotm_lab_data", 121.5000, -12.2500, 84.1250, 1012, 3312 }
+-- X-16's room triggers spawn mutants once each and remember it in these
+local LAB_TRIGGERS = { "yan_test_info", "x16_zasada_2", "x16_zasada_3", "x16_zasada_4", "yan_controller_respawn_01", "brain_snork_respawn_01" }
+
+local function lab_open()
+	return has_alife_info("wotm_lab_given") and not has_alife_info("wotm_lab_done") and not has_alife_info("wotm_left_monolith")
+end
+
+local function clear_mutants() -- from an earlier visit, or wandered in
+	local graph = game_graph()
+	local here = graph:vertex(db.actor:game_vertex_id()):level_id()
+	for id = 1, 65534 do
+		local obj = alife_object(id)
+		if obj and (IsMonster(obj) or IsStalker(obj) and obj:community() == "zombied")
+			and graph:vertex(obj.m_game_vertex_id):level_id() == here then alife_release(obj) end
+	end
+end
+
+local function lab_step()
+	if monolith_only() then return "fail" end
+	if level.name() ~= X16 then return end
+	if not has_alife_info("wotm_lab_ready") then
+		clear_mutants()
+		place_squads(LAB_GUARDS)
+		local sec, x, y, z, lvid, gvid = unpack(LAB_DATA)
+		alife_create(sec, vector():set(x, y, z), lvid, gvid)
+		give_info("wotm_lab_ready")
+	elseif not has_alife_info("wotm_lab_found") and db.actor:object("wotm_lab_data") then
+		place_squads(LAB_EXITS, 2 + #LAB_GUARDS)
+		give_info("wotm_lab_found")
+	end
+end
+
+local function lab_target()
+	if db.actor:object("wotm_lab_data") then return get_story_object_id("wotm_prophet") end
+	local data = has_alife_info("wotm_lab_ready") and get_story_se_item("wotm_lab_data")
+	return data and data.id or SIMBOARD.smarts_by_names.x162_st_snork.id
+end
+
+function has_lab_data()
+	return db.actor:object("wotm_lab_data") ~= nil
+end
+
+function start_lab()
+	for _, trigger in ipairs(LAB_TRIGGERS) do give_info(trigger) end
+	give({ "drug_psy_blockade" }) -- X-16's psi field
+	give_info("wotm_lab_given")
+	task_manager.get_task_manager():give_task("wotm_lab_quest", get_story_object_id("wotm_prophet"))
+end
+
+function finish_lab()
+	local rifle = false -- also with a scope or already with the kit
+	db.actor:iterate_inventory(function(_, obj)
+		if obj:section():find("^wpn_ak12_custom") then rifle = true end
+	end, db.actor)
+	take_items()
+	reward(30000, rifle and { "mono_kit" } or { "mono_kit", "wpn_ak12_custom" })
+	thanks(200)
+	for _, marks in ipairs({ LAB_GUARDS, LAB_EXITS }) do
+		for _, m in ipairs(marks) do
+			local squad = get_story_se_object(m[1])
+			if squad then squad:remove_squad() end
+		end
+	end
+	give_info("wotm_lab_done")
+end
+
+-- X-16's own smart terrains would bring new mutants
+local function no_mutants(smart, flags)
+	if smart:name():find("^x162_") and lab_open() then flags.disabled = true end
 end
 
 local function no_surge(flags)
@@ -454,11 +548,14 @@ function on_game_start()
 	task_functor.wotm_raid_target = function() return raid_target(RAID) end
 	task_status_functor.wotm_defend_step = function(tsk) return raid_step(DEFEND, tsk) end
 	task_functor.wotm_defend_target = function() return raid_target(DEFEND) end
+	task_status_functor.wotm_lab_step = lab_step
+	task_functor.wotm_lab_target = lab_target
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
 	RegisterScriptCallback("actor_on_update", regenerator_step)
 	RegisterScriptCallback("actor_on_before_hit", function() last_damage = time_global() end)
 	RegisterScriptCallback("on_before_surge", no_surge)
+	RegisterScriptCallback("on_try_respawn", no_mutants)
 	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)

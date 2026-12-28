@@ -36,6 +36,12 @@
 	<string id="st_wotm_plans_assembly_descr">
 		<text>The Prophet's own hand. A few pages on seating the core in the housing and waking the machine without stopping either heart.</text>
 	</string>
+	<string id="st_wotm_lab_data">
+		<text>Psi-Calibration Data</text>
+	</string>
+	<string id="st_wotm_lab_data_descr">
+		<text>A locked, fireproof case from the control center of Laboratory X-16. Inside are the measurements that tell a machine how loud the Monolith may speak.</text>
+	</string>
 	<string id="st_wotm_plans_read">
 		<text>You study the plans until you know them by heart. New recipes are available in the workshop.</text>
 	</string>

@@ -330,3 +330,62 @@ story_id = wotm_defend_army_3_2
 story_id = wotm_defend_army_3_3
 [wotm_defend_army_3_4]:wotm_defend_army_3_1
 story_id = wotm_defend_army_3_4
+
+; Quest 3, X-16. The first squad of each kind has the fighters; the others copy it. GAMMA's sim_default_ecolog_01 wears only the
+; scientists' suits, but is a novice, so the script sets the rank.
+[wotm_lab_veteran]:wotm_defend_killer_veteran
+custom_data = scripts\wotm_lab.ltx
+[wotm_lab_master]:wotm_defend_killer_master
+custom_data = scripts\wotm_lab.ltx
+[wotm_lab_legend]:wotm_defend_killer_legend
+custom_data = scripts\wotm_lab.ltx
+[wotm_lab_ecolog_experienced]:sim_default_ecolog_01
+custom_data = scripts\wotm_lab.ltx
+wotm_rank = 9000
+[wotm_lab_ecolog_veteran]:sim_default_ecolog_01
+custom_data = scripts\wotm_lab.ltx
+wotm_rank = 20000
+
+[wotm_lab_merc1]:online_offline_group
+faction = killer
+npc = wotm_lab_legend, wotm_lab_master, wotm_lab_master, wotm_lab_master
+story_id = wotm_lab_merc1
+
+[wotm_lab_merc2]:online_offline_group
+faction = killer
+npc = wotm_lab_veteran, wotm_lab_veteran, wotm_lab_veteran, wotm_lab_veteran
+story_id = wotm_lab_merc2
+
+[wotm_lab_merc3]:online_offline_group
+faction = killer
+npc = wotm_lab_master, wotm_lab_veteran, wotm_lab_veteran, wotm_lab_veteran
+story_id = wotm_lab_merc3
+
+[wotm_lab_merc4]:wotm_lab_merc3
+story_id = wotm_lab_merc4
+
+[wotm_lab_merc5]:wotm_lab_merc3
+story_id = wotm_lab_merc5
+
+[wotm_lab_merc6]:wotm_lab_merc1
+story_id = wotm_lab_merc6
+
+[wotm_lab_eco1]:online_offline_group
+faction = ecolog
+npc = wotm_lab_ecolog_veteran, wotm_lab_ecolog_veteran, wotm_lab_ecolog_experienced, wotm_lab_ecolog_experienced
+story_id = wotm_lab_eco1
+
+[wotm_lab_eco2]:wotm_lab_eco1
+story_id = wotm_lab_eco2
+
+[wotm_lab_eco3]:wotm_lab_eco1
+story_id = wotm_lab_eco3
+
+[wotm_lab_eco4]:wotm_lab_eco1
+story_id = wotm_lab_eco4
+
+[wotm_lab_exit1]:wotm_lab_merc1
+story_id = wotm_lab_exit1
+
+[wotm_lab_exit2]:wotm_lab_merc3
+story_id = wotm_lab_exit2

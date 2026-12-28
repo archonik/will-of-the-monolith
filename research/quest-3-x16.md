@@ -98,11 +98,12 @@ GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not 
 
 ## Decided
 
-All of X-16's mutants go while the quest is open, and the unlock is for Monolith players only (2026-12-27).
+- All of X-16's mutants go while the quest is open, and the unlock is for Monolith players only (2026-12-27)
+- Who stands where, the pay, the Psy-block and what happens to survivors: see the design (2026-12-28). A player without the raid's rifle gets another plain one with the kit
+- The ecologists are `sim_default_ecolog_01`, the only ones who all wear the scientists' suits. Mercenaries and ecologists are neutral to each other (`game_relations.ltx`)
+- The smart terrains are held back through the callback `on_try_respawn`, so their files stay GAMMA's
 
 ## Open
 
 1. With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle? The rewards now rest on the old one
-   - The kit fits only `wpn_ak12_custom`, which nobody sells: what does a player get who no longer has the raid's rifle?
 2. Who carries the three items after the unlock, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
-3. What happens to guards still alive when the quest ends? Recommended: they are removed once the player has left X-16, and the smart terrains refill the lab with mutants

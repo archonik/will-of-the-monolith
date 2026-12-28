@@ -1,0 +1,6 @@
+; Quest 3: without the mutants, but with the documents of GAMMA's own story
+![logic]
+active = {+wotm_lab_given -wotm_lab_done -wotm_left_monolith} sr_idle@wotm, sr_idle@spawner
+
+[sr_idle@wotm]
+on_info = sr_idle@nil %=spawn_object(main_story_3_lab_x16_documents:x16_ghost_deadway:0)%

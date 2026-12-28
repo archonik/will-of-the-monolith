@@ -109,7 +109,28 @@
 		<text>The entrance is held.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_won_1">
-		<text>The Monolith has seen it. Take this money, this rifle and ammunition for it. (Placeholder: quest 2 is complete, quest 3 is not built yet.)</text>
+		<text>The Monolith has seen it. Take this money, this rifle and ammunition for it. (Placeholder: quest 2 is complete.)</text>
+	</string>
+	<string id="st_wotm_prophet_lab_0">
+		<text>What is the next task?</text>
+	</string>
+	<string id="st_wotm_prophet_lab_1">
+		<text>The Regenerator hurts those it heals. Ecologists in Laboratory X-16 have the data to calibrate it, and mercenaries guard them. Bring me the case. The laboratory attacks the mind, so take this Psy-block. (Placeholder: quest 3.)</text>
+	</string>
+	<string id="st_wotm_prophet_lab_data_0">
+		<text>I have the calibration data.</text>
+	</string>
+	<string id="st_wotm_prophet_lab_data_1">
+		<text>The Monolith sees clearly now. Take this money and this kit. It fits the rifle you were given. (Placeholder: quest 3 is complete, quest 4 is not built yet.)</text>
+	</string>
+	<string id="st_wotm_lab_quest_name">
+		<text>Calibration</text>
+	</string>
+	<string id="st_wotm_lab_quest_search">
+		<text>Quest 3, step 1 of 2 (placeholder text). Go to Laboratory X-16 under Yantar and take the case with the calibration data from the control center. Mercenaries and ecologists hold every floor; you do not have to kill them all. Once you have the case, more of them wait at both ways out.</text>
+	</string>
+	<string id="st_wotm_lab_quest_return">
+		<text>Quest 3, step 2 of 2 (placeholder text). Bring the case to the Prophet. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_defend_name">
 		<text>Defend CNPP Entrance</text>
