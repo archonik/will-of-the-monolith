@@ -92,14 +92,15 @@ Played in game on 2026-12-28 against loners: once left and lost, once from the t
 
 ## Quest 3: Calibration
 
-The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them 2 morphine. 34
+The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them 2 morphine. 40
 people guard it and 8 more come once the case is taken, mercenaries and ecologists in scientists' suits. The squads stand where
 they were marked in game:
 
 | Squad | Where | Who |
 |---|---|---|
-| `merc1` | the top | 4 legends |
-| `merc3` to `merc5` | the way down | 2 masters and 2 veterans each |
+| `merc1` | the top | 5 legends |
+| `merc2` | the old elevator | 2 veterans |
+| `merc3` to `merc5` | the way down | 3 masters and 2 veterans each |
 | `merc6` | the way in to the ecologists | 2 legends |
 | `eco1` to `eco4` | the hall with the brain | 2 each: a trainee, experienced or veteran mix |
 | `eco5` | the control center, with the case | 1 master, 3 experienced |
@@ -107,15 +108,17 @@ they were marked in game:
 | `exit1`, once the case is taken | the way back, in the room with the toilets | 1 legend, 3 masters |
 | `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
 
-A guard fights whom he sees, wherever that leads. He does not go after anyone else who is more than 25 m from his post, nor once
-he is more than 10 m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes
-off there. The Prophet pays 30,000 RU, the Tactical Kit (`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12
-if the player carries none; the survivors disappear and X-16's smart terrains bring mutants again.
+The ecologists and `merc6` to `merc8` keep their posts, all others come at the player. A guard who keeps his post fights whom he
+sees, wherever that leads, but he does not go after anyone else who is more than 25 m from his post, nor once he is more than 10
+m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While the quest is
+open X-16 has no mutants, and a disguise comes off there. The Prophet pays 30,000 RU, the Tactical Kit (`mono_kit`), 200
+goodwill with the Monolith and Sin, and a plain AK-12 if the player carries none; the survivors disappear and X-16's smart
+terrains bring mutants again.
 
-GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the machine
-(`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game on 2026-12-28 from the Prophet to his payment. Nearly all the guards ran to
-the player at once and left the second half almost empty; the posts, and four veterans fewer at the old elevator, are meant to stop
-that and have not been played yet.
+GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the
+machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-12-28, from the Prophet to his payment. First all
+the guards ran to the player at once: the elevator was the worst part and the second half almost empty. Then all of them kept
+their posts and nobody stood at the elevator, which was far too easy. The mix above has not been played yet.
 
 ## Regenerator recipes
 

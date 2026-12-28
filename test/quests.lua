@@ -636,34 +636,35 @@ local function holds(sec, fighters) -- these fighters stand guard where the user
   assert(field("wotm_lab_" .. sec, "story_id") == "wotm_lab_" .. sec, sec .. " is safe from the despawner")
   assert(field("wotm_lab_" .. sec, "faction") == (sec:find("eco") and "ecolog" or "killer"), sec .. " has its faction")
   assert(posts:find("{=check_squad_name(wotm_lab_" .. sec .. ")} beh@" .. sec, 1, true) or posts:find(", beh@" .. sec .. "\n", 1, true), sec .. " has a post")
-  local x, y, z = posts:match("%[beh@" .. sec .. "%]:beh@base\npt1 = 600000,guard | pos:(%S-),(%S-),(%S+) look:")
-  assert(tonumber(x) == s.pos.x and tonumber(y) == s.pos.y and tonumber(z) == s.pos.z, sec .. " stays where it appears")
+  local base, x, y, z = posts:match("%[beh@" .. sec .. "%]:beh@([%w_]+)\npt1 = 600000,guard | pos:(%S-),(%S-),(%S+) look:")
+  assert(tonumber(x) == s.pos.x and tonumber(y) == s.pos.y and tonumber(z) == s.pos.z, sec .. " starts where it appears")
+  assert(base == ((sec:find("^eco") or sec:find("^merc[678]$")) and "keeps_post" or "base"), sec .. ": the hall and its two ends wait, the rest overwhelm the player")
 end
-holds("merc1", "legend legend legend legend")
-for _, sec in ipairs({"merc3", "merc4", "merc5"}) do holds(sec, "master master veteran veteran") end
+holds("merc1", "legend legend legend legend legend") holds("merc2", "veteran veteran")
+for _, sec in ipairs({"merc3", "merc4", "merc5"}) do holds(sec, "master master master veteran veteran") end
 for _, sec in ipairs({"merc6", "merc7", "merc8"}) do holds(sec, "legend legend") end
 holds("eco1", "experienced trainee") holds("eco2", "veteran experienced") holds("eco3", "veteran trainee") holds("eco4", "veteran experienced")
 holds("eco5", "master experienced experienced experienced")
 assert(count("^wotm_lab_") == placed, "nobody else, and nobody at the exits yet")
 
--- In the first run nearly everybody left their post and died at the elevator, up to 170 m away
-assert(posts:find("\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "the guards ask before they give chase, also after a hit")
+-- In the first run nearly everybody ran to the elevator, in the second nobody did: too hard there, then far too easy
+assert(posts:find("\n[beh@keeps_post]:beh@base\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "the guards ask before they give chase, also after a hit")
 local function ignores(sec, player_away, guard_away, sees)
   local p = squads[sec].pos
   env.get_object_squad = function() return squads[sec] end
   local function at(d) return function() return vec(p.x, p.y - d, p.z) end end -- X-16 goes down
   return env.xr_conditions.wotm_keeps_post({position = at(player_away)}, {position = at(guard_away), see = function() return sees end})
 end
-assert(ignores("wotm_lab_merc1", 30, 0, false), "shots elsewhere call nobody away")
-assert(not ignores("wotm_lab_merc1", 20, 0, false), "but near his post a guard goes looking")
-assert(ignores("wotm_lab_merc1", 20, 13, false), "not down the shaft, though")
-assert(not ignores("wotm_lab_merc1", 60, 13, true), "whoever he sees, he fights")
+assert(ignores("wotm_lab_merc6", 30, 0, false), "shots elsewhere call nobody away")
+assert(not ignores("wotm_lab_merc6", 20, 0, false), "but near his post a guard goes looking")
+assert(ignores("wotm_lab_merc6", 20, 13, false), "not away from it, though")
+assert(not ignores("wotm_lab_merc6", 60, 13, true), "whoever he sees, he fights")
 for _, hit in ipairs({"npc_on_hit_callback", "squad_on_npc_death"}) do
   now = now + 60000
-  callbacks[hit](squads.wotm_lab_merc1)
-  assert(not ignores("wotm_lab_merc1", 60, 0, false) and ignores("wotm_lab_merc3", 60, 0, false), "who shoots a guard from the dark has his squad after him, and nobody else")
+  callbacks[hit](squads.wotm_lab_merc6)
+  assert(not ignores("wotm_lab_merc6", 60, 0, false) and ignores("wotm_lab_eco1", 60, 0, false), "who shoots a guard from the dark has his squad after him, and nobody else")
   now = now + 31000
-  assert(ignores("wotm_lab_merc1", 60, 0, false), "until they lose him")
+  assert(ignores("wotm_lab_merc6", 60, 0, false), "until they lose him")
 end
 env.get_object_squad = function() end
 callbacks.npc_on_hit_callback({})
@@ -673,7 +674,6 @@ assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
 inv.wotm_lab_data = item("wotm_lab_data")
 lab() lab()
 holds("exit1", "legend master master master") holds("exit2", "master veteran veteran veteran")
-assert(ignores("wotm_lab_exit1", 30, 0, false) and ignores("wotm_lab_exit2", 30, 0, false), "they wait at the exits")
 assert(count("^wotm_lab_") == placed and target() == "wotm_prophet" and text() == "st_wotm_lab_quest_return", "both ways out are held, and the marker leads to the Prophet")
 inv.wotm_lab_data = nil
 lab()
