@@ -78,6 +78,18 @@ use1_functor        = item_recipe.menu_read
 use1_action_functor = wotm_recipes.read_plans
 use1_allow_db       = true
 
+; Quest 3: the locked case of GAMMA's own story quest, "Military Documents"
+[wotm_lab_data]:tch_quest
+visual          = equipments\item_merger.ogf
+description     = st_wotm_lab_data_descr
+inv_name        = st_wotm_lab_data
+inv_name_short  = st_wotm_lab_data
+inv_grid_width  = 2
+inv_grid_x      = 2
+inv_grid_y      = 16
+inv_weight      = 3
+quest_item      = true
+
 ; The working Regenerator at the CNPP: Hideout Furniture's psi-light, always on. Without its ui_ lines and item, nobody can
 ; switch it off, refuel it or take it along.
 [wotm_regenerator_device]

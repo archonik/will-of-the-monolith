@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
-Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
-three quests. The design is in
+Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far quests 0
+to 3. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -61,7 +61,7 @@ soldiers run to the player and fight every enemy they see on the way:
 Every wave is four squads of four, one at each of four spots in a half circle 125 to 230 m around the entrance. Three
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
 there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 200 m from the entrance, or to another
-level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid,
+level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid, a disguise comes off,
 and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the older AK-12
 (`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
 
@@ -89,6 +89,37 @@ work, and again 5 days after the last one ended. It runs like quest 2, with thes
 - Charon pays 40,000 RU, 2 army medkits and Ibuprofen, and no goodwill
 
 Played in game on 2026-12-28 against loners: once left and lost, once from the task board to the payment.
+
+## Quest 3: Calibration
+
+The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them 2 morphine. 38
+people guard it and 8 more come once the case is taken, mercenaries and ecologists in scientists' suits. The squads stand where
+they were marked in game:
+
+| Squad | Where | Who |
+|---|---|---|
+| `merc1` | the top | 5 legends |
+| `merc3` to `merc5` | the way down | 3 masters and 2 veterans each |
+| `merc6` | the way in to the ecologists | 2 legends |
+| `eco1` to `eco4` | the hall with the brain | 2 each: a trainee, experienced or veteran mix |
+| `eco5` | the control center, with the case | 1 master, 3 experienced |
+| `merc7`, `merc8` | the way on to the exit to Yantar | 2 legends each |
+| `exit1`, once the case is taken | the way back, in the room with the toilets | 1 legend, 3 masters |
+| `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
+
+The ecologists and `merc6` to `merc8` keep their posts, all others come at the player. `merc1` climbs down the ladder in the
+fight and often dies there; GAMMA's combat type `camper` did not stop it, so nobody waits below. A guard who keeps his post
+fights whom he sees, wherever that leads, but he does not go after anyone else who is more than 25 m from his post, nor once he
+is more than 10 m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While
+the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays 30,000 RU, the Tactical Kit
+(`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12 if the player carries none; the survivors disappear and
+X-16's smart terrains bring mutants again.
+
+GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the
+machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-12-28, from the Prophet to his payment. First all
+the guards ran to the player at once: the elevator was the worst part and the second half almost empty. Then all of them kept
+their posts and nobody stood at the elevator, which was far too easy. Of the mix above only the fight at the ladder has been
+played.
 
 ## Regenerator recipes
 
@@ -127,7 +158,7 @@ own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has 
 the pictures are centred, the shots land where they aim and the zoom works. The red dots are still the old ones, whose
 reticle can't be changed.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3, not built yet) is meant to pay the Tactical Kit that turns it into this one. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3) pays the Tactical Kit that turns it into this one. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)

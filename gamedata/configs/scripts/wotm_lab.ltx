@@ -1,0 +1,55 @@
+; Quest 3: each squad in X-16 holds the spot marked for it; the leader stands on it, the rest around him.
+; The ecologists and the legends at the way in and out of their hall keep their posts, the others come at the player.
+; The posts are level vertices: from a position GAMMA took the floor below for one of them
+[logic]
+active = {=check_squad_name(wotm_lab_merc1)} beh@merc1, {=check_squad_name(wotm_lab_merc3)} beh@merc3, {=check_squad_name(wotm_lab_merc4)} beh@merc4, {=check_squad_name(wotm_lab_merc5)} beh@merc5, {=check_squad_name(wotm_lab_merc6)} beh@merc6, {=check_squad_name(wotm_lab_merc7)} beh@merc7, {=check_squad_name(wotm_lab_merc8)} beh@merc8, {=check_squad_name(wotm_lab_eco1)} beh@eco1, {=check_squad_name(wotm_lab_eco2)} beh@eco2, {=check_squad_name(wotm_lab_eco3)} beh@eco3, {=check_squad_name(wotm_lab_eco4)} beh@eco4, {=check_squad_name(wotm_lab_eco5)} beh@eco5, {=check_squad_name(wotm_lab_exit1)} beh@exit1, beh@exit2
+
+[beh@base]
+target = {!is_squad_commander} commander, waypoint
+walk_dist = 500
+
+[beh@keeps_post]:beh@base
+combat_ignore_cond = {=wotm_keeps_post} true, false
+combat_ignore_keep_when_attacked = true
+
+[beh@merc1]:beh@base
+pt1 = 7277,600000,guard | look:130.1275,30.6466,-16.8168
+
+[beh@merc3]:beh@base
+pt1 = 4801,600000,guard | look:34.7645,5.5844,-1.9733
+
+[beh@merc4]:beh@base
+pt1 = 5100,600000,guard | look:40.9185,5.5763,14.2861
+
+[beh@merc5]:beh@base
+pt1 = 4083,600000,guard | look:-8.4006,3.3417,14.4691
+
+[beh@merc6]:beh@keeps_post
+pt1 = 3797,600000,guard | look:-14.3202,0.6818,-12.0865
+
+[beh@merc7]:beh@keeps_post
+pt1 = 954,600000,guard | look:-81.4319,21.5758,-13.1546
+
+[beh@merc8]:beh@keeps_post
+pt1 = 735,600000,guard | look:-90.8468,21.5753,-27.0406
+
+[beh@eco1]:beh@keeps_post
+pt1 = 3164,600000,guard | look:-35.9461,-4.1207,-11.6256
+
+[beh@eco2]:beh@keeps_post
+pt1 = 2281,600000,guard | look:-45.7847,3.4666,-19.5217
+
+[beh@eco3]:beh@keeps_post
+pt1 = 2562,600000,guard | look:-42.6149,11.5633,2.7568
+
+[beh@eco4]:beh@keeps_post
+pt1 = 1649,600000,guard | look:-60.1676,11.5642,-17.6707
+
+[beh@eco5]:beh@keeps_post
+pt1 = 2383,600000,guard | look:-44.6883,19.1817,5.2825
+
+[beh@exit1]:beh@base
+pt1 = 6042,600000,guard | look:81.5053,5.5711,-13.1304
+
+[beh@exit2]:beh@base
+pt1 = 204,600000,guard | look:-117.9875,21.5630,-30.8319

@@ -112,4 +112,36 @@
 			</phrase>
 		</phrase_list>
 	</dialog>
+
+	<dialog id="wotm_prophet_lab">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_raid_done</has_info>
+		<dont_has_info>wotm_lab_given</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_lab_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_lab_1</text>
+				<action>wotm_quests.start_lab</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_lab_data">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<precondition>wotm_quests.has_lab_data</precondition>
+		<dont_has_info>wotm_lab_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_lab_data_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_lab_data_1</text>
+				<action>wotm_quests.finish_lab</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
 </game_dialogs>

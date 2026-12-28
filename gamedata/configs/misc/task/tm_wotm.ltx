@@ -35,6 +35,15 @@ status_functor = wotm_raid_step
 condlist_0 = {+wotm_raid_done} complete
 on_fail = %+wotm_raid_lost%
 
+[wotm_lab_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_lab_quest_name
+descr = {=actor_has_item(wotm_lab_data)} st_wotm_lab_quest_return, st_wotm_lab_quest_search
+target_functor = wotm_lab_target
+status_functor = wotm_lab_step
+condlist_0 = {+wotm_lab_done} complete
+
 ; The name puts it in Charon's list, in his dialogue and on the PDA's task board. 5 days, from the end of the last raid
 [lider_monolith_haron_task_3]
 icon = ui_inGame2_monolit_2
