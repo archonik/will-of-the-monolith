@@ -1,6 +1,6 @@
 # Quest 4 "Broken convoy": Garbage, near the exit to Agroprom
 
-Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. In game only the truck has been tried. The README has the quest as built. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
+Research of 2026-12-28, read from the files of GAMMA 0.9.5.1. The README has the quest as built and played. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
 
 ## Decided
 

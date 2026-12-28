@@ -143,8 +143,10 @@ GAMMA, which lets Duty and ecologists near the army, until the player takes a ca
 come. Emissions and psi storms spare the convoy's soldiers. Until the quest is done, army kills in Garbage cost no goodwill.
 The Prophet pays 20,000 RU and 200 goodwill with the Monolith and Sin, and the survivors and the truck disappear.
 
-The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Its place and
-tilt were tried in game on 2026-12-28; the quest itself has not been played yet.
+The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Played twice
+on 2026-12-28: in an army disguise the player left with both cases, no alarm and all 16 guards at their posts; by force
+`guard1` stayed near his post, the others and the help came, and all 24 soldiers died. Taking a case in a wrong disguise and
+the truck's removal have not been tried in game.
 
 ## Regenerator recipes
 
