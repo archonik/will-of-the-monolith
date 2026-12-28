@@ -193,6 +193,29 @@
 		</phrase_list>
 	</dialog>
 
+	<dialog id="wotm_spy_captain">
+		<has_info>wotm_captain_dead</has_info>
+		<dont_has_info>wotm_captain_taken</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_spy_captain_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_spy_captain_1</text>
+				<next>2</next>
+				<next>3</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_spy_captain_2</text>
+				<give_info>wotm_captain_taken</give_info>
+			</phrase>
+			<phrase id="3">
+				<text>st_wotm_spy_captain_3</text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
 	<dialog id="wotm_prophet_captain_planted">
 		<precondition>wotm_quests.is_story_monolith</precondition>
 		<has_info>wotm_captain_planted</has_info>

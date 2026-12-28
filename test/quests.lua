@@ -107,7 +107,7 @@ env.level = {
   map_remove_object_spot = function(id) spots[id] = spots[id] - 1 end,
   name = function() return level_name end, vertex_in_direction = function(v, h) return v .. "+" .. h end, vertex_position = function(v) return v end}
 env.alife_create = function(sec, pos, lvid, gvid)
-  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or (sec:find("^wotm_captain") or sec:find("^wotm_spy")) and "l11_pripyat" or sec:find("^wotm_impostor") and "l01_escape" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
+  assert(level_name == ((sec:find("^wotm_raid") or sec:find("^wotm_defend")) and "l12_stancia" or sec:find("^wotm_lab") and "l08u_brainlab" or sec:find("^wotm_convoy") and "l02_garbage" or (sec:find("^wotm_captain") or sec:find("^wotm_spy")) and "l11_pripyat" or sec:find("^wotm_impostor") and "k01_darkscape" or "jupiter") and lvid and gvid, sec .. " is placed on its own level")
   if not field(sec, "faction") then item_at[sec] = pos; return pos end
   local key = field(sec, "story_id") or sec
   next_id = next_id + 1
@@ -854,15 +854,11 @@ info.wotm_convoy_done = true
 local here = vec(1, 2, 3)
 env.db.actor.position = function() return here end
 env.db.actor.level_vertex_id = function() return 10 end
-local function stop(id) -- a squad has arrived when the test says so
-  return {id = id, at = false, position = vec(5, 5, 5), m_level_vertex_id = 20, m_game_vertex_id = "darkscape", am_i_reached = function(s) return s.at end}
-end
-local cordon, darkscape = stop("cordon"), stop("darkscape")
-env.SIMBOARD.smarts_by_names.esc_smart_terrain_8_10, env.SIMBOARD.smarts_by_names.ds_ptr4 = cordon, darkscape
+env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return v == 1115 and "darkscape" or type(v) == "number" and level_name or v end} end} end
 env.SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2 = {id = "headquarters"}
 local colonel, brought_back, forgotten = {id = 9, alive = function(o) return not o.dead end}, 0, nil
 env.get_story_se_object = function(sid) if sid == KUZNETSOV then return colonel end return squads[sid] end
-env.get_story_object_id = function(sid) return (sid == "wotm_prophet" or sid == KUZNETSOV or squads[sid]) and sid end
+env.get_story_object_id = function(sid) return (sid == "wotm_prophet" or sid == KUZNETSOV or sid == "wotm_spy" and squads.wotm_spy_squad or squads[sid]) and sid end
 env.story_objects = {unregister = function(id) forgotten = id end}
 env.SIMBOARD.create_squad = function(_, smart, sec) assert(smart.id == "headquarters" and sec == KUZNETSOV .. "_squad"); brought_back = brought_back + 1 end
 local objects, foe = {}, nil
@@ -927,10 +923,10 @@ local function escort(alarm)
     local sec = m.object.section
     who[i] = sec:match("_(%a+)$")
     assert(loadouts:find("\n" .. sec .. " = army_" .. (i == 1 and "master" or who[i]) .. "\n", 1, true), sec .. " is armed")
-    assert(not field(sec, "custom_data"), sec .. " has no orders of its own, they would stop the walk")
+    assert(field(sec, "custom_data") == "scripts\\wotm_captain.ltx", sec .. " walks along")
     assert(env.surge_manager_ignore_npc.ignore_npc[sec], "no emission does the player's work")
     if i > 1 then assert(m.object.rank >= lab_ranks[who[i]][1] and m.object.rank <= lab_ranks[who[i]][2], sec .. " has its rank") end
-    assert(m.spawned.x == 5 and squads.wotm_captain_squad.at[i] == 20, "level vertices of a level that isn't loaded would crash the game")
+    assert(m.spawned.x == 384.3463 and squads.wotm_captain_squad.at[i] == 839571, "level vertices of a level that isn't loaded would crash the game")
   end
   return table.concat(who, " ")
 end
@@ -953,45 +949,56 @@ goes_with_player(comes_online("wotm_spy", 5))
 assert(hits_kuznetsov() == false, "the quest needs Kuznetsov")
 assert(env.CAI_Stalker__BeforeHitCallback(item("wotm_prophet"), {power = 1}, 0) == "GAMMA's", "nobody else is spared")
 
--- there and back
+-- on the road
 local captain = squads.wotm_captain_squad
-assert(target() == "wotm_captain_squad" and text() == "st_wotm_captain_quest_hunt", "the marker leads to the captain")
-assert(captain.scripted_target == "esc_smart_terrain_8_10" and env.sim_offline_combat.task_squads[captain.id], "he leaves for Cordon, nobody else kills him on the way")
 captain_step()
-assert(captain.scripted_target == "esc_smart_terrain_8_10", "he keeps going")
-cordon.at = true; captain_step(); cordon.at = false; captain_step()
-assert(captain.scripted_target == "ds_ptr4", "then back to Darkscape")
-darkscape.at = true; captain_step(); darkscape.at = false
-assert(captain.scripted_target == "esc_smart_terrain_8_10", "and again")
+assert(target() == "wotm_captain_squad" and text() == "st_wotm_captain_quest_hunt", "the marker leads to the captain")
+assert(captain.scripted_target == tostring(captain.id) and env.sim_offline_combat.task_squads[captain.id], "he stays in Darkscape, and nobody else kills him there")
+local road = assert(io.open("gamedata/configs/scripts/wotm_captain.ltx")):read("*a")
+assert(road:find("\ntarget = {!is_squad_commander} commander, {=wotm_hunts_player} actor, waypoint\n", 1, true) and road:find("\npath_end = reverse\n", 1, true), "the captain leads them up and down")
+assert(tonumber(road:match("\npt1 = (%d+)")) == captain.at[1], "they appear where the road starts")
+for i = 1, 10 do
+  local pause = assert(road:match("\npt" .. i .. " = %d+,(%-?%d+),guard\n"), "spot " .. i)
+  assert((pause == "15000") == (i == 1 or i == 10), "they rest at both ends only")
+end
 
 -- the fight
-level_name, enemy, army = "l01_escape", "army", 300
+level_name, enemy, army = "k01_darkscape", "army", 300
 captain_step()
 army = 200; captain_step()
 assert(army == 200, "goodwill changes as usual while he is far away")
 captain.online = true; captain_step()
 army = 60; captain_step()
 assert(army == 200, "killing him and his men costs none")
-objects[captain.npcs[2].id] = {best_enemy = function() return foe end}
-captain_step()
-assert(captain.scripted_target == "esc_smart_terrain_8_10", "a player in disguise can walk along")
-foe = {}; captain_step()
-assert(captain.scripted_target == tostring(captain.id), "nobody leaves the level in the middle of a fight")
-foe = nil; captain_step()
-assert(captain.scripted_target == "esc_smart_terrain_8_10", "then they go on")
+local hunts = assert(env.xr_conditions.wotm_hunts_player)
 now = now + 60000
-callbacks.npc_on_hit_callback({squad = captain}, nil, nil, item("actor") and {id = function() return 0 end})
-captain_step()
-assert(captain.scripted_target == tostring(captain.id), "also when they don't see who shoots")
+assert(not hunts(), "a player in disguise can walk along")
+callbacks.npc_on_hit_callback({squad = captain}, nil, nil, {id = function() return 77 end})
+assert(not hunts(), "a mutant's bite is not the player's fault")
+callbacks.npc_on_hit_callback({squad = captain}, nil, nil, {id = function() return 0 end})
+assert(hunts(), "hit by the player, they come, also when they don't see who shoots")
+now = now + 60000
+assert(not hunts(), "then they go on")
 
 -- the swap
 local dark
 env.level.add_pp_effector = function(name) assert(name == "fade_in_out.ppe"); dark = true end
 events.wotm_fade, events[1] = nil, nil
 squads.wotm_captain_squad, army = nil, 190
-local spy = online.wotm_spy
-online.wotm_spy = nil; captain_step()
-assert(army == 200 and not dark, "the last kill is free too; the swap waits for the spy")
+local spy, talking = online.wotm_spy, true
+env.db.actor.is_talking = function() return talking end
+assert(not offered("wotm_spy_captain"), "not while one of them is alive")
+captain_step()
+assert(army == 200 and offered("wotm_spy_captain") and text() == "st_wotm_captain_quest_swap", "the last kill is free too")
+army = 190; captain_step()
+assert(army == 190, "later ones are not")
+assert(not dark and squads.wotm_spy_squad and target() == "wotm_spy", "nothing happens until the player says so, there may be others to fight")
+talk("wotm_spy_captain")
+assert(not offered("wotm_spy_captain") and text() == "st_wotm_captain_quest_deliver", "asked once")
+captain_step()
+assert(not dark, "the player can read to the end")
+talking, online.wotm_spy = false, nil; captain_step()
+assert(not dark, "the swap waits for the spy")
 online.wotm_spy = spy; captain_step()
 assert(dark and squads.wotm_spy_squad and not squads.wotm_impostor_squad, "the screen fades first")
 dark = nil; captain_step()
@@ -1016,8 +1023,7 @@ assert(not offered("wotm_prophet_captain_planted"), "nothing to report yet")
 talk("wotm_kuznetsov_guide")
 assert(not offered("wotm_kuznetsov_guide") and not offered("wotm_kuznetsov_soldier"), "once")
 assert(target() == "wotm_prophet" and text() == "st_wotm_captain_quest_return", "the marker leads to the Prophet")
-local talking = true
-env.db.actor.is_talking = function() return talking end
+talking = true
 captain_step()
 assert(not dark, "the player can read to the end")
 talking = false; captain_step()
@@ -1038,7 +1044,7 @@ end
 assert(loadouts:find("\nwotm_spy = monolith_veteran\n", 1, true) and loadouts:find("\nwotm_impostor = army_master\n", 1, true), "he brings a gun")
 
 -- leaving the Monolith ends it at any point
-info.wotm_captain_taken, info.wotm_captain_planted = nil, nil
+info.wotm_captain_dead, info.wotm_captain_taken, info.wotm_captain_planted = nil, nil, nil
 squads, level_name = {}, "l11_pripyat"
 escort(nil)
 comes_online("wotm_spy", 5); captain_step()

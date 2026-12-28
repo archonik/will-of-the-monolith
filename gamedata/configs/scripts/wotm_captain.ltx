@@ -1,0 +1,20 @@
+; Quest 5: the captain leads his escort up and down the southern road of Darkscape, through spots marked in game. pt10 is by
+; the exit to Cordon. After a hit by the player they go after them, see wotm_hunts_player in wotm_quests.script
+[logic]
+active = beh@road
+
+[beh@road]
+target = {!is_squad_commander} commander, {=wotm_hunts_player} actor, waypoint
+walk_dist = 500
+walk_anim = {=wotm_hunts_player} assault, patrol
+path_end = reverse
+pt1 = 839571,15000,guard
+pt2 = 756188,-1,guard
+pt3 = 629762,-1,guard
+pt4 = 517557,-1,guard
+pt5 = 350527,-1,guard
+pt6 = 157711,-1,guard
+pt7 = 105859,-1,guard
+pt8 = 70787,-1,guard
+pt9 = 34056,-1,guard
+pt10 = 15185,15000,guard

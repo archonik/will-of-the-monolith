@@ -504,10 +504,16 @@ local function clear_mutants() -- from an earlier visit, or wandered in
 end
 
 local hit_at = {} -- when each squad was last hit
+local captain_hit -- when the player last hit the captain or his escort
 local function squad_hit(squad, by)
 	if not squad then return end
 	hit_at[squad:section_name()] = time_global()
+	if by == db.actor:id() and squad:section_name():find("^wotm_captain_") then captain_hit = time_global() end
 	if by == db.actor:id() and squad:section_name():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
+end
+
+local function hunts_player()
+	return captain_hit ~= nil and time_global() - captain_hit < ALARM_TIME
 end
 
 -- A guard fights whom he sees, and anyone while his squad is under fire. Others he ignores once they are far from his
@@ -663,11 +669,10 @@ function finish_convoy()
 end
 
 -- Quest 5. The spy comes with the player as a companion, who can go down but never dies. A voice can't be changed on a
--- living NPC, so once the captain is dead another one takes his place
+-- living NPC, so once the captain is dead and the player tells him to, another one takes his place
 local SPIES = { wotm_spy = true, wotm_impostor = true }
 local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
--- Nothing respawns at the camp in Cordon; around the truck in Darkscape there are dogs
-local STOPS = { "esc_smart_terrain_8_10", "ds_ptr4" }
+local ROAD_START = { 384.3463, -1.5018, -359.2368, 839571, 1115 } -- pt1 in wotm_captain.ltx, far from both ways into Darkscape
 local SPY_NEAR = 10
 
 local function place_by(npc, sec)
@@ -737,27 +742,6 @@ local function become_captain()
 	if not npc then return end
 	place_by(npc, "wotm_impostor_squad")
 	remove_spy("wotm_spy")
-	give_info("wotm_captain_taken")
-end
-
-local function fighting(squad)
-	local hit = hit_at[squad:section_name()]
-	if hit and time_global() - hit < ALARM_TIME then return true end
-	for k in squad:squad_members() do
-		local npc = level.object_by_id(k.id)
-		if npc and npc:best_enemy() then return true end
-	end
-end
-
-local function travel(squad) -- there and back, also while the player is on another level
-	sim_offline_combat.task_squads[squad.id] = true
-	if fighting(squad) then -- or the whole squad would leave the level in the middle of it
-		squad.scripted_target = tostring(squad.id)
-		return
-	end
-	local stop = SIMBOARD.smarts_by_names[squad.scripted_target]
-	if stop and not stop:am_i_reached(squad) then return end
-	squad.scripted_target = squad.scripted_target == STOPS[1] and STOPS[2] or STOPS[1]
 end
 
 local function captain_step()
@@ -773,20 +757,25 @@ local function captain_step()
 		return
 	end
 	spy_step()
-	if has_alife_info("wotm_captain_taken") then return end
+	if has_alife_info("wotm_captain_taken") then
+		if get_story_object("wotm_spy") and not db.actor:is_talking() then while_dark(become_captain) end
+		return
+	end
+	if has_alife_info("wotm_captain_dead") then return end
 	local squad = get_story_se_object("wotm_captain_squad")
 	if not squad then
 		forgive_army() -- the last kill
-		if get_story_object("wotm_spy") then while_dark(become_captain) end
+		give_info("wotm_captain_dead")
 		return
 	end
 	if squad.online then forgive_army() else army_goodwill = nil end
-	travel(squad)
+	sim_offline_combat.task_squads[squad.id] = true -- nobody else kills him while he is offline
 end
 
 local function captain_target()
 	if has_alife_info("wotm_captain_planted") then return get_story_object_id("wotm_prophet") end
-	return get_story_object_id(has_alife_info("wotm_captain_taken") and KUZNETSOV or "wotm_captain_squad")
+	if has_alife_info("wotm_captain_taken") then return get_story_object_id(KUZNETSOV) end
+	return get_story_object_id(has_alife_info("wotm_captain_dead") and "wotm_spy" or "wotm_captain_squad")
 end
 
 local function need_kuznetsov() -- the player may have killed him long ago, and the game never brings him back
@@ -800,10 +789,7 @@ function start_captain()
 	give_info("wotm_captain_given")
 	need_kuznetsov()
 	place_by(db.actor, "wotm_spy_squad")
-	local stop = SIMBOARD.smarts_by_names[STOPS[2]]
-	local p = stop.position
-	place_squads({ { has_alife_info("wotm_convoy_alarm") and "wotm_captain_squad_alarm" or "wotm_captain_squad",
-		p.x, p.y, p.z, stop.m_level_vertex_id, stop.m_game_vertex_id } })
+	place_squads({ { has_alife_info("wotm_convoy_alarm") and "wotm_captain_squad_alarm" or "wotm_captain_squad", unpack(ROAD_START) } })
 	task_manager.get_task_manager():give_task("wotm_captain_quest", get_story_object_id("wotm_prophet"))
 end
 
@@ -886,6 +872,7 @@ function on_game_start()
 	task_status_functor.wotm_captain_step = captain_step
 	task_functor.wotm_captain_target = captain_target
 	xr_conditions.wotm_keeps_post = keeps_post
+	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
 	RegisterScriptCallback("actor_on_update", regenerator_step)
