@@ -146,7 +146,8 @@ The Prophet pays 20,000 RU and 200 goodwill with the Monolith and Sin, and the s
 The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Played on
 2026-12-28: in an army disguise the player left with both cases, no alarm and all 16 guards at their posts; by force
 `guard1` stayed near his post, the others and the help came, and all 24 soldiers died. In a wrong disguise the player was
-found out on taking the first case. The truck's removal has not been tried in game.
+found out on taking the first case and the soldiers attacked at once; that run needed god mode. After the last payout the
+truck was gone.
 
 ## Regenerator recipes
 
