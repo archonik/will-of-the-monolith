@@ -687,12 +687,8 @@ local function remove_spy(sec)
 	squad:remove_squad()
 end
 
-local function spy()
-	return get_story_object("wotm_spy") or get_story_object("wotm_impostor")
-end
-
 local function spy_step()
-	local npc = spy()
+	local npc = get_story_object("wotm_spy") or get_story_object("wotm_impostor")
 	if not npc then return end
 	-- a disguise makes the player an enemy of the Monolith, the spy knows better
 	if npc:relation(db.actor) ~= game_object.friend then npc:force_set_goodwill(1000, db.actor) end
@@ -732,6 +728,7 @@ local function while_dark(f)
 	level.add_pp_effector("fade_in_out.ppe", 1313, false)
 	CreateTimeEvent("wotm_fade", 1, 4, function() -- as when GAMMA's companions leave
 		fading = nil
+		if db.actor:is_talking() then db.actor:stop_talk() end
 		f()
 		return true
 	end)
@@ -778,16 +775,23 @@ local function captain_target()
 	return get_story_object_id(has_alife_info("wotm_captain_dead") and "wotm_spy" or "wotm_captain_squad")
 end
 
-local function need_kuznetsov() -- the player may have killed him long ago, and the game never brings him back
+local function needs_kuznetsov()
+	return has_alife_info("wotm_captain_given") and not has_alife_info("wotm_captain_planted") and not has_alife_info("wotm_left_monolith")
+end
+
+local function bring_kuznetsov() -- the player may have killed him long ago, and the game never brings him back
 	local old = get_story_se_object(KUZNETSOV)
 	if old and old:alive() then return end
-	if old then story_objects.unregister(old.id) end
+	if old then -- his body would take the story_id back when a save is loaded
+		story_objects.unregister(old.id)
+		alife_release(old)
+	end
 	SIMBOARD:create_squad(SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2, KUZNETSOV .. "_squad")
 end
 
 function start_captain()
 	give_info("wotm_captain_given")
-	need_kuznetsov()
+	bring_kuznetsov()
 	place_by(db.actor, "wotm_spy_squad")
 	place_squads({ { has_alife_info("wotm_convoy_alarm") and "wotm_captain_squad_alarm" or "wotm_captain_squad", unpack(ROAD_START) } })
 	task_manager.get_task_manager():give_task("wotm_captain_quest", get_story_object_id("wotm_prophet"))
@@ -812,7 +816,7 @@ function finish_captain()
 	give_info("wotm_captain_done")
 end
 
--- his storyline ends with the army's attack on the CNPP
+-- Kuznetsov's storyline ends with the army's attack on the CNPP
 function not_story_monolith()
 	return not is_story_monolith()
 end
@@ -906,7 +910,7 @@ function on_game_start()
 			spy_hit(npc, hit.power)
 			return false
 		end
-		if sec == KUZNETSOV and has_alife_info("wotm_captain_given") and not has_alife_info("wotm_captain_planted") then return false end
+		if sec == KUZNETSOV and needs_kuznetsov() then return false end
 		return before_hit(npc, hit, bone)
 	end
 

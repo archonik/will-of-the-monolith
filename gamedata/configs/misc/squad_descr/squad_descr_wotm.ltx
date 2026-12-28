@@ -453,18 +453,14 @@ npc = wotm_spy
 story_id = wotm_spy_squad
 
 ; The captain and his escort on the road in Darkscape
-[wotm_escort_veteran]:sim_default_military_3
+[wotm_escort_veteran]:wotm_raid_veteran
 custom_data = scripts\wotm_captain.ltx
-wotm_rank = 20000
-[wotm_escort_master]:sim_default_military_4
+[wotm_escort_master]:wotm_raid_master
 custom_data = scripts\wotm_captain.ltx
-wotm_rank = 42000
-[wotm_escort_legend]:sim_default_military_4
+[wotm_escort_legend]:wotm_raid_legend
 custom_data = scripts\wotm_captain.ltx
-wotm_rank = 55000
-[wotm_captain]:sim_default_military_4
+[wotm_captain]:wotm_escort_master
 character_profile = wotm_captain
-custom_data = scripts\wotm_captain.ltx
 
 [wotm_captain_squad]:online_offline_group
 faction = army

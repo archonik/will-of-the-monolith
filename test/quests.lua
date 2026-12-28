@@ -127,7 +127,7 @@ env.disable_info = function(i) info[i] = nil end
 local function find_item(sec) assert(item_at[sec], sec .. " exists"); return {id = sec, section = function() return sec end} end
 env.get_story_se_item = find_item
 env.SIMBOARD = {smarts_by_names = {jup_b219 = {id = "factory"}}}
-env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return type(v) == "number" and level_name or v end} end} end -- numbers are here
+env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return v == 1115 and "darkscape" or type(v) == "number" and level_name or v end} end} end -- all other numbers are here
 env.alife_object = function(id) for _, s in pairs(squads) do if s.id == id then return s end end end
 env.dialogs = {relocate_money = function(_, n, dir) assert(dir == "in"); money = money + n end}
 local goodwill, told = {monolith = 0, greh = 0}, 0
@@ -854,15 +854,12 @@ info.wotm_convoy_done = true
 local here = vec(1, 2, 3)
 env.db.actor.position = function() return here end
 env.db.actor.level_vertex_id = function() return 10 end
-env.game_graph = function() return {vertex = function(_, v) return {level_id = function() return v == 1115 and "darkscape" or type(v) == "number" and level_name or v end} end} end
 env.SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2 = {id = "headquarters"}
 local colonel, brought_back, forgotten = {id = 9, alive = function(o) return not o.dead end}, 0, nil
 env.get_story_se_object = function(sid) if sid == KUZNETSOV then return colonel end return squads[sid] end
 env.get_story_object_id = function(sid) return (sid == "wotm_prophet" or sid == KUZNETSOV or sid == "wotm_spy" and squads.wotm_spy_squad or squads[sid]) and sid end
 env.story_objects = {unregister = function(id) forgotten = id end}
 env.SIMBOARD.create_squad = function(_, smart, sec) assert(smart.id == "headquarters" and sec == KUZNETSOV .. "_squad"); brought_back = brought_back + 1 end
-local objects, foe = {}, nil
-env.level.object_by_id = function(id) return objects[id] end
 local captain_step
 local online, saved, companions, set_up, dismissed = {}, {}, {}, 0, 0
 env.game_object = {friend = 0, neutral = 1, enemy = 2}
@@ -933,8 +930,11 @@ end
 assert(escort(true) == "captain" .. (" legend"):rep(4) .. (" master"):rep(8) .. (" veteran"):rep(4), "the army is on alert")
 assert(escort(nil) == "captain" .. (" master"):rep(4) .. (" veteran"):rep(4), "nobody expects anything")
 assert(brought_back == 0, "Kuznetsov lives")
+local buried; local release = env.alife_release
+env.alife_release = function(o) buried = o; return true end
 colonel.dead = true; escort(nil)
-assert(brought_back == 1 and forgotten == 9, "without a colonel the quest could not end")
+env.alife_release = release
+assert(brought_back == 1 and forgotten == 9 and buried == colonel, "without a colonel the quest could not end")
 colonel = nil; escort(nil)
 assert(brought_back == 2, "also when his body is gone")
 colonel = {id = 9, alive = function() return true end}
@@ -1003,7 +1003,9 @@ online.wotm_spy = spy; captain_step()
 assert(dark and squads.wotm_spy_squad and not squads.wotm_impostor_squad, "the screen fades first")
 dark = nil; captain_step()
 assert(not dark, "once")
-assert(events[1]() == true and not squads.wotm_spy_squad and dismissed == 1 and not companions[spy.squad.id], "in the dark the spy goes")
+local hung_up; env.db.actor.stop_talk = function() talking, hung_up = false, true end
+talking = true -- they spoke to him again in the dark
+assert(events[1]() == true and hung_up and not squads.wotm_spy_squad and dismissed == 1 and not companions[spy.squad.id], "in the dark the spy goes")
 online.wotm_spy = nil
 goes_with_player(comes_online("wotm_impostor", 6))
 assert(field("wotm_impostor_squad", "faction") == "army" and field("wotm_impostor", "character_profile") == field("wotm_captain", "character_profile"), "and the captain is back, face, voice and all")
@@ -1054,6 +1056,7 @@ escort(nil)
 comes_online("wotm_spy", 5); captain_step()
 faction = "stalker"
 assert(captain_step() == "fail" and not next(squads) and not next(companions), "nobody stays behind")
+assert(hits_kuznetsov() == "GAMMA's", "and nobody needs Kuznetsov any more")
 info.wotm_left_monolith, faction, online = nil, "monolith", {}
 assert(captain_step() == nil, "the test goes on")
 squads = factory
