@@ -134,7 +134,7 @@ the Vehicle Graveyard:
 | `guard1` | 24 m from the truck | 1 master, 3 veterans |
 | `guard2`, `guard3` | on the way to the graveyard, on the way to the exit | the same each |
 | `guard4` | the Makeshift Outpost, where GAMMA has loners | the same |
-| `help1`, `help2`, once all guards are dead | beside the exit to Agroprom | 1 legend, 3 masters each |
+| `help1`, `help2`, once fewer than 3 guards are alive | beside the exit to Agroprom | 1 legend, 3 masters each |
 
 `guard1` keeps his post like the guards in X-16. The other three leave theirs and go after the player once the player has
 hit any soldier of the convoy; the help does so right away. Nobody has to be killed: in an army disguise the player can walk

@@ -564,21 +564,23 @@ local function convoy_attacked(squad, by) -- by the player: the squads that don'
 	if squad and squad:section_name():find("^wotm_convoy_") and by == db.actor:id() then give_info("wotm_convoy_alarm") end
 end
 
-local function guards_alive()
-	for _, m in ipairs(CONVOY_GUARDS) do
+local function count_alive(marks)
+	local alive = 0
+	for _, m in ipairs(marks) do
 		local squad = get_story_se_object(m[1])
 		if squad then
 			for k in squad:squad_members() do
-				if k.object and k.object:alive() then return true end
+				if k.object and k.object:alive() then alive = alive + 1 end
 			end
 		end
 	end
-	return false
+	return alive
 end
 
 -- Only the army's own may take a case. Duty and ecologists, no enemies of the army, can walk up to the truck in peace
 local function case_taken(item)
-	if not item:section():find("^wotm_convoy_") or level.name() ~= GARBAGE or not guards_alive() then return end
+	if not item:section():find("^wotm_convoy_") or level.name() ~= GARBAGE then return end
+	if count_alive(CONVOY_GUARDS) + count_alive(CONVOY_HELP) == 0 then return end
 	if not gameplay_disguise.is_actor_disguised() or character_community(db.actor) == "actor_army" then return end
 	gameplay_disguise.expose_actor(nil, "army", true)
 	give_info("wotm_convoy_alarm")
@@ -596,7 +598,7 @@ local function convoy_step()
 		for _, case in ipairs(CONVOY_CASES) do place_object(case) end
 		place_object(CONVOY_TRUCK).angle = CONVOY_TRUCK_ANGLE
 		give_info("wotm_convoy_ready")
-	elseif not has_alife_info("wotm_convoy_help") and not guards_alive() then
+	elseif not has_alife_info("wotm_convoy_help") and count_alive(CONVOY_GUARDS) < 3 then
 		place_squads(CONVOY_HELP)
 		give_info("wotm_convoy_help")
 	end

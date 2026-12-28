@@ -794,13 +794,19 @@ level_name, looks = "l02_garbage", "monolith"
 army = -510; convoy()
 assert(army == -500, "killing the soldiers costs no goodwill")
 squads.wotm_convoy_guard1, squads.wotm_convoy_guard2, squads.wotm_convoy_guard3 = nil, nil, nil
-for i = 1, 3 do squads.wotm_convoy_guard4.npcs[i].object.dead = true end
+local last = squads.wotm_convoy_guard4.npcs
+last[1].object.dead = true
 convoy()
-assert(count("help") == 0, "one guard is still alive")
-squads.wotm_convoy_guard4.npcs[4].object.dead = true
+assert(count("help") == 0, "three guards still manage without help")
+for i = 2, 4 do last[i].object.dead = true end
 assert(not takes("wotm_convoy_armor", "dolg"), "dead guards find nobody out")
+last[3].object.dead, last[4].object.dead = false, false
+assert(takes("wotm_convoy_armor", "dolg"), "the last two do")
 looks = "monolith"
 convoy() convoy()
+last[3].object.dead, last[4].object.dead = true, true
+assert(takes("wotm_convoy_armor", "dolg"), "and so does the help")
+looks = "monolith"
 comes("help1", "legend master master master") comes("help2", "legend master master master")
 
 assert(not offered("wotm_prophet_convoy_cases"), "nothing to hand over yet")
