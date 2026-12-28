@@ -75,6 +75,18 @@ for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]
     tilted = tilted + (tilt and 1 or 0)
   end
 end
+-- GAMMA's normal animations hold the handguard behind the foregrip (seen in game 2026-12-28)
+local held = 0
+for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]+") do
+  if line:find("^%[wpn_wotm_ak12.*_hud%]:") then
+    assert(line:find(", wotm_ak12_grip", 1, true), line .. " leaves the foregrip in the air")
+    held = held + 1
+  end
+end
+assert(held == #rifles)
+for key, value in pairs(sections.wotm_ak12_grip) do
+  assert(key:find("^anm_") and value:find("^a12_[%l_]+_w_gl"), key .. " takes the hand off the foregrip")
+end
 assert(tilted == 18 and sections.wotm_ak12_tilt.aim_hud_offset_alt_rot:match("(%S+)$") == "-0.9")
 
 -- the foregrip and a launcher sit in the same place

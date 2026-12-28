@@ -291,7 +291,7 @@ print(f"laser moved {(to_rail * 1000).round(1)} mm, its dot {(to_barrel * 1000).
 grip = one(gripped, "wpn_foregrip_zenit_rk_1_diff")
 at = points(grip)["pos"]
 low, high = at[:, 2].min(), at[:, 2].max()
-to_rail = np.array([0, rail(body, .22, .32, False) - rail(np.concatenate([points(m)["pos"] for m in gripped if "mono_part" in texture(m)]), low, high, False), .27 - (low + high) / 2])
+to_rail = np.array([0, rail(body, .22, .32, False) - rail(np.concatenate([points(m)["pos"] for m in gripped if "mono_part" in texture(m)]), low, high, False), .245 - (low + high) / 2])  # .245: in the closed left hand of GAMMA's launcher animations
 
 magazine = one(meshes, "wpn_mak12_mag")
 rest = [m for m in meshes if m is not magazine]
