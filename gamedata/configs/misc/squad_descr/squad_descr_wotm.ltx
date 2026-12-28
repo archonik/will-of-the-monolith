@@ -411,3 +411,33 @@ story_id = wotm_lab_exit1
 faction = killer
 npc = wotm_lab_master, wotm_lab_veteran, wotm_lab_veteran, wotm_lab_veteran
 story_id = wotm_lab_exit2
+
+; Quest 4, the broken convoy in Garbage: quest 2's soldiers with posts of their own
+[wotm_convoy_veteran]:wotm_raid_veteran
+custom_data = scripts\wotm_convoy.ltx
+[wotm_convoy_master]:wotm_raid_master
+custom_data = scripts\wotm_convoy.ltx
+[wotm_convoy_legend]:wotm_raid_legend
+custom_data = scripts\wotm_convoy.ltx
+
+[wotm_convoy_guard1]:online_offline_group
+faction = army
+npc = wotm_convoy_master, wotm_convoy_veteran, wotm_convoy_veteran, wotm_convoy_veteran
+story_id = wotm_convoy_guard1
+
+[wotm_convoy_guard2]:wotm_convoy_guard1
+story_id = wotm_convoy_guard2
+
+[wotm_convoy_guard3]:wotm_convoy_guard1
+story_id = wotm_convoy_guard3
+
+[wotm_convoy_guard4]:wotm_convoy_guard1
+story_id = wotm_convoy_guard4
+
+[wotm_convoy_help1]:online_offline_group
+faction = army
+npc = wotm_convoy_legend, wotm_convoy_master, wotm_convoy_master, wotm_convoy_master
+story_id = wotm_convoy_help1
+
+[wotm_convoy_help2]:wotm_convoy_help1
+story_id = wotm_convoy_help2

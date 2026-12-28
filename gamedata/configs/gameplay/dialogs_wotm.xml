@@ -144,4 +144,36 @@
 			</phrase>
 		</phrase_list>
 	</dialog>
+
+	<dialog id="wotm_prophet_convoy">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_lab_done</has_info>
+		<dont_has_info>wotm_convoy_given</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_convoy_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_convoy_1</text>
+				<action>wotm_quests.start_convoy</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_convoy_cases">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<precondition>wotm_quests.has_convoy_cases</precondition>
+		<dont_has_info>wotm_convoy_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_convoy_cases_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_convoy_cases_1</text>
+				<action>wotm_quests.finish_convoy</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
 </game_dialogs>

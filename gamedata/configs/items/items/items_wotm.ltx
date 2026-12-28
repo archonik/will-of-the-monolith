@@ -90,6 +90,36 @@ inv_grid_y      = 16
 inv_weight      = 3
 quest_item      = true
 
+; Quest 4: the locked case of GAMMA's "Drug Runner" task
+[wotm_convoy_uniform]:tch_quest
+visual          = dynamics\equipments\quest\safe_container.ogf
+description     = st_wotm_convoy_uniform_descr
+inv_name        = st_wotm_convoy_uniform
+inv_name_short  = st_wotm_convoy_uniform
+inv_grid_width  = 2
+inv_grid_height = 2
+inv_grid_x      = 4
+inv_grid_y      = 11
+inv_weight      = 9.4
+quest_item      = true
+
+[wotm_convoy_armor]:tch_quest
+visual          = dynamics\equipments\quest\safe_container.ogf
+description     = st_wotm_convoy_armor_descr
+inv_name        = st_wotm_convoy_armor
+inv_name_short  = st_wotm_convoy_armor
+inv_grid_width  = 2
+inv_grid_height = 2
+inv_grid_x      = 4
+inv_grid_y      = 11
+inv_weight      = 8.5
+quest_item      = true
+
+; The army's ZIL-131, with every bone fixed so that nothing on it moves
+[wotm_convoy_truck]:physic_object
+visual          = dynamics\vehicles\veh_zil_131\veh_zil_131_u_01.ogf
+fixed_bones = root,apaksa,augsa,back_axle,back_left_wheel,back_right_wheel,back_axle2,back_left_wheel2,back_right_wheel2,back_bump,back_kabina,bak_left,bak_right,dirt_left_augsa,dirt_left_left,dirt_left_right,dirt_right_augsa,dirt_right_left,dirt_right_right,exhausts,front_axle,front_left_wheel,front_right_wheel,front_bumper_by_andrei_gerasimo,kapot,kapot_front,kapot_left,kapot_right,kuzov,kuzov_back,kuzov_front,kuzov_left,kuzov_right,left_door,left_light,pakapiens_left,pakapiens_right,right_door,right_light,seat_left_,seat_right,stearing_wheel,zabaska
+
 ; The working Regenerator at the CNPP: Hideout Furniture's psi-light, always on. Without its ui_ lines and item, nobody can
 ; switch it off, refuel it or take it along.
 [wotm_regenerator_device]

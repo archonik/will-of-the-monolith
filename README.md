@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
 Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far quests 0
-to 3. The design is in
+to 4. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -120,6 +120,34 @@ machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-1
 the guards ran to the player at once: the elevator was the worst part and the second half almost empty. Then all of them kept
 their posts and nobody stood at the elevator, which was far too easy. The mix above, played to the case and `exit2` the same
 day, is what the user wants: time to heal after the ladder, then real pressure, and legends who wait at both ends of the hall.
+
+## Quest 4: Broken Convoy
+
+The Monolith has caught a wounded soldier with orders from Kyiv: a captain is on his way to the army's headquarters in
+Agroprom, and a transport with uniforms and armour broke down just short of it, in Garbage. The Prophet sends the player for
+the two locked cases in it, 9.4 and 8.5 kg, so that the spy who takes the captain's place looks the part. Soldiers, truck
+and cases appear when the player comes to Garbage, where they were marked in game, between the southern exit to Agroprom and
+the Vehicle Graveyard:
+
+| Squad | Where | Who |
+|---|---|---|
+| `guard1` | 24 m from the truck | 1 master, 3 veterans |
+| `guard2`, `guard3` | on the way to the graveyard, on the way to the exit | the same each |
+| `guard4` | the Makeshift Outpost, where GAMMA has loners | the same |
+| `help1`, `help2`, once fewer than 3 guards are alive | beside the exit to Agroprom | 1 legend, 3 masters each |
+
+`guard1` keeps his post like the guards in X-16. The other three leave theirs and go after the player once the player has
+hit any soldier of the convoy or been hit by one; the help does so right away. Nobody has to be killed: in an army disguise
+the player can walk up and take the cases, as long as GAMMA's suspicion meter allows. Other disguises work as in the rest of
+GAMMA, which lets Duty and ecologists near the army, until the player takes a case: then they are found out and the squads
+come. Emissions and psi storms spare the convoy's soldiers. Until the quest is done, army kills in Garbage cost no goodwill.
+The Prophet pays 20,000 RU and 200 goodwill with the Monolith and Sin, and the survivors and the truck disappear.
+
+The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Played on
+2026-12-28: in an army disguise the player left with both cases, no alarm and all 16 guards at their posts; by force
+`guard1` stayed near his post, the others and the help came, and all 24 soldiers died. In a wrong disguise the player was
+found out on taking the first case and the soldiers attacked at once; that run needed god mode. After the last payout the
+truck was gone.
 
 ## Regenerator recipes
 
