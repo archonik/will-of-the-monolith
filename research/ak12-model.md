@@ -26,6 +26,7 @@ After the first try in game (2026-12-28):
 
 - **Laser of the rifle**: the big one on top (PEQ-16A) hid the iron sights, so the rifle has a small one from 3DSS's KSG-23 on the right. "Monolith's Light" always has its scope and keeps the big one
 - **Leaning aim**: mirrored on both rifles, because the folded thermal sight stood in the view (it and the rifle hid 61% of the middle, now 19%)
+- **Other sights for "Monolith's Light"** (user's choice): only the SpecterDR and the plain Leupold Mark 8, no close-range sights. The section of each is `wpn_wotm_ak12_mono_kit_<item>`. GAMMA and 3DSS don't expect a rifle whose own sight returns: detaching looks for an item name inside the section's name and finds `mono_kit`, and the battery of the thermal sight is dropped when another sight goes on; `wotm_ak12.script` corrects both
 - **Only GAMMA's own parts**: checked against an installation with nothing but GAMMA and GOAT. The flashlight was a model of Universal Tactical Light Framework and is now the X400 of 3DSS's USP; its light still needs that framework, GAMMA has nothing for it
 
 Looked up for it:

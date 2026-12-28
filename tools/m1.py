@@ -4,7 +4,7 @@ laser, a foregrip and an emblem. No part comes from a mod that GAMMA lacks.
 The rifle: green and black, 45 rounds, no launcher, one model per scope. Its laser is a small one on the right side, since the
 big one on top stands before the iron sights.
 The Monolith's Light: the camouflage of the Monolith's suits, 60 rounds, the laser of the old one (wotm_ak12_hud.ogf, see
-ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS switches the bones mag_on and mag_off). Its foregrip
+ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS switches the bones mag_on and mag_off), and a model for each other sight it takes. Its foregrip
 hangs on the bone muzzle_gl, which holds nothing else, so that wotm_ak12.script can hide it under a launcher.
 
 nix-shell -p imagemagick 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -I tools/m1.py <GAMMA/mods> <gamedata>'
@@ -35,6 +35,7 @@ LIGHT = out / "meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf"
 TEXTURES = mods / "76- Boomsticks and Sharpsticks - Mich/gamedata/textures/wpn"
 WORLD_TEXTURE = mods / "Burn's Optimised World Models/gamedata/textures/wpn/wpn_ak12_m1_world_Base.dds"
 SCOPES = "acog specter c-more 0kp2 ac10632 leupold e0t2 pn23 gauss rmr susat compm4s marchf kemper trijicon_rmr mark8_rmr spec_alt mepro ekp8_18".split()
+LIGHT_SCOPES = "specter", "leupold"  # what the Monolith's Light takes in place of its own
 CHILDREN, BONES = 9, 13  # OGF chunks
 HEADER, TEXTURE, VERTICES, INDICES, DETAIL = 1, 2, 3, 4, 6  # chunks of a child mesh
 ONE_BONE = (1, 0x12071980)
@@ -335,9 +336,10 @@ clamp = rebuilt(clamp, points(clamp), faces(clamp)[(points(clamp)["pos"][:, 0] >
 small_laser = [moved(one(shotgun, "lewd_laser"), to_side, 0, turn), clamp]
 beam = [moved(one(shotgun, "laserbeam_green"), to_side, 0, turn), laser[2]]
 
+hidden_grip = moved(grip, to_rail, names.index("muzzle_gl"))
 light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff"))
 save(folder / "wotm_ak12_m1_light_hud.ogf", rifle,
-     repainted(rest, "camo") + light_magazine + laser + thermal + at_side + [moved(grip, to_rail, names.index("muzzle_gl"))])
+     repainted(rest, "camo") + light_magazine + laser + thermal + at_side + [hidden_grip])
 
 meshes_acog = meshes
 small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"))
@@ -347,6 +349,9 @@ for scope in ["", *SCOPES]:
     kept = [m for m in meshes if texture(m).split("\\")[-1] not in ("wpn_mak12_mag", "wpn_eft_ak74_gl_gp34_diff")]
     assert len(kept) == len(meshes) - 2
     save(folder / f"wotm_ak12_m1{'_' * bool(scope)}{scope}_hud.ogf", rifle, repainted(kept, "green") + small + small_laser + beam + [moved(grip, to_rail)])
+    if scope in LIGHT_SCOPES:
+        its_rest = [m for m in meshes if not texture(m).endswith("wpn_mak12_mag")]
+        save(folder / f"wotm_ak12_m1_light_{scope}_hud.ogf", rifle, repainted(its_rest, "camo") + light_magazine + laser + at_side + [hidden_grip])
 
 # on the ground and in other hands
 v, f = points(world_mesh), faces(world_mesh)
@@ -355,6 +360,8 @@ for p, low, high in pieces(v, f):
     its_magazine |= p & (high[1] < .035 and low[2] > .085 and high[2] < .2)
 assert .03 < its_magazine.mean() < .3
 bare = rebuilt(world_mesh, v, f[~its_magazine])
-for name, look, extra in (("", "green", small[1:2] + small_laser), ("_light", "camo", [light_magazine[1], laser[0], one(meshes_acog, acog), one(meshes_acog, "acogmount")] + at_side)):
+bare_light = [light_magazine[1], laser[0]] + at_side
+for name, look, extra in (("", "green", small[1:2] + small_laser), ("_light_bare", "camo", bare_light),
+                          ("_light", "camo", bare_light + [one(meshes_acog, acog), one(meshes_acog, "acogmount")])):
     save(folder / f"wotm_ak12_m1{name}_world.ogf", world,
-         repainted([bare], f"{look}_world", "wpn_ak12_m1_world_base") + extra + [moved(grip, to_rail, names.index("muzzle_gl"))])
+         repainted([bare], f"{look}_world", "wpn_ak12_m1_world_base") + extra + [hidden_grip])

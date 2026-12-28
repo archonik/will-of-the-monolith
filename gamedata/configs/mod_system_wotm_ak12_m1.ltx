@@ -42,21 +42,14 @@ hud = wpn_wotm_ak12_hud
 [wpn_wotm_ak12_hud]:wpn_ak12_m1_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_hud.ogf
 
-; the Tactical Kit turns it into the Monolith's Light. Its numbers are the old Monolith's Light's
-[wpn_wotm_ak12_mono_kit]:wpn_ak12_m1, acog_s
+[wotm_ak12_light] ; shared by the Monolith's Light and its versions with another sight in place of the ACOG and the thermal sight
 parent_section          = wpn_wotm_ak12_mono_kit
-hud                     = wpn_wotm_ak12_mono_kit_hud
-scopes                  = none
+scopes                  = specter, leupold
 inv_name                = st_wpn_ak12_mono_kit
 inv_name_short          = st_wpn_ak12_mono_kit
 description             = st_wpn_ak12_mono_kit_descr
-visual                  = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_world.ogf
 icons_texture           = ui\wotm_ak12_icons
-inv_grid_x              = 0
-inv_grid_y              = 2
 upgr_icon_path          = ui\wotm_ak12_icons
-upgr_icon_x             = 0
-upgr_icon_y             = 350
 silencer_x              = 196
 silencer_y              = 9
 grenade_launcher_x      = 103
@@ -79,6 +72,28 @@ bullet_speed            = 900
 fire_dispersion_base    = 0.30
 laser_status            = true
 script_binding          = wotm_ak12.bind
+canted_sights           = ; none: the folded thermal sight would stand before them
+; the flashlight, its lens in metres. It shines only with Universal Tactical Light Framework, which GAMMA lacks; without it nothing reads this
+utlf_mode            = built_in
+utlf_mount_bone      = wpn_body
+utlf_mount_position  = 0.0269, 0.05, 0.335
+utlf_mount_rotation  = 0, 0, 0
+utlf_mount_scale     = 0.001
+utlf_light_direction = 0, 0, 0
+utlf_light_offset    = 0, 0, 0
+utlf_color           = 1, 0.96, 0.88, 0.55
+utlf_cone_deg        = 62
+utlf_range           = 40
+utlf_shadow          = true
+
+; the Tactical Kit turns it into the Monolith's Light. Its numbers are the old Monolith's Light's
+[wpn_wotm_ak12_mono_kit]:wpn_ak12_m1, acog_s, wotm_ak12_light
+hud                     = wpn_wotm_ak12_mono_kit_hud
+visual                  = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_world.ogf
+inv_grid_x              = 0
+inv_grid_y              = 2
+upgr_icon_x             = 0
+upgr_icon_y             = 350
 ; the ACOG, as on the old one
 reticle_profiles        = acog_ta11_donut, acog_ta11e_chevron, acog_ta31_300blk, acog_ta31_crosshair, acog_ta31_rco_chevron, acog_ta31h_horseshoe_dot, acog_ta33_horseshoe_dot, acog_ta50_crosshair
 reticle_default_profile = acog_ta11_donut
@@ -95,19 +110,6 @@ s3ds_image_type            = 2
 custom_ui_func             = magnifier_switch.on_hud_attach
 lens_hide_mag_off_restore  = true
 magnifier_inherit_zoom     = true
-canted_sights              = ; none: the thermal sight folds in front of them
-; the flashlight, its lens in metres. It shines only with Universal Tactical Light Framework, which GAMMA lacks; without it nothing reads this
-utlf_mode            = built_in
-utlf_mount_bone      = wpn_body
-utlf_mount_position  = 0.0269, 0.05, 0.335
-utlf_mount_rotation  = 0, 0, 0
-utlf_mount_scale     = 0.001
-utlf_light_direction = 0, 0, 0
-utlf_light_offset    = 0, 0, 0
-utlf_color           = 1, 0.96, 0.88, 0.55
-utlf_cone_deg        = 62
-utlf_range           = 40
-utlf_shadow          = true
 [wpn_wotm_ak12_mono_kit_hud]:wpn_ak12_m1_acog_hud, wotm_ak12_tilt
 item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_hud.ogf
 ; grenades leave from the same place, but not from the bone muzzle_gl: the foregrip hangs on it and a launcher hides it
@@ -122,6 +124,26 @@ s3ds_eye_relief = 2
 s3ds_exit_pupil = 0.56
 s3ds_chroma_power = 0.02
 s3ds_reticle_type = 3
+
+; the Monolith's Light with another sight; without it the ACOG and the thermal sight are back
+[wotm_ak12_light_bare]
+visual        = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_bare_world.ogf
+inv_grid_x    = 5
+inv_grid_y    = 0
+upgr_icon_x   = 0
+upgr_icon_y   = 450
+[wpn_wotm_ak12_mono_kit_specter]:wpn_ak12_m1_specter, wotm_ak12_light, wotm_ak12_light_bare
+hud = wpn_wotm_ak12_mono_kit_specter_hud
+[wpn_wotm_ak12_mono_kit_specter_hud]:wpn_ak12_m1_specter_hud
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_specter_hud.ogf
+fire_bone2  = wpn_body
+fire_point2 = -0.0024, -0.0139, 0.505
+[wpn_wotm_ak12_mono_kit_leupold]:wpn_ak12_m1_leupold, wotm_ak12_light, wotm_ak12_light_bare
+hud = wpn_wotm_ak12_mono_kit_leupold_hud
+[wpn_wotm_ak12_mono_kit_leupold_hud]:wpn_ak12_m1_leupold_hud, wotm_ak12_tilt
+item_visual = dynamics\weapons\wotm_ak12_m1\wotm_ak12_m1_light_leupold_hud.ogf
+fire_bone2  = wpn_body
+fire_point2 = -0.0024, -0.0139, 0.505
 
 ; the rifle with a scope
 [wpn_wotm_ak12_acog]:wpn_ak12_m1_acog, wotm_ak12_rifle

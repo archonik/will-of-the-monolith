@@ -2,8 +2,9 @@
 
 nix-shell -p blender imagemagick --run 'blender -b --factory-startup -P tools/m1_icons.py -- <GAMMA/mods> gamedata'
 
-wotm_ak12_icons.dds, 512 x 512: two inventory icons of 250 x 100 below each other and, from 250 down, the same two for the upgrade
-window, 300 x 100. The scopes' own small pictures lie over the first one, so its scope mount is where GAMMA's AK-12 icon has it.
+wotm_ak12_icons.dds, 512 x 1024: two inventory icons of 250 x 100 below each other, to the right of the first the Monolith's Light
+without its sights and, from 250 down, the same three for the upgrade window, 300 x 100. The scopes' own small pictures lie over the
+first and the third one, so their scope mount is where GAMMA's AK-12 icon has it.
 """
 import struct
 import subprocess
@@ -16,7 +17,8 @@ import bpy
 mods, out = map(Path, sys.argv[-2:])
 FOLDER = out / "meshes/dynamics/weapons/wotm_ak12_m1"
 FINE = 4  # drawn larger, then shrunk
-HIDDEN = {"none", "wpn_scope_pso_1m2-1_lens_diff", "acog_lum_centered", "laserbeam_green", "laserdot_green", "wpn_silencer_hexagon", "wpn_eft_ak74_gl_gp34_diff"}
+HIDDEN = {"none", "wpn_scope_pso_1m2-1_lens_diff", "acog_lum_centered", "laserbeam_green", "laserdot_green", "wpn_silencer_hexagon", "wpn_eft_ak74_gl_gp34_diff",
+          "wpn_addon_scope_cqbss", "sp34-fde_d", "leupold_cross"}  # the last three: the Leupold, its mount and reticle
 
 
 def chunks(data):
@@ -89,11 +91,11 @@ def draw(model, target, folder):
 ASIDE = {20}  # the bone mag_off: the thermal sight's second place
 with tempfile.TemporaryDirectory() as tmp:
     small, large = [], []
-    for i, model in enumerate(("wotm_ak12_m1_hud.ogf", "wotm_ak12_m1_light_hud.ogf")):
+    for i, (model, place) in enumerate((("wotm_ak12_m1_hud.ogf", "+0+0"), ("wotm_ak12_m1_light_hud.ogf", "+0+100"), ("wotm_ak12_m1_light_leupold_hud.ogf", "+250+0"))):
         target = Path(tmp, f"icon{i}.png")
         draw(model, target, tmp)
-        small += ["(", target, "-resize", "250x100", "-unsharp", "0x.6", ")", "-geometry", f"+0+{100 * i}", "-composite"]
+        small += ["(", target, "-resize", "250x100", "-unsharp", "0x.6", ")", "-geometry", place, "-composite"]
         large += ["(", target, "-resize", "300x100", "-unsharp", "0x.6", ")", "-geometry", f"+25+{250 + 100 * i}", "-composite"]
     icons = out / "textures/ui/wotm_ak12_icons.dds"
     icons.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["magick", "-size", "512x512", "xc:none", *small, *large, "-define", "dds:compression=dxt5", "-define", "dds:mipmaps=0", icons], check=True)
+    subprocess.run(["magick", "-size", "512x1024", "xc:none", *small, *large, "-define", "dds:compression=dxt5", "-define", "dds:mipmaps=0", icons], check=True)
