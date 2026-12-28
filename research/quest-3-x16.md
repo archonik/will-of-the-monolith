@@ -98,6 +98,7 @@ GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not 
 
 ## Decided
 
+- For now the rifles and the kit come only as quest rewards, with no drops. The unlock follows once the model and every scope that fits it are fixed (user, 2026-12-28)
 - All of X-16's mutants go while the quest is open, and the unlock is for Monolith players only (2026-12-27)
 - Who stands where, the pay, the Psy-block and what happens to survivors: see the design (2026-12-28). A player without the raid's rifle gets another plain one with the kit
 - The ecologists are `sim_default_ecolog_01`, the only ones who all wear the scientists' suits. Mercenaries and ecologists are neutral to each other (`game_relations.ltx`)
@@ -106,4 +107,4 @@ GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not 
 ## Open
 
 1. With GOAT: a repainted `wpn_ak12_m1`, or rails for the old rifle? The rewards now rest on the old one
-2. Who carries the three items after the unlock, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
+2. When the unlock is built: who carries the three items, and how often? Recommended: the rifles on high-ranking Monolith fighters, the kit in their loot, all rare
