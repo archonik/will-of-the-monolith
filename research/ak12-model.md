@@ -71,7 +71,7 @@ The user wants to keep the 45- and 60-round magazines, or to reuse others (2026-
 - In the old rifles each magazine is a mesh of its own on the bone `magazin`, so it moves over as it is. The 45's rounds hang on the bone `muzzle` and are not needed
 - The M1 carries **two** magazines for its reload (`magazin`, `magazin1`), in one mesh with its cartridges (`bullets`, `gilza`, `pulka`): replace only the two, keep the cartridges, and put ours in twice
 - The number of rounds is a line in the config (`ammo_mag_size`: M1 30, old rifle 45, Monolith's Light 60). Mags Reloaded is not enabled in this install
-- To check in game: the hand during the reload. The animation holds a 30-round magazine; the 45 is 56 mm longer, the 60 is 34 mm longer and 8 mm wider on each side
+- The reload animation holds a 30-round magazine; the 45 is 56 mm longer, the 60 is 34 mm longer and 8 mm wider on each side
 - Others in the installed mods, all separate meshes: another 45 (`wpn_mag_5x45_45rnd_black`, fits too), a finer 30 (`ak105_tactical\mag`, 12,850 triangles, Pedritos), the RPK-74M's (`magazine_rpk74m`), a 60 of Gunslinger's (`wpn_mag_5x45_60rnd`) and the RPK-16's 95-round drum, whose place on the gun is not worked out
 
 ### Other parts
@@ -116,9 +116,3 @@ CC BY only asks for credit, so such a rifle could go into a public release. The 
 - **Onshape**: works for parts too, and the user knows it. On the free plan [every document is public and anyone may reuse it](https://www.onshape.com/en/legal/terms-of-use): never import a game or Sketchfab mesh there, not even as a reference
 - **Blender by script** joins it together: bevels, unwrapping, baking and painting
 - No example of a rifle of this quality made in OpenSCAD or CadQuery was found. Artists who model guns in CAD still bevel, unwrap, bake and paint them elsewhere ([example](https://80.lv/articles/making-a-steampunk-machine-gun-in-fusion-360-substance-3d-painter))
-
-## Open
-
-1. Which route; with route 1, does the M1 replace the old rifle in quests 2 and 3, or only the Monolith's Light?
-2. Colours and logo: which parts green, and what the emblem looks like
-3. A first test in game: one repainted M1 without a scope, to see the paint, wear and logo under the game's light

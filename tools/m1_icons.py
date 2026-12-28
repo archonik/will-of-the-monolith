@@ -20,6 +20,7 @@ FOLDER = out / "meshes/dynamics/weapons/wotm_ak12_m1"
 FINE = 4  # drawn larger, then shrunk
 HIDDEN = {"none", "wpn_scope_pso_1m2-1_lens_diff", "acog_lum_centered", "laserbeam_green", "laserdot_green", "wpn_silencer_hexagon", "wpn_eft_ak74_gl_gp34_diff",
           "crosshair_red_dot_simple", "wpn_addon_lens_green"}
+ENABLED = [line[1:] for line in (mods.parent / "profiles/G.A.M.M.A/modlist.txt").read_text("utf-8").splitlines() if line[0] == "+"]  # the winner first
 LEUPOLD = {"wpn_addon_scope_cqbss", "sp34-fde_d"}
 
 
@@ -31,9 +32,12 @@ def chunks(data):
         at += 8 + size
 
 
-def texture_file(name):  # ours first, then the first mod that has it: they are the same picture everywhere it matters here
+def texture_file(name):  # ours first, then the one that wins in MO2
     ours = out / "textures" / (name + ".dds")
-    return ours if ours.exists() else next(iter(sorted(mods.glob(f"*/gamedata/textures/{name}.dds", case_sensitive=False))))
+    if ours.exists():
+        return ours
+    found = {f.relative_to(mods).parts[0]: f for f in mods.glob(f"*/gamedata/textures/{name}.dds", case_sensitive=False)}
+    return next(found[mod] for mod in ENABLED if mod in found)
 
 
 def draw(model, target, folder, hidden=()):

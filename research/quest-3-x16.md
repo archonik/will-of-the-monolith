@@ -59,7 +59,7 @@ A rebuild from the local SPT install stays possible: SPT has the AK-12 and its p
 
 ### The plain AK-12
 
-`wpn_ak12_custom` is the CNPP raid's reward (user, 2026-12-27), so its scopes have to work. In game all its magnified scopes showed the old black overlay (user, 2026-12-27): none of the models had a 3DSS lens. `tools/ak12.py` now puts one into each of the ten:
+`wpn_ak12_custom` was the CNPP raid's reward (user, 2026-12-27; since 2026-12-28 it is `wpn_wotm_ak12`), so its scopes have to work. In game all its magnified scopes showed the old black overlay (user, 2026-12-27): none of the models had a 3DSS lens. `tools/ak12.py` now puts one into each of the ten:
 
 - ACOG, CQBSS, PN23, March F and Gauss sight: 3DSS has the same scope, all but the PN23 at another size
 - SpecterDR: the same, with parts reworked, so it is fitted by the points that agree

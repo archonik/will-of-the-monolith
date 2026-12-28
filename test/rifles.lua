@@ -54,9 +54,6 @@ for key, value in pairs(kit) do
   end
 end
 assert(light.canted_sights == "", "the folded thermal sight stands before canted sights")
-for _, scope in ipairs({"", "_specter", "_leupold"}) do
-  assert(sections["wpn_wotm_ak12_mono_kit" .. scope .. "_hud"].fire_bone2 == "wpn_body", "the foregrip's bone is hidden under a launcher, so grenades can't start there")
-end
 
 -- Faster fire alone would make the rewards kick harder than GAMMA's AK-12, whose numbers these are.
 local kick = {cam_dispersion = .545, cam_dispersion_inc = .0625, cam_step_angle_horz = 1.08,
@@ -67,25 +64,22 @@ end
 
 -- The second way to aim leans away from the folded thermal sight, but a scope with a second sight of its own needs its own aim.
 local own_sight, tilted = {specter = true, mono_kit_specter = true, triji = true, mark8_rmr = true, spec_alt = true}, 0
+local held = 0
 for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]+") do
   local scope, parents = line:match("^%[wpn_wotm_ak12_?(.-)_?hud%]:(.*)$")
   if scope then
     local tilt = parents:find(", wotm_ak12_tilt", 1, true) ~= nil
     assert(tilt == not own_sight[scope], scope .. " leans the wrong way")
-    tilted = tilted + (tilt and 1 or 0)
+    tilted, held = tilted + (tilt and 1 or 0), held + 1
+    assert(parents:find(", wotm_ak12_grip", 1, true), scope .. " leaves the foregrip in the air")
+    assert((parents:find(", wotm_ak12_light_hud", 1, true) ~= nil) == (scope:find("^mono_kit") ~= nil), scope .. ": the foregrip's bone is hidden under a launcher, so grenades can't start there")
   end
 end
+assert(held == #rifles and sections.wotm_ak12_light_hud.fire_bone2 == "wpn_body")
 -- GAMMA's normal animations hold the handguard behind the foregrip (seen in game 2026-12-28)
-local held = 0
-for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]+") do
-  if line:find("^%[wpn_wotm_ak12.*_hud%]:") then
-    assert(line:find(", wotm_ak12_grip", 1, true), line .. " leaves the foregrip in the air")
-    held = held + 1
-  end
-end
-assert(held == #rifles)
 for key, value in pairs(sections.wotm_ak12_grip) do
   assert(key:find("^anm_") and value:find("^a12_[%l_]+_w_gl"), key .. " takes the hand off the foregrip")
+  assert(not key:find("switch_mode"), "GAMMA takes this animation off its AK-12 and plays its own")
 end
 assert(tilted == 18 and sections.wotm_ak12_tilt.aim_hud_offset_alt_rot:match("(%S+)$") == "-0.9")
 
