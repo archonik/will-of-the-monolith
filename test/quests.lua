@@ -406,7 +406,7 @@ level_name, actor_pos, now = "pripyat", vec(0, 0, 0), now + 100000
 assert(raid() == nil and raid() == nil and health == 1, "the player may leave now")
 money, given = 0, {}
 talk("wotm_prophet_raid_won")
-assert(info[quest_done] and money == 20000 and table.concat(given, " ") == "wpn_ak12_custom" .. (" ammo_5.45x39_fmj"):rep(6), "20,000 RU, the AK-12 and 90 rounds")
+assert(info[quest_done] and money == 20000 and table.concat(given, " ") == "wpn_wotm_ak12" .. (" ammo_5.45x39_fmj"):rep(6), "20,000 RU, the AK-12 and 90 rounds")
 assert(liked(3), "and for the raid")
 assert(not offered("wotm_prophet_raid_won"), "paid once")
 local posts = read("configs/scripts/wotm_raid_guards.ltx")
@@ -685,11 +685,11 @@ level_name, inv.wotm_lab_data, inv.rifle = "pripyat", item("wotm_lab_data"), nil
 assert(not info[quest_done], "still open")
 given, released = {}, {}
 talk("wotm_prophet_lab_data")
-assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "mono_kit wpn_ak12_custom" and released.wotm_lab_data, "30,000 RU, the kit and a rifle for it")
+assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "mono_kit wpn_wotm_ak12" and released.wotm_lab_data, "30,000 RU, the kit and a rifle for it")
 assert(goodwill.monolith == 200 and goodwill.greh == 200 and told == 2, "200 goodwill with the Monolith and with Sin")
 assert(count("^wotm_lab_") == 0, "the survivors are gone")
 assert(respawns("x162_st_burer"), "and the mutants may come back")
-for _, rifle in ipairs({"wpn_ak12_custom", "wpn_ak12_custom_acog", "wpn_ak12_custom_mono_kit"}) do
+for _, rifle in ipairs({"wpn_wotm_ak12", "wpn_wotm_ak12_acog", "wpn_wotm_ak12_mono_kit"}) do
   info.wotm_lab_done, given, inv.rifle, inv.wotm_lab_data = nil, {}, item(rifle), item("wotm_lab_data")
   talk("wotm_prophet_lab_data")
   assert(table.concat(given, " ") == "mono_kit", "no second rifle for a player with " .. rifle)

@@ -1,0 +1,49 @@
+-- the Monolith's Light: its foregrip makes room for a grenade launcher (tools/m1.py hangs it on the bone muzzle_gl)
+function bind(obj)
+	obj:bind_object(rifle_binder(obj))
+end
+
+class "rifle_binder" (object_binder)
+function rifle_binder:__init(obj) super(obj) end
+
+function rifle_binder:update(delta)
+	object_binder.update(self, delta)
+	local launcher = self.object:weapon_is_grenadelauncher()
+	-- the first-person model only exists once the rifle is in hand
+	if launcher ~= self.launcher and z_3dss_shared.hud_ready(self.object) then
+		z_3dss_shared.set_bone_visible_both(self.object, "muzzle_gl", not launcher, true)
+		self.launcher = launcher
+	end
+end
+
+-- GAMMA looks for the attached sight anywhere in the section's name and can find mono_kit there: detaching a sight would
+-- give a Tactical Kit. Replaced while scripts load, so that the mods that wrap these in on_game_start wrap ours
+local LIGHT = "wpn_wotm_ak12_mono_kit"
+local SIGHTS = { [LIGHT .. "_specter"] = "specter", [LIGHT .. "_leupold"] = "leupold" }
+
+local has_scope = utils_item.has_scope
+function utils_item.has_scope(section)
+	return SIGHTS[section] or has_scope(section)
+end
+
+-- 3DSS forgets the charge of the thermal sight when another sight takes its place
+local BATTERY = "3dss_thermal_battery"
+local with_scope_attach = z_3dss_thermal_battery.with_scope_attach
+function z_3dss_thermal_battery.with_scope_attach(item, weapon, ...)
+	if weapon and weapon:section() == LIGHT then
+		se_save_var(weapon:id(), nil, "wotm_battery", se_load_var(weapon:id(), nil, BATTERY))
+	end
+	return with_scope_attach(item, weapon, ...)
+end
+
+local detach_scope = item_weapon.detach_scope
+function item_weapon.detach_scope(weapon)
+	local sight = weapon and SIGHTS[weapon:section()]
+	if not sight then return detach_scope(weapon) end
+	local rifle = alife_object(weapon:id())
+	local owner = rifle and rifle.parent_id and get_object_by_id(rifle.parent_id)
+	if not owner then return end
+	alife_create_item(sight, owner)
+	local new = alife_clone_weapon(rifle, LIGHT)
+	se_save_var(new.id, nil, BATTERY, se_load_var(new.id, nil, "wotm_battery"))
+end

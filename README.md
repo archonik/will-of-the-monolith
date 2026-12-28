@@ -62,8 +62,8 @@ Every wave is four squads of four, one at each of four spots in a half circle 12
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
 there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 200 m from the entrance, or to another
 level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid, a disguise comes off,
-and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the older AK-12
-(`wpn_ak12_custom`) and 90 rounds of 5.45x39 FMJ.
+and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the Monolith's AK-12
+(`wpn_wotm_ak12`) and 90 rounds of 5.45x39 FMJ.
 
 The Regenerator stands inside the entrance, from the player's first visit on, and stays after the raid. Within 10 m of it the
 player heals at twice the campfire's rate, unless they were hurt in the last 5 seconds: with
@@ -112,7 +112,7 @@ fight and often dies there; GAMMA's combat type `camper` did not stop it, so nob
 fights whom he sees, wherever that leads, but he does not go after anyone else who is more than 25 m from his post, nor once he
 is more than 10 m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While
 the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays 30,000 RU, the Tactical Kit
-(`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12 if the player carries none; the survivors disappear and
+(`mono_kit`), 200 goodwill with the Monolith and Sin, and the Monolith's AK-12 if the player carries none; the survivors disappear and
 X-16's smart terrains bring mutants again.
 
 GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the
@@ -170,7 +170,46 @@ prototype and the Technical Part also use the psi-light model of GAMMA's `245- H
 `gamedata/textures/ui/ui_wotm.dds` holds their icons, edited from the psi-light icon of Hideout Furniture (Aoldri) and the
 bloodsucker heart icon of New mutants icons parts (TDLemon). Ask both authors before a public release.
 
-## AK-12 "Monolith's Light"
+## The Monolith's AK-12s
+
+Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with its animations and sounds. Tried in game on 2026-12-28.
+
+| | GAMMA's AK-12 | The Monolith's AK-12 | "Monolith's Light" |
+|---|---|---|---|
+| Section | `wpn_ak12_m1` | `wpn_wotm_ak12` | `wpn_wotm_ak12_mono_kit` |
+| From | | the CNPP raid (quest 2) | the Tactical Kit of X-16 (quest 3), attached to it |
+| Magazine | 30 | 45 | 60 |
+| Shots per minute | 650 | 675 | 700 |
+| Spread | 0.35 | 0.33 | 0.30 |
+| Recoil | | 7% less | 13% less |
+| Damage | 0.50 | 0.50 | 0.51 |
+| Laser | no | small, on the right, so the iron sights stay free | on top |
+| Foregrip | no | yes | yes; a launcher takes its place |
+| Scope | any | 19 | ACOG, with a thermal sight that 3DSS's magnifier key flips aside; in their place the SpecterDR (`specter`) or the Leupold Mark 8 (`leupold`). Without it they are back, the battery as full as before |
+| Canted sights (3DSS) | yes | yes | no, the folded thermal sight stands before them |
+| Flashlight | an item | an item | built in, on the right; it shines only with Universal Tactical Light Framework, which GAMMA lacks |
+| Grenade launcher | yes | no | yes |
+| Look | black | green and black, emblem | the camouflage of the Monolith's suits, black furniture, golden emblem |
+
+The second way to aim leans both rifles to the other side than GAMMA's, away from the folded thermal sight; the four scopes with
+a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a canted dot) keep theirs. Models, textures and
+scripts need no mod outside GAMMA.
+
+All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
+`mod_system_wotm_ak12_m1.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
+`tools/m1_icons.py` draws the inventory pictures from them. Hiding the foregrip is `wotm_ak12.script`: no bone can be added to
+a model without redoing its animations, so the foregrip hangs on one that holds nothing else.
+
+They carry the work of many people. Ask them before a public release: SeDzhiMol (the rifle's animations), Mich (its model, the
+45-round magazine and the foregrip), the authors of 3DSS for GAMMA (sights, lasers, flashlight, flip-aside), Kmack (the thermal sight), Burn
+(the model on the ground) and IENCE (the camouflage).
+
+```lua
+alife_create_item("wpn_wotm_ak12", db.actor)
+alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
+```
+
+## The older AK-12 and "Monolith's Light"
 
 GAMMA still has this rifle (`wpn_ak12_custom_mono_kit`), but its scope is broken and the laser settings do nothing. The
 mod gives it a repaired first-person model, `gamedata/meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf`, and 3DSS's
@@ -186,7 +225,7 @@ own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has 
 the pictures are centred, the shots land where they aim and the zoom works. The red dots are still the old ones, whose
 reticle can't be changed.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3) pays the Tactical Kit that turns it into this one. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Saves from before the new rifles may still hold these two. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
@@ -227,5 +266,5 @@ wotm_give("mutant_part_brain_burer")
 ## Check
 
 ```bash
-nix-shell -p luajit --command 'luajit test/check.lua && luajit test/quests.lua'
+nix-shell -p luajit --command 'luajit test/check.lua && luajit test/quests.lua && luajit test/rifles.lua'
 ```

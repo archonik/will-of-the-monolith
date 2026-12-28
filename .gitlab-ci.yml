@@ -17,6 +17,7 @@ check:
     - apk add --no-cache luajit
     - luajit test/check.lua
     - luajit test/quests.lua
+    - luajit test/rifles.lua
 
 build:
   stage: build
