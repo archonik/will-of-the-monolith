@@ -2,7 +2,7 @@ function is_story_monolith()
 	return IsStoryMode() and get_actor_true_community() == "monolith" and not has_alife_info("wotm_left_monolith")
 end
 
-local function take_items() -- parts, plans, prototype: traders don't buy quest items
+local function take_items() -- all our quest items: traders don't buy them
 	local ours = {}
 	db.actor:iterate_inventory(function(_, obj)
 		if obj:section():find("^wotm_") then ours[#ours + 1] = obj end
@@ -501,7 +501,7 @@ end
 
 function start_lab()
 	for _, trigger in ipairs(LAB_TRIGGERS) do give_info(trigger) end
-	give({ "drug_psy_blockade" }) -- X-16's psi field
+	give({ "morphine", "morphine" }) -- for the way down
 	give_info("wotm_lab_given")
 	task_manager.get_task_manager():give_task("wotm_lab_quest", get_story_object_id("wotm_prophet"))
 end
@@ -514,11 +514,9 @@ function finish_lab()
 	take_items()
 	reward(30000, rifle and { "mono_kit" } or { "mono_kit", "wpn_ak12_custom" })
 	thanks(200)
-	for _, marks in ipairs({ LAB_GUARDS, LAB_EXITS }) do
-		for _, m in ipairs(marks) do
-			local squad = get_story_se_object(m[1])
-			if squad then squad:remove_squad() end
-		end
+	for name in pairs(lab_posts) do
+		local squad = get_story_se_object(name)
+		if squad then squad:remove_squad() end
 	end
 	give_info("wotm_lab_done")
 end

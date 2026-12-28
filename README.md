@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
-Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far the first
-three quests. The design is in
+Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far quests 0
+to 3. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -92,8 +92,9 @@ Played in game on 2026-12-28 against loners: once left and lost, once from the t
 
 ## Quest 3: Calibration
 
-The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them a Psy-block.
-42 people guard it, mercenaries and ecologists in scientists' suits. The squads stand where they were marked in game:
+The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them 2 morphine. 34
+people guard it and 8 more come once the case is taken, mercenaries and ecologists in scientists' suits. The squads stand where
+they were marked in game:
 
 | Squad | Where | Who |
 |---|---|---|
@@ -106,10 +107,10 @@ The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-cal
 | `exit1`, once the case is taken | the way back, in the room with the toilets | 1 legend, 3 masters |
 | `exit2`, once the case is taken | the room before the exit to Yantar | 1 master, 3 veterans |
 
-A guard fights whom he sees, but does not go after others who are more than 25 m from his post, nor further than 10 m from it
-himself. Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays
-30,000 RU, the Tactical Kit (`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12 if the player carries none; the
-survivors disappear and the mutants may return.
+A guard fights whom he sees, wherever that leads. He does not go after anyone else who is more than 25 m from his post, nor once
+he is more than 10 m from it himself. Nobody has to be killed. While the quest is open X-16 has no mutants, and a disguise comes
+off there. The Prophet pays 30,000 RU, the Tactical Kit (`mono_kit`), 200 goodwill with the Monolith and Sin, and a plain AK-12
+if the player carries none; the survivors disappear and X-16's smart terrains bring mutants again.
 
 GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the machine
 (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game on 2026-12-28 from the Prophet to his payment. Nearly all the guards ran to
@@ -153,7 +154,7 @@ own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has 
 the pictures are centred, the shots land where they aim and the zoom works. The red dots are still the old ones, whose
 reticle can't be changed.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3, not built yet) is meant to pay the Tactical Kit that turns it into this one. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. The CNPP raid (quest 2) pays the older AK-12; X-16 (quest 3) pays the Tactical Kit that turns it into this one. To try it, in the Execute box:
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)

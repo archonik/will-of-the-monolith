@@ -1,6 +1,6 @@
 # Quest 3 "Calibration": X-16 and its reward
 
-Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 modpack where named). Only the AK-12 has been tried in game. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
+Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 modpack where named). In game only what is marked so has been tried. The quest line's design lives in the gamma-toolkit repo, `research/will-of-the-monolith-design.md`.
 
 ## The idea
 
@@ -100,7 +100,7 @@ GAMMA Overhaul for Attachable Tacticoolness (beta 3.2, read from its files, not 
 
 - For now the rifles and the kit come only as quest rewards, with no drops. The unlock follows once the model and every scope that fits it are fixed (user, 2026-12-28)
 - All of X-16's mutants go while the quest is open, and the unlock is for Monolith players only (2026-12-27)
-- Who stands where, the pay, the Psy-block and what happens to survivors: see the design (2026-12-28). A player without the raid's rifle gets another plain one with the kit
+- Who stands where, the pay, the morphine and what happens to survivors: see the design (2026-12-28). A player without the raid's rifle gets another plain one with the kit
 - The ecologists are `sim_default_ecolog_01`, the only ones who all wear the scientists' suits. Mercenaries and ecologists are neutral to each other (`game_relations.ltx`)
 - A disguise is stripped in X-16 while the quest is open, and in the CNPP raids from the announcement to the end (user, 2026-12-28)
 - The smart terrains are held back through the callback `on_try_respawn`, so their files stay GAMMA's

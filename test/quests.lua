@@ -575,7 +575,7 @@ goodwill.monolith, goodwill.greh, told, money = 0, 0, 0, 0
 env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end
 talk("wotm_prophet_lab")
 assert(tasks[#tasks] == "wotm_lab_quest<wotm_prophet" and not offered("wotm_prophet_lab"), "the Prophet sends the player once")
-assert(#given == 1 and given[1] == "drug_psy_blockade", "with one Psy-block")
+assert(table.concat(given, " ") == "morphine morphine", "with two morphine for the way down")
 for _, trigger in ipairs({"yan_test_info", "x16_zasada_2", "x16_zasada_3", "x16_zasada_4", "yan_controller_respawn_01", "brain_snork_respawn_01"}) do
   assert(info[trigger], trigger .. " spawns no more mutants")
 end
