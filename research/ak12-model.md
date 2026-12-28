@@ -1,6 +1,6 @@
 # A better AK-12 for the mod
 
-Research of 2026-12-28 for GAMMA 0.9.5.1. The user asked whether we can use a downloaded model, rebuild the rifle as code, or rework one we have, and wants a Monolith texture and logo on it. **Tried** marks what was run here; nothing has been tried in game.
+Research of 2026-12-28 for GAMMA 0.9.5.1. The user asked whether we can use a downloaded model, rebuild the rifle as code, or rework one we have, and wants a Monolith texture and logo on it. **Tried** marks what was run here; what was tried in game stands under "Decided and built".
 
 ## Recommendation
 

@@ -172,7 +172,8 @@ bloodsucker heart icon of New mutants icons parts (TDLemon). Ask both authors be
 
 ## The Monolith's AK-12s
 
-Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with its animations and sounds. Partly tried in game (2026-12-28).
+Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with its animations and sounds. Tried in game on 2026-12-28, except
+the plain rifle's iron sights and the icons of its three scopes with a second red dot.
 
 | | GAMMA's AK-12 | The Monolith's AK-12 | "Monolith's Light" |
 |---|---|---|---|
