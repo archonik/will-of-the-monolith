@@ -37,28 +37,33 @@ function call_prophet()
 	task_manager.get_task_manager():give_task("wotm_seek_the_prophet", get_story_object_id("lider_monolith_haron"))
 end
 
--- Quest 1. Every spot was marked in game: section, x, y, z, level vertex, game vertex.
--- Both squads start at the corner of their patrol, pt2 in wotm_factory.ltx.
-local ECOLOGISTS = {
-	{ "wotm_ecolog_squad", 443.4160, 26.4853, -256.3259, 1418929, 4785 },
-}
+-- Quest 1. Every spot was marked in game: section, x, y, z, level vertex, game vertex. The posts are in wotm_factory.ltx
 local PLANS = {
 	{ "wotm_plans_technical", 324.5790, 32.4242, -302.5825, 1234541, 4517 },
 	{ "wotm_plans_artifact", 343.8113, 28.3946, -370.9762, 1266370, 4772 },
 }
-local MUTANTS = {
-	{ "wotm_bloodsucker_1", 314.9972, 27.5437, -301.5806, 1222856, 4517 },
-	{ "wotm_bloodsucker_2", 300.7183, 27.5419, -304.7311, 1204240, 4517 },
-	{ "wotm_snork_1", 344.5496, 27.5409, -366.6326, 1265338, 4772 },
-	{ "wotm_snork_2", 343.1805, 27.5441, -362.1592, 1263224, 4772 },
-	{ "wotm_snork_3", 343.7617, 27.5440, -381.1895, 1264283, 4771 },
-	{ "wotm_snork_4", 340.8537, 27.5515, -371.2229, 1260090, 4772 },
+local FACTORY_MUTANTS = { -- outside
+	{ "wotm_factory_dogs", 400.5878, 26.8799, -255.0327, 1346620, 4777 },
+	{ "wotm_factory_pseudodogs", 437.7245, 26.5133, -254.9178, 1409025, 4785 },
+	{ "wotm_factory_bloodsucker", 450.1732, 27.3935, -369.7554, 1430401, 4775 },
+	{ "wotm_factory_psysuckers", 429.2983, 27.1096, -423.5279, 1394100, 4700 },
 }
-local UNISG = {
-	{ "wotm_unisg_squad", 436.0767, 26.4299, -256.8824, 1406529, 4785 },
+local FACTORY_GUARDS = {
+	{ "wotm_factory_merc1", 395.8271, 27.6641, -384.2662, 1338826, 4774 },
+	{ "wotm_factory_merc2", 412.4093, 27.5433, -369.5802, 1366631, 4774 },
+	{ "wotm_factory_merc3", 420.4065, 31.1857, -361.1871, 1380319, 4773 },
+	{ "wotm_factory_merc4", 384.6629, 27.5410, -357.8073, 1324026, 4773 },
+	{ "wotm_factory_eco1", 340.1357, 27.5418, -380.5390, 1259051, 4771 },
+	{ "wotm_factory_eco2", 343.6829, 27.5416, -363.0544, 1264297, 4772 },
+	{ "wotm_factory_eco3", 305.1570, 27.5421, -354.2878, 1209928, 4772 },
+	{ "wotm_factory_eco4", 304.1719, 27.5418, -308.0933, 1209030, 4517 },
+	{ "wotm_factory_eco5", 328.4763, 27.5435, -303.8605, 1241436, 4517 },
+	{ "wotm_factory_eco6", 362.1160, 27.5422, -333.2400, 1290424, 4516 },
+	{ "wotm_factory_sniper", 322.9406, 31.4651, -311.3654, 1233514, 4517 },
 }
-local FACTORY = vector():set(336, 27.5, -337) -- halfway between the two plans
-local FACTORY_RADIUS = 90 -- short of the corner where the ecologists start, and over 50 m from every plan
+local FACTORY_EXIT = { -- starts in the middle of its patrol
+	{ "wotm_factory_exit", 390.4549, 26.8943, -254.6720, 1331897, 4777 },
+}
 
 local mutant_marks = {} -- squad section: every mark it can be placed at
 local function add_mutant_marks(marks)
@@ -67,7 +72,7 @@ local function add_mutant_marks(marks)
 		table.insert(mutant_marks[m[1]], m)
 	end
 end
-add_mutant_marks(MUTANTS)
+add_mutant_marks(FACTORY_MUTANTS)
 
 local function level_of(gvid)
 	return game_graph():vertex(gvid):level_id()
@@ -133,16 +138,13 @@ local function plans_step()
 	if has_alife_info("wotm_factory_ready") then mark_plans(failed) end -- on every level: a plan can be dropped anywhere
 	if failed or level.name() ~= "jupiter" then return failed end
 	if not has_alife_info("wotm_factory_ready") then
-		place_squads(ECOLOGISTS)
+		place_squads(FACTORY_MUTANTS)
+		place_squads(FACTORY_GUARDS, 2 + #FACTORY_MUTANTS)
 		for _, p in ipairs(PLANS) do place_object(p) end
 		give_info("wotm_factory_ready")
 	end
-	if not has_alife_info("wotm_mutants_ready") and db.actor:position():distance_to(FACTORY) < FACTORY_RADIUS then
-		place_squads(MUTANTS)
-		give_info("wotm_mutants_ready")
-	end
 	if not has_alife_info("wotm_plans_found") and has_plans() then
-		place_squads(UNISG)
+		place_squads(FACTORY_EXIT, 2 + #FACTORY_MUTANTS + #FACTORY_GUARDS)
 		give_info("wotm_plans_found")
 	end
 end
@@ -500,7 +502,7 @@ local CONVOY_TRUCK = { "wotm_convoy_truck", -193.5700, -4.9207, -163.1591, 24196
 local CONVOY_TRUCK_ANGLE = vector():set(-0.0324, 2.0944, 0.0414) -- pitch, heading, roll: on all its wheels
 
 local posts = {}
-for _, marks in ipairs({ LAB_GUARDS, CONVOY_GUARDS }) do
+for _, marks in ipairs({ FACTORY_GUARDS, LAB_GUARDS, CONVOY_GUARDS }) do
 	for _, m in ipairs(marks) do posts[m[1]] = vector():set(m[2], m[3], m[4]) end
 end
 

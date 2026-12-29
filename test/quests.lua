@@ -209,29 +209,65 @@ step()
 assert(not next(squads) and target() == "factory", "nothing happens before Jupiter, the marker leads to the factory")
 level_name, actor_pos = "jupiter", vec(467, 27.7, -161) -- where the player arrives from Pripyat
 step() step() step()
-assert(squads.wotm_ecolog_squad and #squads.wotm_ecolog_squad.npcs == 8, "8 ecologists wait first")
-assert(not squads.wotm_snork_1 and not squads.wotm_unisg_squad, "ecologists, then mutants, then UNISG")
+assert(not squads.wotm_factory_exit, "the way out is free until the player has both plans")
 assert(item_at.wotm_plans_technical and item_at.wotm_plans_artifact, "both plans lie in the factory")
 assert(target() == "wotm_plans_technical" and text() == "st_wotm_plans_quest_search", "search for them")
 assert(spots.wotm_plans_technical == 1 and spots.wotm_plans_artifact == 1, "both plans are on the map, whichever the player reaches first")
 
-actor_pos = vec(443.4, 26.5, -256.3)
-step()
-assert(not squads.wotm_snork_1, "no mutants while the player fights at the ecologists' spot")
-actor_pos = vec(359.5, 27.5, -320.9)
-step() step()
-local groups = {}
-for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1", "wotm_snork_2", "wotm_snork_3", "wotm_snork_4"}) do
-  local s = assert(squads[sec], sec .. " waits inside")
-  local kind = sec:match("wotm_(%a+)_")
-  assert(#s.npcs == 2, sec .. ": two at every mark")
-  for _, m in ipairs(s.npcs) do assert(m.object.section:find(kind, 1, true) == 1, sec .. " is a " .. kind) end
-  assert(not groups[s.npcs[1].object.group], "each keeps to its own room")
-  groups[s.npcs[1].object.group] = true
-  local home
-  callbacks.monster_on_net_spawn({set_home = function(_, v, near, far) home = v; assert(near < far and far <= 50, "it does not come out of the factory") end, position = function() return s.pos end}, {group_id = s.id})
-  assert(home == s.lvid, sec .. " stays around its mark")
+local FACTORY = { -- the user's numbers and ranks, 2026-12-29
+  dogs = {"dog", "dog", "dog", "dog"}, pseudodogs = {"pseudodog", "pseudodog"}, bloodsucker = {"bloodsucker"}, psysuckers = {"psysucker", "psysucker"},
+  merc1 = {"veteran", "experienced", "experienced"}, merc2 = {"veteran", "experienced", "experienced"}, merc3 = {"veteran", "experienced", "experienced"}, merc4 = {"master", "experienced", "experienced"},
+  eco1 = {"veteran", "trainee"}, eco2 = {"experienced", "trainee"}, eco3 = {"veteran", "experienced"}, eco4 = {"master", "veteran"}, eco5 = {"experienced", "trainee"}, eco6 = {"veteran", "trainee"},
+  sniper = {"sniper"}, exit = {"master", "veteran", "veteran", "experienced", "experienced"},
+}
+local RANK = {trainee = 5000, experienced = 9000, veteran = 20000, master = 42000, sniper = 42000}
+local factory_posts, factory_guns, factory_groups = read("configs/scripts/wotm_factory.ltx"), read("configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx"), {}
+local function waits_at_factory(name)
+  local sec, who = "wotm_factory_" .. name, FACTORY[name]
+  local s = assert(squads[sec], sec .. " is there")
+  local community = name:find("^eco") and "ecolog" or RANK[who[1]] and "killer" or "monster"
+  assert(#s.npcs == #who and field(sec, "faction") == community, sec .. " has its members and faction")
+  assert(not factory_groups[s.npcs[1].object.group], sec .. " follows its own leader")
+  factory_groups[s.npcs[1].object.group] = true
+  for i, m in ipairs(s.npcs) do
+    local npc = m.object.section
+    if community == "monster" then
+      assert(npc:find(who[i], 1, true) == 1, sec .. " are " .. who[i] .. "s")
+    else
+      assert(npc:match("^wotm_factory_(%a+)_") == (community == "killer" and "merc" or "ecolog") and npc:match("_(%a+)$") == who[i], sec .. ": " .. who[i])
+      assert(m.object.rank == RANK[who[i]] and field(npc, "custom_data") == "scripts\\wotm_factory.ltx", npc .. " has its rank and knows its post")
+      local guns = who[i] == "sniper" and "wotm_loadout_merc_sniper" or community .. "_" .. who[i]
+      assert(factory_guns:find("\n" .. npc .. " = " .. guns .. "\n", 1, true), npc .. " has the guns of its rank")
+    end
+  end
+  if community == "monster" then
+    local home
+    callbacks.monster_on_net_spawn({set_home = function(_, v, near, far) home = v; assert(near < far and far <= 50, "it does not run into the factory") end, position = function() return s.pos end}, {group_id = s.id})
+    assert(home == s.lvid, sec .. " stays around its mark")
+  elseif name ~= "exit" then
+    local beh, spot = factory_posts:match("%[beh@" .. name .. "%]:beh@([%w_]+)\n.-pt1 = (%d+),600000,guard | look:")
+    assert(tonumber(spot) == s.lvid and factory_posts:find("{=check_squad_name(" .. sec .. ")} beh@" .. name .. ",", 1, true), sec .. " holds the marked spot")
+    assert(beh == (name == "sniper" and "base" or "keeps_post"), sec .. " does not run at the player across the factory")
+  end
 end
+for name in pairs(FACTORY) do if name ~= "exit" then waits_at_factory(name) end end
+assert(factory_posts:match("%[logic%]\n([^%[]+)"):find("\ncombat_type = {=check_squad_name(wotm_factory_sniper)} camper, nil\n", 1, true), "the sniper shoots from his post, everybody else fights as usual; the game reads this from [logic] only")
+assert(factory_guns:find("\n[wotm_loadout_merc_sniper]\nprimary = wotm_merc_sniper_primary\nsecondary = killer_master_secondary\n", 1, true), "without the list he would come unarmed")
+local rifles = assert(factory_guns:match("%[wotm_merc_sniper_primary%]\n(.+)$"))
+for rifle in rifles:gmatch("[^\n]+") do assert(rifle:find("^wpn_[%w_]+:r:%d:%d+$"), "GAMMA's form: weapon, sight, ammo, weight") end
+assert(factory_posts:find("\n[beh@keeps_post]:beh@base\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "the guards ask before they give chase, also after a hit")
+for name in pairs(FACTORY) do
+  if name:find("^eco") or name:find("^merc") then
+    local s, sees = squads["wotm_factory_" .. name], false
+    env.get_object_squad = function() return s end
+    local function ignores() return env.xr_conditions.wotm_keeps_post({position = function() return vec(s.pos.x + 60, s.pos.y, s.pos.z) end}, {position = function() return s.pos end, see = function() return sees end}) end
+    assert(ignores(), name .. " stays where it was marked while the player fights elsewhere")
+    sees = true
+    assert(not ignores(), name .. " fights whom it sees")
+  end
+end
+actor_pos = vec(359.5, 27.5, -320.9)
+step()
 callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {group_id = 65535})
 callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {group_id = 5})
 
@@ -247,11 +283,11 @@ for id, sec in pairs({[7] = "wotm_plans_technical", [8] = "bread"}) do
   callbacks.actor_on_item_drop({section = function() return sec end, id = function() return id end})
 end
 assert(events[7]() == true and kept[7] and not events[8], "the game never cleans up a dropped plan, which exists once; other items are not ours")
-assert(target() == "wotm_plans_artifact" and not squads.wotm_unisg_squad, "one plan is not enough")
+assert(target() == "wotm_plans_artifact" and not squads.wotm_factory_exit, "one plan is not enough")
 assert(not offered("wotm_prophet_plans_found"), "nor for the Vessel")
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 step() step()
-assert(squads.wotm_unisg_squad and #squads.wotm_unisg_squad.npcs == 4, "then 4 UNISG block the exit")
+waits_at_factory("exit") -- mercenaries, not UNISG: this is the first quest
 assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel")
 for _, sec in ipairs({"wotm_plans_technical", "wotm_plans_artifact"}) do
   inv[sec] = nil; step()
@@ -1452,17 +1488,9 @@ for sec, s in pairs(squads) do
   local seen = {}
   for _, v in ipairs(s.at) do assert(not seen[v], sec .. " spawns side by side"); seen[v] = true end
 end
-local logic1 = read("configs/scripts/wotm_factory.ltx")
-assert(field("wotm_unisg_squad", "faction") == "isg" and logic1:find("\nactive = {=npc_community(isg)} beh@unisg, beh@ecolog\n", 1, true), "each squad walks its own patrol")
-assert(logic1:find("\npath_end = reverse\n"), "there and back, not straight from the last stop to the first")
-for sec, beh in pairs({wotm_ecolog_squad = "ecolog", wotm_unisg_squad = "unisg"}) do
-  for _, m in ipairs(squads[sec].npcs) do
-    assert(field(m.object.section, "custom_data") == "scripts\\wotm_factory.ltx", m.object.section .. " patrols")
-  end
-  local path = assert(logic1:match("%[beh@" .. beh .. "%]:beh@base([^%[]+)"), beh .. " has a patrol")
-  assert(path:find("\npt2 = 15000,guard | pos:" .. squads[sec].pos.x, 1, true), beh .. " spawns at the corner, its second stop")
-  assert(path:find("\npt1 = ") and path:find("\npt3 = "), beh .. " walks an L")
-end
+local patrol = assert(factory_posts:match("%[beh@exit%]:beh@base\n([^%[]+)"), "the five walk")
+assert(patrol:find("path_end = reverse\n", 1, true), "there and back, not straight from the last stop to the first")
+for i, spot in ipairs({1374990, squads.wotm_factory_exit.lvid, 1281733}) do assert(patrol:find("pt" .. i .. " = " .. ("%d"):format(spot) .. ",15000,guard | look:", 1, true), "past all three marks, from the middle one") end
 for _, d in ipairs({"plans", "plans_found", "deliver"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 
 -- Charon and Kuznetsov are GAMMA's characters: their files are patched while they load, and no other file is touched.

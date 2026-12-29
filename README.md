@@ -34,9 +34,22 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 
 | When | What appears |
 |---|---|
-| the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
-| the player goes past them, within 90 m of the middle of the factory | 4 bloodsuckers and 8 snorks, a pair around each of 6 spots inside |
-| the player holds both halves, still on Jupiter | 4 UNISG on patrol at the way out |
+| the player is on Jupiter | the squads below, one half of the plans on a table in the control center, the other in the development area |
+| the player holds both halves, still on Jupiter | 5 mercenaries who patrol the path in front of the factory: 1 master, 2 veterans, 2 experienced |
+
+| Squad | Where | Who |
+|---|---|---|
+| `dogs`, `pseudodogs` | the path in front | 4 dogs, 2 pseudodogs |
+| `bloodsucker`, `psysuckers` | the east side, the southeast corner | 1 bloodsucker, 2 psysuckers |
+| `merc1` to `merc3` | the southeast part | 1 veteran, 2 experienced each |
+| `merc4` | between them and the middle | 1 master, 2 experienced |
+| `eco1`, `eco2` | the development area | a veteran and a trainee, an experienced and a trainee |
+| `eco3`, `eco6` | the southwest, the middle | a veteran and an experienced, a veteran and a trainee |
+| `eco4`, `eco5` | the northwest, under the control center | a master and a veteran, an experienced and a trainee |
+| `sniper` | upstairs at the control center | a master with a sniper rifle, from those GAMMA gives master mercenaries |
+
+Mercenaries and ecologists hold their posts until they see somebody, are shot at or notice an enemy within 25 m; the sniper shoots from
+where he stands.
 
 Everything appears once. Handing in the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
 switches the recipes off and takes what is left of the parts.
@@ -45,11 +58,12 @@ Once Charon has called for the Vessel, leaving the Monolith fails the open quest
 between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
 otherwise delete them after some hours.
 
-The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in `squad_descr_wotm.ltx` and their
-patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
-otherwise send it to one of its smart terrains.
+The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads (`wotm_factory_` and the name above) in
+`squad_descr_wotm.ltx`, their posts and the patrol in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is
+its own target; GAMMA would otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end. Leaving the Monolith and dying for it was played on 2026-12-29, and
+Both parts were played in game on 2026-12-27, to the end, but with other enemies at the factory; the ones above are still to be
+played. Leaving the Monolith and dying for it was played on 2026-12-29, and
 living on after the report to Charon. Still to check in game: "For the Monolith!", and finding a dropped plan again after some
 hours.
 

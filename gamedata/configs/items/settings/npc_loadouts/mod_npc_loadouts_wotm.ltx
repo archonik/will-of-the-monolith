@@ -1,5 +1,13 @@
 ; These get their guns before the script sets their rank
 ![loadouts_per_name]
+wotm_factory_merc_experienced = killer_experienced
+wotm_factory_merc_veteran = killer_veteran
+wotm_factory_merc_master = killer_master
+wotm_factory_merc_sniper = wotm_loadout_merc_sniper
+wotm_factory_ecolog_trainee = ecolog_trainee
+wotm_factory_ecolog_experienced = ecolog_experienced
+wotm_factory_ecolog_veteran = ecolog_veteran
+wotm_factory_ecolog_master = ecolog_master
 wotm_raid_experienced = army_experienced
 wotm_raid_veteran = army_veteran
 wotm_raid_master = army_master
@@ -38,3 +46,16 @@ wotm_finale_legend = army_legend
 wotm_brother = monolith_legend
 wotm_x18_brother = monolith_master
 wotm_prophet_escort = monolith_veteran
+
+; GAMMA has a sniper's list for the army and the Monolith only. These are the sniper rifles of its own [killer_master_primary]
+[wotm_loadout_merc_sniper]
+primary = wotm_merc_sniper_primary
+secondary = killer_master_secondary
+
+[wotm_merc_sniper_primary]
+wpn_steyr_scout_big:r:3:15
+wpn_remington700:r:3:15
+wpn_remington700_magpul_pro:r:3:10
+wpn_l96a1m:r:0:25
+wpn_m98b:r:0:15
+wpn_remington700_lapua700:r:0:25

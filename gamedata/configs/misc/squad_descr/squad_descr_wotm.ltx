@@ -5,58 +5,110 @@ story_id = wotm_prophet
 custom_data = scripts\wotm_prophet.ltx
 
 ; Quest 1, Jupiter factory. wotm_quests.script places them; the story_id keeps GAMMA from removing them.
-[wotm_ecolog_squad]:online_offline_group
+[wotm_factory_merc_experienced]:sim_default_killer_2
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 9000
+[wotm_factory_merc_veteran]:sim_default_killer_3
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 20000
+[wotm_factory_merc_master]:sim_default_killer_4
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 42000
+[wotm_factory_merc_sniper]:sim_default_killer_4
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 42000
+[wotm_factory_ecolog_trainee]:sim_default_ecolog_01
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 5000
+[wotm_factory_ecolog_experienced]:sim_default_ecolog_01
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 9000
+[wotm_factory_ecolog_veteran]:sim_default_ecolog_01
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 20000
+[wotm_factory_ecolog_master]:sim_default_ecolog_01
+custom_data = scripts\wotm_factory.ltx
+wotm_rank = 42000
+
+[wotm_factory_dogs]:online_offline_group
+faction = monster
+npc = dog_normal_red, dog_normal_white, dog_normal_brown, dog_normal_bulterier
+story_id = wotm_factory_dogs
+
+[wotm_factory_pseudodogs]:online_offline_group
+faction = monster
+npc = pseudodog_normal, pseudodog_normal
+story_id = wotm_factory_pseudodogs
+
+[wotm_factory_bloodsucker]:online_offline_group
+faction = monster
+npc = bloodsucker_red_normal
+story_id = wotm_factory_bloodsucker
+
+[wotm_factory_psysuckers]:online_offline_group
+faction = monster
+npc = psysucker_2_normal, psysucker_2_normal
+story_id = wotm_factory_psysuckers
+
+[wotm_factory_merc1]:online_offline_group
+faction = killer
+npc = wotm_factory_merc_veteran, wotm_factory_merc_experienced, wotm_factory_merc_experienced
+story_id = wotm_factory_merc1
+
+[wotm_factory_merc2]:online_offline_group
+faction = killer
+npc = wotm_factory_merc_veteran, wotm_factory_merc_experienced, wotm_factory_merc_experienced
+story_id = wotm_factory_merc2
+
+[wotm_factory_merc3]:online_offline_group
+faction = killer
+npc = wotm_factory_merc_veteran, wotm_factory_merc_experienced, wotm_factory_merc_experienced
+story_id = wotm_factory_merc3
+
+[wotm_factory_merc4]:online_offline_group
+faction = killer
+npc = wotm_factory_merc_master, wotm_factory_merc_experienced, wotm_factory_merc_experienced
+story_id = wotm_factory_merc4
+
+[wotm_factory_eco1]:online_offline_group
 faction = ecolog
-npc = wotm_ecolog_1, wotm_ecolog_1, wotm_ecolog_1, wotm_ecolog_2, wotm_ecolog_2, wotm_ecolog_2, wotm_ecolog_4, wotm_ecolog_4
-story_id = wotm_ecolog_squad
+npc = wotm_factory_ecolog_veteran, wotm_factory_ecolog_trainee
+story_id = wotm_factory_eco1
 
-[wotm_unisg_squad]:online_offline_group
-faction = isg
-npc = wotm_unisg_2, wotm_unisg_3, wotm_unisg_3, wotm_unisg_4
-story_id = wotm_unisg_squad
+[wotm_factory_eco2]:online_offline_group
+faction = ecolog
+npc = wotm_factory_ecolog_experienced, wotm_factory_ecolog_trainee
+story_id = wotm_factory_eco2
 
-[wotm_ecolog_1]:sim_default_ecolog_1
-custom_data = scripts\wotm_factory.ltx
-[wotm_ecolog_2]:sim_default_ecolog_2
-custom_data = scripts\wotm_factory.ltx
-[wotm_ecolog_4]:sim_default_ecolog_4
-custom_data = scripts\wotm_factory.ltx
-[wotm_unisg_2]:sim_default_isg_2
-custom_data = scripts\wotm_factory.ltx
-[wotm_unisg_3]:sim_default_isg_3
-custom_data = scripts\wotm_factory.ltx
-[wotm_unisg_4]:sim_default_isg_4
-custom_data = scripts\wotm_factory.ltx
+[wotm_factory_eco3]:online_offline_group
+faction = ecolog
+npc = wotm_factory_ecolog_veteran, wotm_factory_ecolog_experienced
+story_id = wotm_factory_eco3
 
-[wotm_bloodsucker_1]:online_offline_group
-faction = monster
-npc = bloodsucker_red_normal, bloodsucker_red_normal
-story_id = wotm_bloodsucker_1
+[wotm_factory_eco4]:online_offline_group
+faction = ecolog
+npc = wotm_factory_ecolog_master, wotm_factory_ecolog_veteran
+story_id = wotm_factory_eco4
 
-[wotm_bloodsucker_2]:online_offline_group
-faction = monster
-npc = bloodsucker_red_normal, bloodsucker_red_normal
-story_id = wotm_bloodsucker_2
+[wotm_factory_eco5]:online_offline_group
+faction = ecolog
+npc = wotm_factory_ecolog_experienced, wotm_factory_ecolog_trainee
+story_id = wotm_factory_eco5
 
-[wotm_snork_1]:online_offline_group
-faction = monster
-npc = snork_normal, snork_normal
-story_id = wotm_snork_1
+[wotm_factory_eco6]:online_offline_group
+faction = ecolog
+npc = wotm_factory_ecolog_veteran, wotm_factory_ecolog_trainee
+story_id = wotm_factory_eco6
 
-[wotm_snork_2]:online_offline_group
-faction = monster
-npc = snork_normal, snork_normal
-story_id = wotm_snork_2
+[wotm_factory_sniper]:online_offline_group
+faction = killer
+npc = wotm_factory_merc_sniper
+story_id = wotm_factory_sniper
 
-[wotm_snork_3]:online_offline_group
-faction = monster
-npc = snork_normal, snork_normal
-story_id = wotm_snork_3
-
-[wotm_snork_4]:online_offline_group
-faction = monster
-npc = snork_normal, snork_normal
-story_id = wotm_snork_4
+[wotm_factory_exit]:online_offline_group
+faction = killer
+npc = wotm_factory_merc_master, wotm_factory_merc_veteran, wotm_factory_merc_veteran, wotm_factory_merc_experienced, wotm_factory_merc_experienced
+story_id = wotm_factory_exit
 
 ; Quest 2, the entrance of the CNPP. GAMMA's army stops at master, so the ranks are set by wotm_quests.script; the guns
 ; come from GAMMA's list for the rank, see mod_npc_loadouts_wotm.ltx.
