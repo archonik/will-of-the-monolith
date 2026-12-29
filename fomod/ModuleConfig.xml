@@ -10,7 +10,7 @@
 				<group name="Compatibility" type="SelectAny">
 					<plugins order="Explicit">
 						<plugin name="GOAT Patch">
-							<description>Tick this if you use GAMMA Overhaul for Attachable Tacticoolness (GOAT, BETA 3.2 or newer), and only then. The Monolith's AK-12 gets GOAT's rails.
+							<description>Tick this if you use GAMMA Overhaul for Attachable Tacticoolness (GOAT), and only then. Written for BETA 3.2. The Monolith's AK-12 gets GOAT's rails.
 
 If you add or remove GOAT later, install this mod again.</description>
 							<files>

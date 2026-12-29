@@ -1,5 +1,5 @@
 """Builds the Monolith's two AK-12s from the models of an installed GAMMA: its current AK-12 (the M1, 3DSS version) with a
-laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks.
+laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks, only the bones of the two models for GOAT.
 
 The rifle: green and black, 45 rounds, no launcher, two models per scope, in hand and on the ground. Its laser is a small one on the right side, since the
 big one on top stands before the iron sights.
@@ -8,7 +8,7 @@ ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS swit
 hangs on the bone muzzle_gl, which holds nothing else, so that wotm_ak12.script can hide it under a launcher.
 
 For the GOAT patch the rifle's two models get the bones of GOAT's AK-12: the same ones and wpn_scope, without which the game
-stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest.
+stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest. They go to goat-patch beside <gamedata>.
 
 nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> <gamedata> [<GOAT>]'
 """
@@ -454,6 +454,7 @@ for name, look, extra in (("", "green", bare_rifle), *[(f"_{s}", "green", bare_r
 
 if len(sys.argv) > 3:
     patch = out.resolve().parent / "goat-patch/gamedata/meshes/dynamics"
+    # without the part FAR_AWAY: it would show GOAT's own rifle in the distance
     for theirs, ours, target in (("weapons/wpn_ak12_m1/wpn_ak12_m1_hud.ogf", "hud", "weapons"), ("owc_world/wpn_ak12_m1/wpn_ak12_m1_world.ogf", "world", "owc_world")):
         skeleton, _, their_names = load(Path(sys.argv[3], "gamedata/meshes/dynamics", theirs))
         assert their_names == [*names, "wpn_scope"]

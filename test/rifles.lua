@@ -180,14 +180,25 @@ assert(not goat.wotm_ak12_rifle.scopes and goat.wotm_ak12_light.scopes == "", "G
 assert(ours.visual:find("^dynamics\\owc_world\\"), "GOAT hangs sights only on models in this folder when the rifle isn't in hand")
 for _, file in ipairs({goat[ours.hud].item_visual, ours.visual}) do
   local ogf = read("goat-patch/gamedata/meshes/" .. file:gsub("\\", "/"))
-  assert(ogf:find("wpn_scope\0", 1, true) and ogf:find("wotm_ak12_m1_green", 1, true) and ogf:find("wotm_patch_blue", 1, true), file)
+  assert(ogf:find("wpn_scope\0", 1, true), "the game stops when the rifle is drawn: " .. file)
+  assert(ogf:find("wotm_ak12_m1_green", 1, true) and ogf:find("wotm_patch_blue", 1, true), "another rifle: " .. file)
 end
 assert(not model("wpn_wotm_ak12"):find("_owc\0", 1, true), "GAMMA alone lacks GOAT's animations")
-local light_hud = goat.wpn_wotm_ak12_mono_kit.hud
-assert(goat[light_hud].aim_hud_offset_pos == "-0.066688, 0.001663, -0.052846" and made_from[light_hud]:find("wotm_ak12_light_hud"), "the ACOG's aim, as without GOAT")
+local light = goat.wpn_wotm_ak12_mono_kit
+assert(made_from[ours.hud]:find("wotm_ak12_grip"), "the left hand on the foregrip")
+for _, part in ipairs({"wotm_ak12_grip", "wotm_ak12_tilt", "wotm_ak12_light_hud"}) do
+  assert(made_from[light.hud]:find(part), "the Monolith's Light is held and aimed as without GOAT: " .. part)
+end
+read("gamedata/meshes/" .. goat[light.hud].item_visual:gsub("\\", "/"))
+for _, key in ipairs({"aim_hud_offset_pos", "aim_hud_offset_rot", "gl_hud_offset_pos", "gl_hud_offset_rot"}) do
+  assert(goat[light.hud][key] and goat[light.hud][key] == goat[light.hud][key .. "_16x9"], "the ACOG would be aimed like the iron sights: " .. key)
+end
 
-for _, case in ipairs({{false, false, true}, {true, true, true}, {true, false, false}, {false, true, false}}) do
-  ini_sys = {line_exist = function(_, _, key) return case[key == "owc_rails" and 1 or 2] end}
-  assert(pcall(on_game_start) == case[3], "GOAT and its patch only together, and the game says so at the start")
+for _, case in ipairs({{}, {goat = true, patch = true}, {goat = true, advice = "tick its GOAT Patch"}, {patch = true, advice = "without the patch"}}) do
+  local set = {["wpn_ak12_m1.owc_rails"] = case.goat or false, ["wpn_wotm_ak12.owc_family"] = case.patch or false}
+  ini_sys = {line_exist = function(_, section, key) return set[section .. "." .. key] end}
+  local fine, message = pcall(on_game_start)
+  assert(fine == not case.advice, "GOAT and its patch only together")
+  assert(fine or message:find(case.advice, 1, true), "the player is told what to install")
 end
 print("ok")

@@ -294,15 +294,15 @@ Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with it
 | Damage | 0.50 | 0.50 | 0.51 |
 | Laser | no | small, on the right, so the iron sights stay free | on top |
 | Foregrip | no | yes | yes; a launcher takes its place |
-| Scope | any | 19 | ACOG, with a thermal sight that 3DSS's magnifier key flips aside; in their place the SpecterDR (`specter`) or the Leupold Mark 8 (`leupold`). Without it they are back, the battery as full as before |
+| Scope (without GOAT) | any | 19 | ACOG, with a thermal sight that 3DSS's magnifier key flips aside; in their place the SpecterDR (`specter`) or the Leupold Mark 8 (`leupold`). Without it they are back, the battery as full as before |
 | Canted sights (3DSS) | yes | yes | no, the folded thermal sight stands before them |
 | Flashlight | an item | an item | built in, on the right; it shines only with Universal Tactical Light Framework, which GAMMA lacks |
 | Grenade launcher | yes | no | yes |
 | Look | black | green and black, emblem, name and a blue patch | the camouflage of the Monolith's suits, black furniture, golden emblem, name and a golden patch |
 
 The second way to aim leans both rifles to the other side than GAMMA's, away from the folded thermal sight; the four scopes with
-a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a canted dot) keep theirs. Models, textures and
-scripts need no mod outside GAMMA.
+a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a canted dot) keep theirs. Without the GOAT patch,
+models, textures and scripts need no mod outside GAMMA.
 
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
 `mod_system_wotm_ak12_m1.ltx`, the versions with a scope in `mod_system_wotm_ak12_m1_sights.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
@@ -313,7 +313,7 @@ a model without redoing its animations, so the foregrip hangs on one that holds 
 
 They carry the work of many people. Ask them before a public release: SeDzhiMol (the rifle's animations), Mich (its model, the
 45-round magazine and the foregrip), the authors of 3DSS for GAMMA (sights, lasers, flashlight, flip-aside), Kmack (the thermal sight), Burn
-(the model on the ground) and IENCE (the camouflage). The patch is redrawn after a picture from Reddit; whose design it is, is
+(the model on the ground), IENCE (the camouflage) and the author of GOAT (the bones of the patch's two models). The patch is redrawn after a picture from Reddit; whose design it is, is
 not known.
 
 ```lua
@@ -324,10 +324,10 @@ alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
 ### With GOAT
 
 GAMMA Overhaul for Attachable Tacticoolness (written for its BETA 3.2) removes the versions of GAMMA's AK-12 with a scope, which
-these rifles are made from, and puts rails on it instead. `goat-patch` adapts the two rifles:
+ours are made from, and puts rails on it instead. `goat-patch` adapts the two rifles:
 
 - The Monolith's AK-12 has the rails of GOAT's AK-12 (`owc_family`) and takes what fits there. The Tactical Kit is one of GOAT's
-  weapon kits. Its two models have GOAT's bones; `tools/m1.py` builds them when it gets GOAT's folder too.
+  weapon kits. The rifle's two models in the patch have GOAT's bones; `tools/m1.py` builds them when it gets GOAT's folder too.
 - The "Monolith's Light" keeps its ACOG and thermal sight, like GOAT's other rifles made by a kit; the SpecterDR and the Leupold do
   not go on it. Its flashlight shines, since GOAT brings Universal Tactical Light Framework.
 
