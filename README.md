@@ -217,7 +217,7 @@ leaving the Monolith kills nobody.
 Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
 because nobody should know that there are two endings. `tools/achievements.py` draws their pictures from the rifles' patch.
 
-The finale was played to its happy ending on 2026-12-29; the sad one has only run in the automated test.
+The finale was played to both endings on 2026-12-29.
 
 ## Charon's other repeatable jobs
 
@@ -250,7 +250,8 @@ strings `st_taskboard_details_<task>` say. The board also looks for the names of
 some; CNPP is written so that it doesn't recognise it, because it would pay seven times the usual bonus for the plant.
 
 The nine places were marked in game, one of the chimeras' then moved 48 m onto ground they can walk on. All four jobs were played on
-2026-12-29, still as the Prophet's and with two mutants each. Not yet played: Charon as their giver, the random numbers, and the cards.
+2026-12-29, still as the Prophet's and with two mutants each. Then the dead drop again, from Charon and through the task board. Not yet played: his
+hunts with their random numbers.
 
 ## Regenerator recipes
 
