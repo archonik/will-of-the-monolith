@@ -1219,6 +1219,10 @@ function finish_report()
 	give_info("wotm_finale_reported")
 end
 
+-- for the PDA's statistics, see mod_system_wotm.ltx
+function earned_will() return game_achievements.has_achievement("wotm_will") end
+function earned_odds() return game_achievements.has_achievement("wotm_odds") end
+
 local function achieve(id)
 	SendScriptCallback("actor_on_achievement_earned", "wotm_" .. id, "st_wotm_achievement_" .. id)
 	-- not unlock_article: Voiced Actor Refined crashes when that is called directly. The guide ignores everything in the first

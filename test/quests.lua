@@ -1331,7 +1331,19 @@ for _, id in ipairs(pages) do
   assert(guide:find("\n" .. id .. " = story=1\n", 1, true), id .. " is in the guide, and locked until it is earned")
   has_text(id); has_text(id .. "_text"); assert(pictures:find('id="' .. id .. '_image"', 1, true), id .. " has a picture")
 end
-for _, id in ipairs(achieved) do assert(env.game_statistics.actor_achievements[id], id .. " survives a save") end
+local statistics = read("configs/mod_system_wotm.ltx")
+for _, id in ipairs(achieved) do
+  assert(env.game_statistics.actor_achievements[id], id .. " survives a save")
+  assert(statistics:match("!%[achievements%][^%[]-\n" .. id .. "\n"), id .. " is in the statistics (missing in game on 2026-12-29)")
+  local entry = assert(statistics:match("\n%[" .. id .. "%]\n([^%[]+)"), id .. " without an entry crashes the PDA")
+  for _, key in ipairs({"name", "desc", "hint"}) do has_text(entry:match(key .. " = ([%w_]+)")) end
+  assert(pictures:find('id="' .. entry:match("icon = ([%w_]+)") .. '"', 1, true), "its picture")
+  assert(entry:find("ignore = true", 1, true), "players of other factions can't get it, and Completionist must not wait for it")
+  for _, one in ipairs({"wotm_will", "wotm_odds"}) do
+    env.game_achievements = {has_achievement = function(which) return which == one end}
+    assert(env[entry:match("functor = wotm_quests%.([%w_]+)")]() == (one == id), id .. " shows only once it is earned")
+  end
+end
 for _, d in ipairs({"prophet_finale", "prophet_orders", "captain_ending_guide", "captain_ending_soldier"}) do assert(char:find("<actor_dialog>wotm_" .. d .. "<", 1, true), d .. " is said") end
 
 -- leaving the Monolith ends it at any point

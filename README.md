@@ -213,10 +213,10 @@ Then the Prophet gives his last commands, his brothers drop dead, and he is gone
 Charon pays 50,000 RU and 200 goodwill with the Monolith and Sin in both, and takes the mark of the pact off: from then on
 leaving the Monolith kills nobody.
 
-Both achievements get an entry among the achievements in the PDA's guide once they are earned. Before that nothing shows there,
+Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
 because nobody should know that there are two endings. `tools/achievements.py` draws their pictures from the rifles' patch.
 
-The finale has only run in the automated test.
+The finale was played to its happy ending on 2026-12-29; the sad one has only run in the automated test.
 
 ## The Prophet's repeatable jobs
 
