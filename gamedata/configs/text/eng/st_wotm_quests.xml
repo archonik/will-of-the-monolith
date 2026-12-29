@@ -52,7 +52,7 @@
 		<text>The Regenerator</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_craft">
-		<text>Quest 1, part 2, step 1 of 2 (placeholder text). Read the assembly plans, then craft the Technical Part, the Artifact Part and the Regenerator Prototype in a workshop (Devices tab, Advanced Tools). The Artifact Part needs a Battery, which is made with the melter. Complete when you carry the prototype.</text>
+		<text>Quest 1, part 2, step 1 of 2 (placeholder text). Read the assembly plans, then craft the Technical Part, the Artifact Part and the Regenerator Prototype in a workshop (Devices tab, Advanced Tools). The Artifact Part needs a Battery, which is made with the melter. Charon has jobs that lead to the ingredients. Complete when you carry the prototype.</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_deliver">
 		<text>Quest 1, part 2, step 2 of 2 (placeholder text). Bring the Regenerator Prototype to the Prophet in the Palace of Culture. Complete when you have handed it over.</text>
@@ -234,8 +234,11 @@
 	<string id="st_wotm_defend_name">
 		<text>Defend CNPP Entrance</text>
 	</string>
+	<string id="st_taskboard_details_lider_monolith_haron_task_3">
+		<text>Location: CNPP, main entrance\nDefend it against three waves\nRewards: 40,000 RU, 2 army medkits, Ibuprofen</text>
+	</string>
 	<string id="st_wotm_defend_about">
-		<text>Another attack on the main entrance of the CNPP is coming. Hold it with your brothers: three waves, and none of them recruits. We will not take your life if you run, but the Monolith will remember it. (Placeholder: 40,000 RU, 2 army medkits and Ibuprofen.)</text>
+		<text>Another attack on the main entrance of the CNPP is coming. Hold it with your brothers: three waves, and none of them recruits. We will not take your life if you run, but the Monolith will remember it.</text>
 	</string>
 	<string id="st_wotm_defend_go">
 		<text>Repeat raid, step 1 of 3 (placeholder text). Somebody is about to attack the main entrance of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, being more than 200 m away for 30 seconds loses the raid and 200 goodwill with the Monolith.</text>
@@ -270,80 +273,68 @@
 	<string id="st_wotm_defend_deserted">
 		<text>The raid is lost. The Monolith will remember it.</text>
 	</string>
-	<string id="st_wotm_prophet_jobs_0">
-		<text>What else does the Monolith need?</text>
-	</string>
-	<string id="st_wotm_prophet_jobs_1">
-		<text>The machine is hungry, and my informants have left word. Choose. (Placeholder.)</text>
-	</string>
-	<string id="st_wotm_prophet_jobs_2">
-		<text>Not now.</text>
-	</string>
-	<string id="st_wotm_prophet_jobs_done_0">
-		<text>It is done.</text>
-	</string>
-	<string id="st_wotm_prophet_jobs_done_1">
+	<string id="st_wotm_job_finish">
 		<text>The Monolith has seen it. Take this. (Placeholder.)</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_name">
 		<text>Hunt: Chimeras</text>
 	</string>
-	<string id="st_wotm_hunt_chimera_ask">
-		<text>I will hunt chimeras.</text>
-	</string>
 	<string id="st_wotm_hunt_chimera_about">
-		<text>Two chimeras have been seen in CNPP North. Kill both and come back to me. What you cut out of them is yours.</text>
+		<text>Chimeras have been seen in CNPP North. Nobody who counted them has come back. Leave none alive, then report to me. What you cut out of them is yours: the Regenerator takes such parts.</text>
+	</string>
+	<string id="st_taskboard_details_lider_monolith_haron_task_hunt_chimera">
+		<text>Species: Chimera\nLocation: CNPP North\nKill all of them\nRewards: money, goodwill, their parts</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two chimeras in CNPP North. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the chimeras in CNPP North. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). Both chimeras are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+		<text>Repeatable, step 2 of 2 (placeholder text). The chimeras are dead. Return to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_name">
 		<text>Hunt: Burers</text>
 	</string>
-	<string id="st_wotm_hunt_burer_ask">
-		<text>I will hunt burers.</text>
-	</string>
 	<string id="st_wotm_hunt_burer_about">
-		<text>Two burers have been seen in Zaton. Kill both and come back to me. What you cut out of them is yours.</text>
+		<text>Burers have been seen in Zaton. Nobody who counted them has come back. Leave none alive, then report to me. What you cut out of them is yours: the Regenerator takes such parts.</text>
+	</string>
+	<string id="st_taskboard_details_lider_monolith_haron_task_hunt_burer">
+		<text>Species: Burer\nLocation: Zaton\nKill all of them\nRewards: money, goodwill, their parts</text>
 	</string>
 	<string id="st_wotm_hunt_burer_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two burers in Zaton. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the burers in Zaton. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). Both burers are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+		<text>Repeatable, step 2 of 2 (placeholder text). The burers are dead. Return to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_name">
 		<text>Hunt: Bloodsuckers</text>
 	</string>
-	<string id="st_wotm_hunt_bloodsucker_ask">
-		<text>I will hunt bloodsuckers.</text>
-	</string>
 	<string id="st_wotm_hunt_bloodsucker_about">
-		<text>Two bloodsuckers have been seen in a building in Outskirts. Kill both and come back to me. What you cut out of them is yours.</text>
+		<text>Bloodsuckers have been seen in a building in Outskirts. Nobody who counted them has come back. Leave none alive, then report to me. What you cut out of them is yours: the Regenerator takes such parts.</text>
+	</string>
+	<string id="st_taskboard_details_lider_monolith_haron_task_hunt_bloodsucker">
+		<text>Species: Bloodsucker\nLocation: Outskirts, inside a building\nKill all of them\nRewards: money, goodwill, their parts</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). Both bloodsuckers are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+		<text>Repeatable, step 2 of 2 (placeholder text). The bloodsuckers are dead. Return to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_dead_drop_name">
 		<text>Dead Drop</text>
 	</string>
-	<string id="st_wotm_dead_drop_ask">
-		<text>I will collect what your informants have left.</text>
-	</string>
 	<string id="st_wotm_dead_drop_about">
-		<text>They leave their documents in a stash. Bring them to me and to nobody else. If you find parts for the machine next to them, keep them.</text>
+		<text>The Prophet's informants leave their documents in a stash. Bring them to me and to nobody else. If you find parts for the Regenerator next to them, keep them.</text>
+	</string>
+	<string id="st_taskboard_details_lider_monolith_haron_task_dead_drop">
+		<text>Location: a stash on this or a nearby level\nBring back the documents\nRewards: money, goodwill, parts in the stash</text>
 	</string>
 	<string id="st_wotm_dead_drop_go">
 		<text>Repeatable, step 1 of 2 (placeholder text). The Prophet's informants have left documents in a stash. The marker shows it.</text>
 	</string>
 	<string id="st_wotm_dead_drop_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). Bring the documents to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+		<text>Repeatable, step 2 of 2 (placeholder text). Bring the documents to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_prophet_finale_0">
 		<text>Is there anything left to do?</text>
