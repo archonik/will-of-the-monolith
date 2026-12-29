@@ -137,7 +137,7 @@ setfenv(assert(loadfile("gamedata/scripts/wotm.script")), marker)()
 marker.mark("burer1")
 assert(on_disk == "WOTM burer1 zaton pos 1,2,3 dir 0,-1 lv 40 gv 50" and told == "Marked burer1")
 
--- A wrong item section would crash the game, and with it the test the player is in
+-- The game ignores a wrong item section without a word, and the player would search for the item
 local got = {}
 marker.ini_sys = {section_exist = function(_, sec) return sec == "medkit" end}
 marker.alife_create_item = function(sec, to) assert(sec == "medkit" and to == marker.db.actor); got[#got + 1] = sec end
@@ -153,7 +153,7 @@ local squad = {m_game_vertex_id = 7, position = {x = 1.5, y = 2.5, z = 43.5, dis
 marker.get_story_se_object = function(sid) return sid == "hunters" and squad or nil end
 marker.alife = function() return {level_name = function(_, id) assert(id == 70); return there end} end
 marker.game_graph = function() return {vertex = function(_, gv) return {level_id = function() return gv * 10 end} end} end
-marker.strformat, marker.clsid = string.format, {online_offline_group_s = "squad"}
+marker.clsid = {online_offline_group_s = "squad"}
 marker.where("hunters")
 assert(told == "hunters: zaton 1,2,43, 40 m away, 3 alive" and on_disk == "WOTM " .. told, told)
 there = "jupiter"; marker.where("hunters")

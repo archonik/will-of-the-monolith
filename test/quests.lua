@@ -1633,35 +1633,45 @@ faction, info.wotm_left_monolith = "stalker", true
 assert(drop(env.task_status_functor) == "fail", "it ends with the quest line")
 faction, info.wotm_left_monolith = "monolith", nil
 
--- wotm.quest(n), to test one quest without playing the ones before it: the Vessel offers that quest and no other, and the
--- milestones are those the quests played above have left behind, or a test after a jump would show things that can't happen
+-- wotm.quest(n), to test one quest without playing the ones before it: the Vessel offers that quest and no other, and what the
+-- quests played above have left behind is there too, or a test after a jump would show things that can't happen
 local debugging = setmetatable({wotm_quests = env, printf = function() end, flush = function() end, actor_menu = {set_msg = function() end},
   disable_info = function(i) info[i] = nil end}, {__index = env})
 setfenv(assert(loadfile("gamedata/scripts/wotm.script")), debugging)()
 local QUESTS = { "wotm_prophet_plans", "wotm_prophet_raid", "wotm_prophet_lab", "wotm_prophet_convoy", "wotm_prophet_captain", "wotm_prophet_finale" }
 local HANDED_IN = { [3] = "wotm_prophet_raid_won", [6] = "wotm_prophet_captain_planted" } -- the parts above clear some of these two by hand
-local called, played = 0, {}
+local LEFT_OUT = { "^wotm_plans_found$", "^wotm_plans_technical$", "^wotm_plans_artifact$", "^wotm_%a+_ready$", "^wotm_lab_found$", -- only the open quest asks
+  "^wotm_raid_started$", "^wotm_raid_lost$", "^wotm_raid_wave_%d$", -- the same
+  "^wotm_convoy_help$", "^wotm_convoy_alarm$", "^wotm_captain_guide$", -- the player's doing
+  "^x16_", "^yan_", "^brain_" } -- GAMMA's; quest 3 gives them itself
+local called, placed, played = 0, 0, {}
 env.call_prophet = function() called = called + 1; info.wotm_prophet_called = true end
+env.place_device = function() placed = placed + 1 end
+local function fresh() for i in pairs(info) do info[i] = nil end end
 for n in ipairs(QUESTS) do
-  for i in pairs(info) do info[i] = nil end
+  fresh(); called, placed = 0, 0
   info.wotm_regenerator_active = true -- in the middle of quest 1
   debugging.quest(n)
-  assert(called == n, "he has to stand there")
   debugging.quest(n)
-  assert(called == n, "but only once")
+  assert(called == 1, "he has to stand there, but only once")
+  assert(placed == (n > 2 and 1 or 0), "so does the Regenerator, which quest 2 places: it heals through every later raid")
   for _, d in pairs({QUESTS[n], HANDED_IN[n]}) do for i in pairs(before[d]) do played[i] = true end end
   for i in pairs(info) do assert(played[i], "quest " .. n .. ": nobody has " .. i .. " by then") end
   for i in pairs(played) do
-    local ending = i:match("^wotm.*_(%a+)$")
-    if ({met = 1, marked = 1, given = 1, won = 1, done = 1, dead = 1, taken = 1, planted = 1})[ending] then assert(info[i], "quest " .. n .. " needs " .. i) end
+    local fine = info[i] or i == "wotm_regenerator_active"
+    for _, left_out in ipairs(LEFT_OUT) do fine = fine or i:find(left_out) end
+    assert(fine, "quest " .. n .. " lacks " .. i)
   end
   for d in dialogs:gmatch('<dialog id="(wotm_prophet_[%w_]+)">') do
     assert(not offered(d) == (d ~= QUESTS[n]), "quest " .. n .. ": " .. d)
   end
 end
-for i in pairs(info) do info[i] = nil end
-debugging.quest(7); debugging.quest()
+info.wotm_marked, info.wotm_finale_given = nil, true -- as after the finale
+for n in ipairs(QUESTS) do debugging.quest(n) end
+assert(not info.wotm_marked, "the pact is over: its mark would kill a player who then leaves the Monolith")
+fresh()
+debugging.quest(0); debugging.quest(7); debugging.quest()
 faction = "stalker"; debugging.quest(2)
-assert(not next(info), "the pact's mark would kill a player who isn't in the Monolith")
+assert(not next(info), "nor may anybody outside the Monolith get the mark")
 
 print("ok")

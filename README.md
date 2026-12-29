@@ -417,7 +417,7 @@ log, which goes to disk at once, as a line that starts with `WOTM`.
 
 | Command | What it does |
 |---|---|
-| `wotm.quest(4)` | The Vessel offers this quest next, 1 to 6, where 6 is the finale. It skips what comes before without its rewards. Only for a story-mode Monolith, on a save to throw away: it signs the pact, and nothing takes it back. Not while a quest after the first is open |
+| `wotm.quest(4)` | The Vessel offers this quest next, 1 to 6, where 6 is the finale. It skips what comes before without its rewards. Only for a story-mode Monolith, between two quests, and on a save to throw away: nothing takes it back, and from 2 on it signs the pact |
 | `wotm.where("wotm_captain_squad")` | Where a squad or a character is, on any level, how far away on this one, and how many of a squad are alive. The names are the `story_id`s in `squad_descr_wotm.ltx` |
 | `wotm.give("medkit_army", 3)` | Items for the player; without a number, one |
 | `wotm.mark("burer1")` | Marks a spot for a quest under a name of your choice. Stand on it and look where whoever waits there should look |
@@ -428,7 +428,7 @@ More switches for one test:
 |---|---|
 | `give_info("wotm_captain_guide")` | After quest 5, before the end of the finale: the ending where he posed as a guide; `disable_info` for the soldier's |
 | `wotm_drops.RIFLE=100` | Every Monolith soldier who can carry an AK-12 spawns with one, until the next load; also `LIGHT` and `KIT`. Only after the ending that unlocks them |
-| `t = task_manager.get_task_manager().task_info`, then `t["lider_monolith_haron_task_3"].repeat_timeout = 60` | Charon offers the raid again a minute after the last one |
+| `t = task_manager.get_task_manager().task_info`, then `t["lider_monolith_haron_task_3"].repeat_timeout = 60` | Charon offers the raid again a minute of game time after the last one. Run it once he has paid, on the same level: loading or travelling puts the five days back |
 
 Commands that work without this mod are in the gamma-toolkit repository, `gamma/common/debug-commands.md`.
 
