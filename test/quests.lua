@@ -1085,10 +1085,9 @@ env.ui_pda_encyclopedia_tab = {
   end,
   is_unlocked_article = function(id) return pages[id] or false end}
 env.SendScriptCallback = function(name, id, message) assert(name == "actor_on_achievement_earned"); has_text(message); achieved[#achieved + 1] = id end
-env.SIMBOARD.smarts_by_names.val_smart_terrain_7_11 = {id = "way to Darkscape"}
 env.get_story_object_id = function(sid)
   if sid == "wotm_prophet" then return prophet and sid end
-  return (sid == KUZNETSOV or sid == "lider_monolith_haron" or squads[sid .. "_squad"] or squads[sid]) and sid
+  return (sid == KUZNETSOV or sid == "lider_monolith_haron" or sid == "val_space_restrictor_to_darkscape" or squads[sid .. "_squad"] or squads[sid]) and sid
 end
 env.ChangeLevel = function(pos, lvid, gvid) travelled = {pos = pos, lvid = lvid, gvid = gvid} end
 env.xr_effects.kill_squad = function(actor, _, p) assert(actor == env.db.actor); for _, m in ipairs(squads[p[1]].npcs) do m.object.dead = true; dead_bodies[#dead_bodies + 1] = m.id end end
@@ -1147,7 +1146,7 @@ for _, m in ipairs(brothers.npcs) do
   assert(m.object.rank == 55000 and loadouts:find("\n" .. m.object.section .. " = monolith_legend\n", 1, true), "legends")
   assert(m.online.liking == 0 and env.CAI_Stalker__BeforeHitCallback(m.online, {power = 1}, 0) == "GAMMA's", "friends in any disguise, who can die")
 end
-assert(target() == "way to Darkscape" and text() == "st_wotm_finale_quest_escort", "through Dark Valley")
+assert(target() == "val_space_restrictor_to_darkscape" and text() == "st_wotm_finale_quest_escort", "through Dark Valley")
 assert(hits_kuznetsov() == "GAMMA's", "a guide never sees Kuznetsov again")
 
 -- who waits where; the user settled every number
@@ -1173,12 +1172,25 @@ local function attacks(sec) return env.xr_conditions.wotm_finale_attacks(nil, {s
 local function wipe(sec) for _, m in ipairs(squads["wotm_finale_" .. sec].npcs) do m.object.dead = true end end
 assert(posts:find("\non_info = {=wotm_finale_attacks} beh@attack\n", 1, true) and posts:find("[beh@attack]\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "from their posts after the player")
 
-here, level_name = vec(500, 0, 500), "l04_darkvalley"
+here, level_name = vec(145.5, 0.7, 17.3), "l04_darkvalley" -- where the player arrived on 2026-12-29, when the battle was over before they came to it
 step()
+assert(count("^wotm_x18") == 0, "the battle for X-18 waits for the player")
+here = vec(20, 0, -130); step() step()
 local fighters = {}
 for sec, s in pairs(squads) do local side = sec:match("^wotm_x18_(%a+)"); if side then fighters[side] = (fighters[side] or 0) + #s.npcs end end
-assert(fighters.brothers == 8 and fighters.army == 12, "the battle for X-18 is on")
-for n = 1, 2 do assert(squads["wotm_x18_army" .. n].scripted_target == tostring(squads.wotm_x18_brothers1.id), "the army storms it") end
+assert(fighters.brothers == 12 and fighters.army == 12, "the battle for X-18 is on")
+for n = 1, 3 do for _, m in ipairs(squads["wotm_x18_brothers" .. n].npcs) do
+  assert(m.object.rank == 42000 and loadouts:find("\n" .. m.object.section .. " = monolith_master\n", 1, true), "masters: 8 weaker ones were all dead within minutes")
+end end
+local function against(side, n, enemy) -- everybody of this side goes after this squad
+  for i = 1, n do assert(squads["wotm_x18_" .. side .. i].scripted_target == enemy, side .. i .. " fights " .. enemy) end
+end
+against("army", 2, "wotm_x18_brothers1"); against("brothers", 3, "wotm_x18_army1")
+local fallen = {wotm_x18_army1 = squads.wotm_x18_army1, wotm_x18_army2 = squads.wotm_x18_army2}
+squads.wotm_x18_army1 = nil; step(); against("brothers", 3, "wotm_x18_army2")
+squads.wotm_x18_army2 = nil; step()
+for i = 1, 3 do local s = squads["wotm_x18_brothers" .. i]; assert(s.scripted_target == tostring(s.id), "the winners stay; on 2026-12-29 the last soldiers walked off") end
+for name, squad in pairs(fallen) do squads[name] = squad end; step()
 assert(ranks("exit_1") == "MVVV" and ranks("exit_2") == "MVVV", "8 before the exit"); post("exit_1"); post("exit_2")
 assert(not attacks("exit_1"), "they wait")
 local before = army; army = before - 40; step()
@@ -1187,6 +1199,14 @@ here = squads.wotm_finale_exit_1.pos; step()
 assert(attacks("exit_1") and attacks("exit_2"), "until the player comes near, then both squads come")
 here = vec(500, 0, 500); step()
 assert(attacks("exit_1"), "and never give up")
+local exits = {}
+for n = 1, 2 do
+  local squad = "wotm_finale_exit_" .. n
+  assert(target() == squad, "the marker leads to " .. squad)
+  exits[squad], squads[squad] = squads[squad], nil
+end
+assert(target() == "val_space_restrictor_to_darkscape", "and on to the exit, which didn't happen in game on 2026-12-29")
+for name, squad in pairs(exits) do squads[name] = squad end
 assert(not env.xr_conditions.wotm_finale_attacks(nil, {}), "a dead one has no squad, which must not crash the game")
 
 here, level_name = vec(-386.7, 1.5, 602.4), "k01_darkscape"; step() step() -- where the player arrives
@@ -1206,7 +1226,20 @@ assert(not surge(), "no emission on the way")
 -- the captain, one of the soldiers for everybody but the player
 local impostor = comes_online("wotm_impostor", 6)
 step()
-assert(impostor.liking == 0 and target() == "wotm_impostor", "the marker leads to him, and he can be talked to")
+assert(impostor.liking == 0, "he can be talked to")
+local road = {}
+for n = 1, 10 do -- the user's wish of 2026-12-29: one squad at a time
+  local squad = ("wotm_finale_road%d_%d"):format(math.ceil(n / 2), 2 - n % 2)
+  assert(target() == squad, "the marker leads to " .. squad)
+  if n == 10 then
+    info.wotm_finale_cross1_alarm = true
+    assert(target() ~= squad, "a fight at the crossing comes first")
+    info.wotm_finale_cross1_alarm = nil
+  end
+  road[squad], squads[squad] = squads[squad], nil -- the game removes a dead squad
+end
+assert(target() == "wotm_impostor", "then to the captain at the crossing")
+for name, squad in pairs(road) do squads[name] = squad end
 assert(not env.se_load_var(6, "wotm_impostor", "companion"), "he doesn't come along yet")
 local function fights(a, b) local f = {}; callbacks.on_enemy_eval(a, b, f); return not f.override end
 local soldier, brother = env.level.object_by_id(squads.wotm_finale_cross1_1.npcs[1].id), env.level.object_by_id(brothers.npcs[1].id)

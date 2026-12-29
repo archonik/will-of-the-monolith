@@ -189,7 +189,7 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 
 | Where | Army |
 |---|---|
-| Dark Valley, X-18: a battle for show, 8 Monolith against 12 soldiers | nobody has to win it |
+| Dark Valley, X-18: a battle for show, 12 Monolith masters against 12 soldiers | begins when the player is within 150 m; each side goes after the other squad by squad, and nobody has to win |
 | Dark Valley, before the exit to Darkscape | 2 squads of 1 master, 3 veterans |
 | Darkscape, road 1 and 2 | 2 squads of 1 master, 3 veterans each |
 | Darkscape, road 3 and 4 | 1 master, 3 veterans and 1 legend, 3 masters each |
@@ -197,7 +197,8 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 | Darkscape, the crossing | 2 waves of 4 squads of 1 legend, 2 masters, 1 veteran |
 
 Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then all
-squads of the encounter go after them and never stop. Only the crossing has to be won. Its second wave comes 30 seconds after
+squads of the encounter go after them and never stop. The marker leads from squad to squad, on to the next one once a
+squad is dead: in Dark Valley and then to the exit, in Darkscape and then to the crossing, there also as soon as its soldiers attack. Only the crossing has to be won. Its second wave comes 30 seconds after
 two or fewer of the first are left, and attacks right away. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
 Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
 him, and he can't be killed.
@@ -216,7 +217,7 @@ leaving the Monolith kills nobody.
 Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
 because nobody should know that there are two endings. `tools/achievements.py` draws their pictures from the rifles' patch.
 
-The finale was played to its happy ending on 2026-12-29; the sad one has only run in the automated test.
+The finale was played to both endings on 2026-12-29.
 
 ## Charon's other repeatable jobs
 
@@ -249,7 +250,8 @@ strings `st_taskboard_details_<task>` say. The board also looks for the names of
 some; CNPP is written so that it doesn't recognise it, because it would pay seven times the usual bonus for the plant.
 
 The nine places were marked in game, one of the chimeras' then moved 48 m onto ground they can walk on. All four jobs were played on
-2026-12-29, still as the Prophet's and with two mutants each. Not yet played: Charon as their giver, the random numbers, and the cards.
+2026-12-29, still as the Prophet's and with two mutants each. Then the dead drop again, from Charon and through the task board. Not yet played: his
+hunts with their random numbers.
 
 ## Regenerator recipes
 
