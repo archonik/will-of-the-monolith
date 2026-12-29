@@ -11,7 +11,7 @@ condlist_0 = {+wotm_prophet_met} complete
 icon = ui_inGame2_monolit_2
 storyline = true
 title = st_wotm_plans_quest_name
-descr = {+wotm_plans_technical +wotm_plans_artifact} st_wotm_plans_quest_return, {+wotm_plans_found} st_wotm_plans_quest_read, st_wotm_plans_quest_search
+descr = {=actor_has_item(wotm_plans_technical) =actor_has_item(wotm_plans_artifact)} st_wotm_plans_quest_return, st_wotm_plans_quest_search
 target_functor = wotm_plans_target
 status_functor = wotm_plans_step
 condlist_0 = {+wotm_plans_done} complete

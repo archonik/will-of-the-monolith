@@ -147,7 +147,9 @@ env.game_relations = {change_factions_community_num = function(c, id, n) assert(
 env.dialogs_mlr = {show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end}
 local function liked(times) return goodwill.monolith == times * 150 and goodwill.greh == times * 150 and told == times * 2 end
 env.alife_create_item = function(sec, owner) assert(owner == env.db.actor); given[#given + 1] = sec end
-env.news_manager = {relocate_item = function() end}
+local told_by_tip
+env.game = {translate_string = function(s) return s end}
+env.news_manager = {relocate_item = function() end, send_tip = function(_, text) told_by_tip = text end}
 env.alife_release = function(o) released[o:section()] = true end
 env.RegisterScriptCallback = function(name, f) callbacks[name] = f end
 local events, kept = {}, {}
@@ -246,32 +248,31 @@ for id, sec in pairs({[7] = "wotm_plans_technical", [8] = "bread"}) do
 end
 assert(events[7]() == true and kept[7] and not events[8], "the game never cleans up a dropped plan, which exists once; other items are not ours")
 assert(target() == "wotm_plans_artifact" and not squads.wotm_unisg_squad, "one plan is not enough")
-inv.wotm_plans_technical, info.wotm_plans_technical = nil, true -- read before the second one is found
-item_at.wotm_plans_technical = nil
-step()
-assert(spots.wotm_plans_technical == 0, "a read plan stays off the map")
+assert(not offered("wotm_prophet_plans_found"), "nor for the Vessel")
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 step() step()
 assert(squads.wotm_unisg_squad and #squads.wotm_unisg_squad.npcs == 4, "then 4 UNISG block the exit")
-assert(target() == nil and text() == "st_wotm_plans_quest_read", "now read them")
-assert(not offered("wotm_prophet_plans_read"), "picking them up is not enough")
-inv.wotm_plans_artifact, info.wotm_plans_artifact, info.wotm_plans_technical = nil, true, nil
-assert(not offered("wotm_prophet_plans_read") and text() == "st_wotm_plans_quest_read", "nor is reading either one alone")
-info.wotm_plans_technical = true
-assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel")
+assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel, with nothing to read first")
+for _, sec in ipairs({"wotm_plans_technical", "wotm_plans_artifact"}) do
+  inv[sec] = nil; step()
+  assert(target() == sec and text() == "st_wotm_plans_quest_search" and not offered("wotm_prophet_plans_found"), "whoever drops one has to fetch it again")
+  inv[sec] = item(sec); step()
+end
 inv.wotm_regenerator = item("wotm_regenerator")
 assert(not offered("wotm_prophet_deliver"), "part 1 closes before the prototype is accepted")
 inv.wotm_regenerator = nil
 assert(not info[quest_done], "still open")
-talk("wotm_prophet_plans_read")
-assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "itm_artefactskit wotm_plans_assembly", "30,000 RU, the melter for the Battery and the third plans")
+talk("wotm_prophet_plans_found")
+assert(released.wotm_plans_technical and released.wotm_plans_artifact, "he keeps the plans")
+assert(told_by_tip == "st_wotm_recipes_known", "the player hears of the recipes"); has_text(told_by_tip)
+inv.wotm_plans_technical, inv.wotm_plans_artifact, released = nil, nil, {}
+assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "itm_artefactskit", "30,000 RU and the melter for the Battery")
 assert(liked(1), "150 goodwill with the Monolith and with Sin for the plans")
-assert(not offered("wotm_prophet_plans_read"), "paid once")
+assert(not offered("wotm_prophet_plans_found"), "paid once")
 assert(info.wotm_regenerator_active, "the recipes stay for part 2")
 
 assert(tasks[3] == "wotm_regenerator_quest<wotm_prophet", "part 2 follows at once")
 open("wotm_regenerator_quest")
-inv.wotm_plans_artifact = item("wotm_plans_artifact") -- a spare
 assert(pick("target") == nil and text() == "st_wotm_regenerator_quest_craft", "now build it")
 assert(not offered("wotm_prophet_deliver"), "nothing to hand over yet")
 
@@ -280,9 +281,9 @@ assert(pick("target") == "wotm_prophet" and text() == "st_wotm_regenerator_quest
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
-assert(money == 50000 and #given == 3 and given[3] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
+assert(money == 50000 and #given == 2 and given[2] == "helm_metro", "20,000 RU more and the Apocalypse helmet")
 assert(liked(2), "and for the Regenerator")
-assert(released.wotm_regenerator and released.wotm_regenerator_technical and released.wotm_plans_artifact and not released.bread, "he takes the quest items only")
+assert(released.wotm_regenerator and released.wotm_regenerator_technical and not released.bread, "he takes the quest items only")
 assert(not offered("wotm_prophet_deliver") and not offered("wotm_prophet_plans"), "once")
 
 -- Quest 2: The Raid
@@ -1461,7 +1462,7 @@ for sec, beh in pairs({wotm_ecolog_squad = "ecolog", wotm_unisg_squad = "unisg"}
   assert(path:find("\npt2 = 15000,guard | pos:" .. squads[sec].pos.x, 1, true), beh .. " spawns at the corner, its second stop")
   assert(path:find("\npt1 = ") and path:find("\npt3 = "), beh .. " walks an L")
 end
-for _, d in ipairs({"plans", "plans_read", "deliver"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
+for _, d in ipairs({"plans", "plans_found", "deliver"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 
 -- Charon and Kuznetsov are GAMMA's characters: their files are patched while they load, and no other file is touched.
 local hook, added
@@ -1530,7 +1531,7 @@ local function accept(id) -- like the game: on_init runs after the task has read
   assert(running[id].current_descr == "st_wotm_" .. id:match("_task_(.+)") .. "_go", "and so is the first text"); has_text(running[id].current_descr)
 end
 local HUNT, DROP = CHARON .. "_task_hunt_", CHARON .. "_task_dead_drop"
-assert(#on_board() == 0, "not before the plans are read: nobody knows the ingredients yet")
+assert(#on_board() == 0, "not before the plans are handed in: nobody knows the ingredients yet")
 info.wotm_plans_done = true
 assert(#on_board() == 4, "all four jobs")
 for _, i in ipairs({"wotm_finale_given", "wotm_finale_orders", "wotm_finale_done"}) do info[i] = true end
@@ -1621,7 +1622,7 @@ stash_at = nil
 assert(not on_board()[DROP], "without a free stash there is no job that can't be done")
 stash_at = 4711
 local technical = {} -- a fifth of the recipe, rounded up
-for sec, n in read("scripts/wotm_recipes.script"):match('"wotm_plans_technical",\n%s*craft = { 2, "recipe_advanced_0", ([^}]+)'):gmatch('"([%w_]+)", (%d+)') do technical[sec] = math.ceil(n / 5) end
+for sec, n in read("scripts/wotm_recipes.script"):match('"wotm_regenerator_technical",\n%s*craft = { 2, "recipe_advanced_0", ([^}]+)'):gmatch('"([%w_]+)", (%d+)') do technical[sec] = math.ceil(n / 5) end
 local seen = 0
 for i = 1, 4 do
   roll, running[DROP] = i, nil
@@ -1651,7 +1652,7 @@ local debugging = setmetatable({wotm_quests = env, printf = function() end, flus
 setfenv(assert(loadfile("gamedata/scripts/wotm.script")), debugging)()
 local QUESTS = { "wotm_prophet_plans", "wotm_prophet_raid", "wotm_prophet_lab", "wotm_prophet_convoy", "wotm_prophet_captain", "wotm_prophet_finale" }
 local HANDED_IN = { [3] = "wotm_prophet_raid_won", [6] = "wotm_prophet_captain_planted" } -- the parts above clear some of these two by hand
-local LEFT_OUT = { "^wotm_plans_found$", "^wotm_plans_technical$", "^wotm_plans_artifact$", "^wotm_%a+_ready$", "^wotm_lab_found$", -- only the open quest asks
+local LEFT_OUT = { "^wotm_plans_found$", "^wotm_%a+_ready$", "^wotm_lab_found$", -- only the open quest asks
   "^wotm_raid_started$", "^wotm_raid_lost$", "^wotm_raid_wave_%d$", -- the same
   "^wotm_convoy_help$", "^wotm_convoy_alarm$", "^wotm_captain_guide$", -- the player's doing
   "^x16_", "^yan_", "^brain_" } -- GAMMA's; quest 3 gives them itself

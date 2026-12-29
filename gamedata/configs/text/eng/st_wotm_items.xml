@@ -22,19 +22,13 @@
 		<text>Regenerator Plans: Technical Half</text>
 	</string>
 	<string id="st_wotm_plans_technical_descr">
-		<text>One half of the plans. Circuit diagrams and parts lists for a device that heals; whoever drew them left the power source blank.</text>
+		<text>One half of the plans. Circuit diagrams and parts lists for a device that heals; whoever drew them left the power source blank. The Vessel wants both halves.</text>
 	</string>
 	<string id="st_wotm_plans_artifact">
 		<text>Regenerator Plans: Artefact Half</text>
 	</string>
 	<string id="st_wotm_plans_artifact_descr">
-		<text>The other half of the plans. Anatomical sketches of mutants, an artefact drawn where the heart should be, and a warning not to let it stop beating.</text>
-	</string>
-	<string id="st_wotm_plans_assembly">
-		<text>Regenerator Plans: Assembly</text>
-	</string>
-	<string id="st_wotm_plans_assembly_descr">
-		<text>The hand is the Vessel's, the words are not. A few pages on seating the core in the housing and waking the machine without letting the hearts stop.</text>
+		<text>The other half of the plans. Anatomical sketches of mutants, an artefact drawn where the heart should be, and a warning not to let it stop beating. The Vessel wants both halves.</text>
 	</string>
 	<string id="st_wotm_lab_data">
 		<text>Psi-Calibration Data</text>
@@ -54,8 +48,8 @@
 	<string id="st_wotm_convoy_armor_descr">
 		<text>A locked, heavy case from the army's transport. Plates, straps and padding for an officer's body armour. Nothing on them says which officer.</text>
 	</string>
-	<string id="st_wotm_plans_read">
-		<text>You read the plans until they feel like something you have always known. New recipes are available in the workshop.</text>
+	<string id="st_wotm_recipes_known">
+		<text>The Vessel leaves the plans in your head, as if you had always known them. New recipes are available in the workshop.</text>
 	</string>
 	<string id="st_wotm_documents">
 		<text>Informants' Documents</text>

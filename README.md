@@ -26,8 +26,8 @@ Vessel, saved, and loaded again.
 ## Quest 1: The Regenerator
 
 1. The Regenerator Plans: the Vessel sends a story-mode Monolith player to the Jupiter factory for two halves of the
-   plans. Once both are read, he pays 30,000 RU, an Artefacts Melter, which the Battery needs and only ecologists sell, and the
-   assembly plans.
+   plans. For both he pays 30,000 RU and an Artefacts Melter, which the Battery needs and only ecologists sell, and the player
+   knows the recipes from then on.
 2. The Regenerator: build the prototype and bring it to him, for 20,000 RU and an "Apocalypse" Helmet.
 
 Each of the two payments, and the one for quest 2, also brings 150 goodwill with the Monolith and 150 with Sin.
@@ -38,8 +38,8 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 | the player goes past them, within 90 m of the middle of the factory | 4 bloodsuckers and 8 snorks, a pair around each of 6 spots inside |
 | both halves are picked up | 4 UNISG on patrol at the way out |
 
-Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
-switches the recipes off and takes what is left of the plans and parts.
+Everything appears once. Handing in the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
+switches the recipes off and takes what is left of the parts.
 
 Once Charon has called for the Vessel, leaving the Monolith fails the open quest and ends the quest line for good, also
 between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
@@ -226,7 +226,7 @@ The finale was played to both endings on 2026-12-29.
 
 ## Charon's other repeatable jobs
 
-From the assembly plans on, Charon has four more jobs besides the raids, so that nobody is stuck on the Regenerator's ingredients.
+Once the plans are handed in, Charon has four more jobs besides the raids, so that nobody is stuck on the Regenerator's ingredients.
 They stay open after that quest and after the finale, and end when the player leaves the Monolith:
 
 | Job | What | Pay in RU | Again after, in game time |
@@ -260,19 +260,19 @@ hunts with their random numbers.
 
 ## Regenerator recipes
 
-In the workshop's Devices tab, once the plans are read and only while the quest is active (info portion
-`wotm_regenerator_active`):
+In the workshop's Devices tab, once the Vessel has the plans (info portion `wotm_plans_done`) and only while the quest is
+active (`wotm_regenerator_active`):
 
-| Plans read | Recipe | Tool | Ingredients |
-|---|---|---|---|
-| `wotm_plans_technical` | Technical Part | Advanced Tools | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
-| `wotm_plans_artifact` | Artefact Part | Artefacts Melter | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
-| `wotm_plans_assembly` | Regenerator Prototype | Advanced Tools | both parts |
+| Recipe | Tool | Ingredients |
+|---|---|---|
+| Technical Part | Advanced Tools | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
+| Artefact Part | Artefacts Melter | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
+| Regenerator Prototype | Advanced Tools | both parts |
 
-The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
-recipe parchment with their recipes.
+The plans are quest items that only look like GAMMA's recipe notes: they can't be read, because GAMMA's own notes drop too
+and nobody should mix them up.
 
-`gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and the parchment's `LoadRecipes`, and adds
+`gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds
 the lines with `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA. The
 prototype and the Technical Part also use the psi-light model of GAMMA's `245- Hideout Furniture`.
 
@@ -386,8 +386,8 @@ The mod replaces no file of GAMMA or GOAT, so its place in the list does not mat
 
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: reading the plans (from the menu or by double-click) opens the
-parchment and adds the recipes; they survive saving and loading, craft, and go when the quest's info portion is removed.
+Tested on 2026-12-27 on a new Monolith save: the recipes survive saving and loading, craft, and go when the quest's info
+portion is removed. Still to check in game: handing in both plans, which replaced reading them, and the recipes right after.
 
 To test them without the quest, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
 time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
@@ -395,9 +395,7 @@ console command `flush` writes the log to disk while the game runs.
 
 ```lua
 give_info("wotm_regenerator_active")
-alife_create_item("wotm_plans_technical", db.actor)
-alife_create_item("wotm_plans_artifact", db.actor)
-alife_create_item("wotm_plans_assembly", db.actor)
+give_info("wotm_plans_done")
 disable_info("wotm_regenerator_active")
 ```
 

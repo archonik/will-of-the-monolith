@@ -60,18 +60,17 @@
 		</phrase_list>
 	</dialog>
 
-	<dialog id="wotm_prophet_plans_read">
+	<dialog id="wotm_prophet_plans_found">
+		<precondition>wotm_quests.has_plans</precondition>
 		<has_info>wotm_regenerator_active</has_info>
-		<has_info>wotm_plans_technical</has_info>
-		<has_info>wotm_plans_artifact</has_info>
 		<dont_has_info>wotm_plans_done</dont_has_info>
 		<phrase_list>
 			<phrase id="0">
-				<text>st_wotm_prophet_plans_read_0</text>
+				<text>st_wotm_prophet_plans_found_0</text>
 				<next>1</next>
 			</phrase>
 			<phrase id="1">
-				<text>st_wotm_prophet_plans_read_1</text>
+				<text>st_wotm_prophet_plans_found_1</text>
 				<next>2</next>
 			</phrase>
 			<phrase id="2">
