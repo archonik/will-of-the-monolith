@@ -73,14 +73,16 @@ local function level_of(gvid)
 	return game_graph():vertex(gvid):level_id()
 end
 
-local function place_squads(marks, group) -- group: the engine group of the first squad
+-- group: the engine group of the first squad; random: between one and all of their members come
+local function place_squads(marks, group, random)
 	for n, m in ipairs(marks) do
 		local sec, lvid, gvid = m[1], m[5], m[6]
 		local here = level_of(gvid) == level_of(db.actor:game_vertex_id())
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
 		squad.scripted_target = tostring(squad.id) -- its own target, so it doesn't leave for a smart terrain; see keep_target
 		local members = parse_names(ini_sys:r_string_ex(sec, "npc"))
-		for i, npc in ipairs(members) do
+		for i = 1, random and math.random(#members) or #members do
+			local npc = members[i]
 			-- a circle, so they don't spawn inside each other; on another level nobody sees them, and its vertices aren't loaded
 			local v = here and level.vertex_in_direction(lvid, vector():setHP(2 * math.pi * i / #members, 0), 3) or lvid
 			squad:add_new_member_forced(npc, here and level.vertex_position(v) or squad.position, v, gvid)
@@ -859,56 +861,39 @@ function finish_captain()
 	give_info("wotm_captain_done")
 end
 
--- The Prophet's repeatable jobs, from the assembly plans on: three hunts for the Artifact Part, a dead drop for the Technical
--- Part. Pay and cooldown are in tm_wotm.ltx. The task manager keeps a finished job until its cooldown is over.
+-- Charon's repeatable jobs besides the raids, from the assembly plans on: three hunts for the Artifact Part, a dead drop for the
+-- Technical Part. GAMMA offers them and takes them back by the names of their tasks, see tm_wotm.ltx.
 local HUNTS = { -- one of the marks at random
-	wotm_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
+	lider_monolith_haron_task_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
 		marks = {
 			{ "wotm_chimeras", 938.7000, -0.0046, 459.2000, 794255, 3467 }, -- marked 48 m further east, where the AI map has no ground
 			{ "wotm_chimeras", 738.7014, -0.0042, 346.1315, 646450, 3487 },
 			{ "wotm_chimeras", 364.1011, -0.0001, 491.1793, 356267, 3501 },
 		} },
-	wotm_hunt_burer = { level = "zaton", smart = "zat_sim_13",
+	lider_monolith_haron_task_hunt_burer = { level = "zaton", smart = "zat_sim_13",
 		marks = {
 			{ "wotm_burers", -476.5800, 18.9215, 422.9458, 84289, 4171 },
 			{ "wotm_burers", -418.6886, -2.9905, 122.4175, 150594, 4397 },
 			{ "wotm_burers", -131.8738, -5.2364, 467.6768, 678966, 4268 },
 		} },
-	wotm_hunt_bloodsucker = { level = "pripyat", smart = "pri_b304_monsters_smart_terrain",
+	lider_monolith_haron_task_hunt_bloodsucker = { level = "pripyat", smart = "pri_b304_monsters_smart_terrain",
 		marks = {
 			{ "wotm_bloodsuckers", 178.7420, -0.4202, 404.9331, 409191, 5005 },
 			{ "wotm_bloodsuckers", -6.6058, -0.5001, -357.1249, 188288, 4992 },
 			{ "wotm_bloodsuckers", -177.3096, -0.4649, -18.2031, 36761, 4962 },
 		} },
 }
-local DEAD_DROP = "wotm_dead_drop"
 local BONUS = { -- a fifth of what the Technical Part needs, one kind at random
 	{ "prt_i_capacitors", 2 }, { "prt_i_copper", 1 }, { "prt_i_scrap", 5 }, { "batteries_exo", 1 },
 }
 for _, hunt in pairs(HUNTS) do add_mutant_marks(hunt.marks) end
 
-local function prophet_id() -- in the finale he comes along
-	return get_story_object_id("wotm_prophet") or get_story_object_id("wotm_prophet_escort")
-end
-
-local function job_over()
-	return monolith_only() or has_alife_info("wotm_finale_orders")
-end
-
 local function job_goodwill(n) -- as much as GAMMA's own small jobs
 	thanks((math.modf(n * game_difficulties.get_eco_factor("goodwill")))) -- rounded towards zero, like theirs
 end
 
-local function job(task_id)
-	return task_manager.get_task_manager().task_info[task_id]
-end
-
-local function give_job(task_id)
-	task_manager.get_task_manager():give_task(task_id, get_story_object_id("wotm_prophet"))
-end
-
 local function hunt_step(tsk, task_id)
-	if job_over() then return "fail" end
+	if monolith_only() then return "fail" end
 	local hunt = HUNTS[task_id]
 	if has_alife_info(task_id .. "_dead") then
 		tsk.stage = 1
@@ -920,7 +905,7 @@ local function hunt_step(tsk, task_id)
 			give_info(task_id .. "_dead")
 		end
 	elseif level.name() == hunt.level then
-		place_squads({ hunt.marks[math.random(#hunt.marks)] })
+		place_squads({ hunt.marks[math.random(#hunt.marks)] }, nil, true)
 		give_info(task_id .. "_placed")
 	end
 end
@@ -928,14 +913,14 @@ end
 local function hunt_target(task_id)
 	local hunt = HUNTS[task_id]
 	if not has_alife_info(task_id .. "_placed") then return SIMBOARD.smarts_by_names[hunt.smart].id end
-	return get_story_object_id(hunt.marks[1][1]) or prophet_id() -- both are dead
+	return get_story_object_id(hunt.marks[1][1]) or get_story_object_id("lider_monolith_haron") -- they are dead
 end
 
--- on_init prepares the jobs, because they can also be accepted on GAMMA's task board in the PDA. The task has read its marker
--- and its text before that
+-- on_init prepares the jobs, but the task has read its marker and its text before that
 local function begin_job(task_id, target)
-	job(task_id).current_target = target
-	job(task_id).current_descr = "st_" .. task_id .. "_go"
+	local job = task_manager.get_task_manager().task_info[task_id]
+	job.current_target = target
+	job.current_descr = "st_wotm_" .. task_id:match("_task_(.+)") .. "_go"
 end
 
 local function prepare_hunt(_, _, p)
@@ -956,7 +941,7 @@ local function fill_dead_drop()
 	for _ = 1, bonus[2] do content[#content + 1] = bonus[1] end
 	treasure_manager.set_random_stash(nil, nil, content, id)
 	save_var(db.actor, "wotm_dead_drop_stash", id)
-	begin_job(DEAD_DROP, id)
+	begin_job("lider_monolith_haron_task_dead_drop", id)
 end
 
 local function has_documents()
@@ -966,54 +951,13 @@ local function has_documents()
 end
 
 local function dead_drop_step(tsk)
-	if job_over() then return "fail" end
+	if monolith_only() then return "fail" end
 	tsk.stage = has_documents() and 1 or 0
 end
 
 local function dead_drop_target()
-	if has_documents() then return prophet_id() end
+	if has_documents() then return get_story_object_id("lider_monolith_haron") end
 	return load_var(db.actor, "wotm_dead_drop_stash")
-end
-
-function start_hunt_chimera() give_job("wotm_hunt_chimera") end
-function start_hunt_burer() give_job("wotm_hunt_burer") end
-function start_hunt_bloodsucker() give_job("wotm_hunt_bloodsucker") end
-function start_dead_drop() give_job(DEAD_DROP) end
-
-function can_hunt_chimera() return not job("wotm_hunt_chimera") end
-function can_hunt_burer() return not job("wotm_hunt_burer") end
-function can_hunt_bloodsucker() return not job("wotm_hunt_bloodsucker") end
-function can_dead_drop() return not job(DEAD_DROP) and free_stash() ~= nil end
-
-function has_jobs()
-	return can_hunt_chimera() or can_hunt_burer() or can_hunt_bloodsucker() or can_dead_drop()
-end
-
--- The board lists what this finds for everybody near the player, by the name of the task; ours are named otherwise
-local generate_available_tasks = axr_task_manager.generate_available_tasks
-function axr_task_manager.generate_available_tasks(npc, is_sim)
-	generate_available_tasks(npc, is_sim)
-	if npc:section() ~= "wotm_prophet" or not is_story_monolith() then return end
-	if not has_alife_info("wotm_plans_done") or has_alife_info("wotm_finale_given") then return end
-	local tasks = axr_task_manager.available_tasks[npc:id()]
-	for task_id in pairs(HUNTS) do
-		if not job(task_id) then table.insert(tasks, task_id) end
-	end
-	if can_dead_drop() then table.insert(tasks, DEAD_DROP) end
-end
-
-local function finished_job() -- one at a time, as GAMMA's own; the task manager pays a moment later
-	for _, id in ipairs({ "wotm_hunt_chimera", "wotm_hunt_burer", "wotm_hunt_bloodsucker", DEAD_DROP }) do
-		if job(id) and job(id).stage == 1 and not job(id).forced_status then return id end
-	end
-end
-
-function has_finished_job()
-	return finished_job() ~= nil
-end
-
-function finish_job()
-	task_manager.get_task_manager():set_task_completed(finished_job())
 end
 
 -- The finale. The Prophet and four legends come along as companions, through Dark Valley and down the road of Darkscape. The
@@ -1237,7 +1181,6 @@ function finish_finale()
 	reward(50000, {})
 	thanks(200)
 	remove_finale_army()
-	for _, hunt in pairs(HUNTS) do remove_squads({ hunt.marks[1] }) end -- of hunts nobody pays for any more
 	disable_info("wotm_marked")
 	give_info("wotm_finale_done")
 	achieve("will")
@@ -1322,6 +1265,7 @@ function on_game_start()
 	xr_conditions.wotm_finale_attacks = finale_attacks
 	xr_conditions.wotm_in_uniform = in_uniform
 	xr_conditions.wotm_has_documents = has_documents
+	xr_conditions.wotm_free_stash = function() return free_stash() ~= nil end
 	xr_conditions.wotm_keeps_post = keeps_post
 	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence
@@ -1329,7 +1273,7 @@ function on_game_start()
 	xr_effects.wotm_prepare_hunt = prepare_hunt
 	xr_effects.wotm_fill_dead_drop = fill_dead_drop
 	xr_effects.wotm_job_goodwill = function() job_goodwill(50) end
-	xr_effects.wotm_job_failed = function() if not job_over() then job_goodwill(-25) end end
+	xr_effects.wotm_job_failed = function() if not monolith_only() then job_goodwill(-25) end end
 	RegisterScriptCallback("actor_on_update", regenerator_step)
 	RegisterScriptCallback("actor_on_before_hit", player_hit)
 	RegisterScriptCallback("on_before_surge", no_surge)

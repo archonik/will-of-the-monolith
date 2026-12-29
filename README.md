@@ -16,8 +16,8 @@ without a reward. He stays there until the finale.
 The player failed their last mission, and this is their chance to redeem themselves: accepting quest 1, the Prophet's
 first, makes a pact with the Monolith, and the Zone marks them (info portion `wotm_marked`). Whoever leaves the Monolith with
 the mark dies within a second, and the pact is why deserting quest 2's raid kills. Charon takes the mark off
-after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own
-words.
+after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeatable jobs are taken in GAMMA's
+own words.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
@@ -218,32 +218,37 @@ because nobody should know that there are two endings. `tools/achievements.py` d
 
 The finale was played to its happy ending on 2026-12-29; the sad one has only run in the automated test.
 
-## The Prophet's repeatable jobs
+## Charon's other repeatable jobs
 
-From the assembly plans on, the Prophet has four jobs, so that nobody is stuck on the Regenerator's ingredients. They stay open
-after the quest, and end when the player leaves the Monolith. There are no new ones once the finale is accepted, and open ones end when
-the Prophet leaves the Zone:
+From the assembly plans on, Charon has four more jobs besides the raids, so that nobody is stuck on the Regenerator's ingredients.
+They stay open after that quest and after the finale, and end when the player leaves the Monolith:
 
 | Job | What | Pay in RU | Again after, in game time |
 |---|---|---|---|
-| Hunt: Chimeras | 2 in CNPP North, at one of three places at random | 11,700 to 13,500 | 8 hours |
-| Hunt: Burers | 2 in Zaton, at one of three places at random | 9,900 to 11,700 | 8 hours |
-| Hunt: Bloodsuckers | 2 in Outskirts, at one of three places at random | 8,100 to 9,900 | 8 hours |
-| Dead Drop | documents his informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
+| Hunt: Chimeras | 1 or 2 in CNPP North, at one of three places | 11,700 to 13,500 | 8 hours |
+| Hunt: Burers | 1 to 3 in Zaton, at one of three places | 9,900 to 11,700 | 8 hours |
+| Hunt: Bloodsuckers | 1 to 3 in Outskirts, at one of three places | 8,100 to 9,900 | 8 hours |
+| Dead Drop | documents the Prophet's informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
 
-The player reports to him after each, once both mutants are dead, also when others killed them, or with the documents. He
-takes one finished job per talk. The mutants appear when the player
-comes to their level, and drop their parts at GAMMA's chances. Next to the documents lies a fifth of one ingredient of the
-Technical Part, picked at random: 2 capacitors, 1 copper wire, 5 scrap or 1 battery unit. The pay is random within the range,
-times GAMMA's economy setting. Each job also brings 50 goodwill with the Monolith and Sin, as GAMMA's own small jobs do for
-their faction, and counts towards GAMMA's yellow stash. A failed or cancelled one costs 25 with both, but not when the Prophet
-leaves or the player leaves the Monolith. GAMMA's economy setting scales both numbers too. The jobs can be accepted in the
-Prophet's dialogue, or within the board's range of him on GAMMA's task board in the PDA, which adds its usual star bonus to
-the pay. The dead drop is only offered
-while a stash on this or a nearby level is free. A cancelled job has to wait as long as a finished one; its mutants stay until the hunt is taken again, its stash stays
-filled, and documents from there don't count for the next dead drop.
+Places and numbers are random, and no text says how many mutants there are. They appear when the player comes to their level, and
+drop their parts at GAMMA's chances. The hunt is over once all of them are dead, also when others killed them. Next to the
+documents lies a fifth of one ingredient of the Technical Part, picked at random: 2 capacitors, 1 copper wire, 5 scrap or 1 battery
+unit.
 
-The nine places were marked in game, one of the chimeras' then moved 48 m onto ground they can walk on. None of this has been played yet.
+The player reports to Charon after each. The pay is random within the range, times GAMMA's economy setting, and doesn't depend on
+the number of mutants. Each job also brings 50 goodwill with the Monolith and Sin, as GAMMA's own small jobs do for their faction,
+and counts towards GAMMA's yellow stash. A failed or cancelled one costs 25 with both, but not when the player leaves the Monolith.
+GAMMA's economy setting scales both numbers too. The dead drop is only offered while a stash on this or a nearby level is free. A
+cancelled job has to wait as long as a finished one; its mutants stay until the hunt is taken again, its stash stays filled, and
+documents from there don't count for the next dead drop.
+
+GAMMA finds these jobs and the raid by the names of their tasks (`lider_monolith_haron_task_…`), offers them in Charon's dialogue
+and on its task board in the PDA within the board's range of him, and takes them back one at a time. The board's cards show what the
+strings `st_taskboard_details_<task>` say. The board also looks for the names of places in there and adds more to its star bonus for
+some; CNPP is written so that it doesn't recognise it, because it would pay seven times the usual bonus for the plant.
+
+The nine places were marked in game, one of the chimeras' then moved 48 m onto ground they can walk on. All four jobs were played on
+2026-12-29, still as the Prophet's and with two mutants each. Not yet played: Charon as their giver, the random numbers, and the cards.
 
 ## Regenerator recipes
 
