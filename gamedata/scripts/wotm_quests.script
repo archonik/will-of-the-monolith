@@ -835,7 +835,11 @@ local HUNTS = { -- one of the marks at random, with the body of the same number
 	wotm_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
 		marks = { { "wotm_chimeras", 375.4736, 0.0000, 387.2473, 366040, 3313 } } },
 	wotm_hunt_burer = { level = "zaton", smart = "zat_sim_13",
-		marks = { { "wotm_burers", -188.9829, 3.9136, -47.5178, 564239, 4161 } } },
+		marks = {
+			{ "wotm_burers", -476.5800, 18.9215, 422.9458, 84289, 4171 },
+			{ "wotm_burers", -418.6886, -2.9905, 122.4175, 150594, 4397 },
+			{ "wotm_burers", -131.8738, -5.2364, 467.6768, 678966, 4268 },
+		} },
 	wotm_hunt_bloodsucker = { level = "pripyat", smart = "pri_b304_monsters_smart_terrain",
 		marks = {
 			{ "wotm_bloodsuckers", 178.7420, -0.4202, 404.9331, 409191, 5005 },
