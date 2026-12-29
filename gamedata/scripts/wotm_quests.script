@@ -1083,15 +1083,31 @@ local function player_near(mark, radius)
 	return db.actor:position():distance_to(vector():set(mark[2], mark[3], mark[4])) < radius
 end
 
+local function next_squad(marks, last) -- one squad at a time
+	for i = 1, last do
+		local id = get_story_object_id(marks[i][1])
+		if id then return id end
+	end
+end
+
+local function send_against(marks, enemies) -- a squad whose target is dead would leave, so the winners get their own place
+	local enemy = next_squad(enemies, #enemies)
+	for _, m in ipairs(marks) do
+		local squad = get_story_se_object(m[1])
+		if squad then squad.scripted_target = tostring(enemy or squad.id) end
+	end
+end
+
 -- not before the player is near: it is over within minutes, and GAMMA removes the bodies far from the player
 local function battle_for_x18()
-	if has_alife_info("wotm_finale_x18") or not player_near(X18_BROTHERS[1], X18_RADIUS) then return end
-	place_squads(X18_BROTHERS, 20)
-	place_squads(X18_ARMY, 20 + #X18_BROTHERS)
-	for _, m in ipairs(X18_ARMY) do
-		get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
+	if not has_alife_info("wotm_finale_x18") then
+		if not player_near(X18_BROTHERS[1], X18_RADIUS) then return end
+		place_squads(X18_BROTHERS, 20)
+		place_squads(X18_ARMY, 20 + #X18_BROTHERS)
+		give_info("wotm_finale_x18")
 	end
-	give_info("wotm_finale_x18")
+	send_against(X18_BROTHERS, X18_ARMY)
+	send_against(X18_ARMY, X18_BROTHERS)
 end
 
 local function place_soldiers()
@@ -1202,13 +1218,6 @@ local function last_soldier() -- at the crossing, so that nobody has to search f
 		end)
 	end
 	return id
-end
-
-local function next_squad(marks, last) -- one squad at a time
-	for i = 1, last do
-		local id = get_story_object_id(marks[i][1])
-		if id then return id end
-	end
 end
 
 local function finale_target()

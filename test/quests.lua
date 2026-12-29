@@ -1176,7 +1176,15 @@ assert(fighters.brothers == 12 and fighters.army == 12, "the battle for X-18 is 
 for n = 1, 3 do for _, m in ipairs(squads["wotm_x18_brothers" .. n].npcs) do
   assert(m.object.rank == 42000 and loadouts:find("\n" .. m.object.section .. " = monolith_master\n", 1, true), "masters: 8 weaker ones were all dead within minutes")
 end end
-for n = 1, 2 do assert(squads["wotm_x18_army" .. n].scripted_target == tostring(squads.wotm_x18_brothers1.id), "the army storms it") end
+local function against(side, n, enemy) -- everybody of this side goes after this squad
+  for i = 1, n do assert(squads["wotm_x18_" .. side .. i].scripted_target == enemy, side .. i .. " fights " .. enemy) end
+end
+against("army", 2, "wotm_x18_brothers1"); against("brothers", 3, "wotm_x18_army1")
+local fallen = {wotm_x18_army1 = squads.wotm_x18_army1, wotm_x18_army2 = squads.wotm_x18_army2}
+squads.wotm_x18_army1 = nil; step(); against("brothers", 3, "wotm_x18_army2")
+squads.wotm_x18_army2 = nil; step()
+for i = 1, 3 do local s = squads["wotm_x18_brothers" .. i]; assert(s.scripted_target == tostring(s.id), "the winners stay; on 2026-12-29 the last soldiers walked off") end
+for name, squad in pairs(fallen) do squads[name] = squad end; step()
 assert(ranks("exit_1") == "MVVV" and ranks("exit_2") == "MVVV", "8 before the exit"); post("exit_1"); post("exit_2")
 assert(not attacks("exit_1"), "they wait")
 local before = army; army = before - 40; step()
