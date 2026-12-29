@@ -457,6 +457,7 @@ assert(line("title") == "st_wotm_defend_name" and texts:find('"st_wotm_defend_na
 assert(line("repeat_timeout") == "432000", "every 5 days")
 assert(line("precondition") == "{+wotm_raid_done -wotm_left_monolith} true, false", "after quest 2, for the Monolith only")
 for _, key in ipairs({"job_descr", "task_complete_descr"}) do has_text(line(key)) end
+has_text("st_taskboard_details_lider_monolith_haron_task_3") -- the line below the title on the board
 local function effects(key) -- runs a condlist's effects like the game
   for sign, what in line(key):gmatch("([%+%-=])([%w_]+)") do
     if sign == "=" then assert(env.xr_effects[what], what)() else info[what] = sign == "+" or nil end
@@ -1467,6 +1468,8 @@ info.wotm_finale_given = true; assert(on_board().n == 1, "his last journey leave
 faction = "stalker"; assert(on_board().n == 1, "Monolith only"); faction = "monolith"
 for _, id in ipairs({"wotm_hunt_chimera", "wotm_hunt_burer", "wotm_hunt_bloodsucker", "wotm_dead_drop"}) do
   assert(on_board()[id], id); has_text(assert(task:match("%[" .. id .. "%][^%[]-\njob_descr = ([%w_]+)"), id .. " says what to do on the board, which would crash without it"))
+  has_text("st_taskboard_details_" .. id) -- the lines below the title on the board, as GAMMA's own jobs have them
+  assert(task:match("%[" .. id .. "%][^%[]-\nicon = ([%w_]+)"):find(id:match("hunt_(.+)") or "informatsiey", 1, true), id .. " shows what it is about")
 end
 assert(#choices("wotm_prophet_jobs", 1) == 5 and not offered("wotm_prophet_jobs_done"), "three hunts, the dead drop and no")
 for _, d in ipairs({"jobs", "jobs_done"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
