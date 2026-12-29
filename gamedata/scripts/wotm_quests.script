@@ -1198,6 +1198,7 @@ function earned_odds() return game_achievements.has_achievement("wotm_odds") end
 
 local function achieve(id)
 	SendScriptCallback("actor_on_achievement_earned", "wotm_" .. id, "st_wotm_achievement_" .. id)
+	wotm_drops.unlock(id)
 	-- not unlock_article: Voiced Actor Refined crashes when that is called directly. The guide ignores everything in the first
 	-- seconds after a load, so this tries until the entry is there
 	CreateTimeEvent("wotm_achieve", id, 0, function()

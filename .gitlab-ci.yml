@@ -18,6 +18,7 @@ check:
     - luajit test/check.lua
     - luajit test/quests.lua
     - luajit test/rifles.lua
+    - luajit test/drops.lua
 
 build:
   stage: build

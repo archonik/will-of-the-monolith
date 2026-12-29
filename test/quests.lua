@@ -1085,6 +1085,8 @@ env.ui_pda_encyclopedia_tab = {
   end,
   is_unlocked_article = function(id) return pages[id] or false end}
 env.SendScriptCallback = function(name, id, message) assert(name == "actor_on_achievement_earned"); has_text(message); achieved[#achieved + 1] = id end
+local unlocked = {}
+env.wotm_drops = {unlock = function(ending) unlocked[ending] = true end}
 env.get_story_object_id = function(sid)
   if sid == "wotm_prophet" then return prophet and sid end
   return (sid == KUZNETSOV or sid == "lider_monolith_haron" or sid == "val_space_restrictor_to_darkscape" or squads[sid .. "_squad"] or squads[sid]) and sid
@@ -1312,6 +1314,7 @@ goodwill.monolith, goodwill.greh, told, money, given = 0, 0, 0, 0, {}
 talk("wotm_charon_fulfilled")
 assert(info[quest_done] and money == 50000 and goodwill.monolith == 200 and goodwill.greh == 200, "50,000 RU, 200 goodwill with the Monolith and with Sin")
 assert(#achieved == 1 and achieved[1] == "wotm_will", "the sad ending is one achievement")
+assert(unlocked.will and not unlocked.odds, "and one reward")
 guide_ready = false; assert(not events.will(), "nothing happens right after a load, so it tries again")
 guide_ready = true; assert(events.will() == true and not events.odds, "until the entry is there")
 assert(table.concat(pages, " ") == "encyclopedia_achievements_wotm_will", "its page doesn't show the other one"); pages = {}
@@ -1354,6 +1357,7 @@ online.wotm_impostor, hud, money = nil, nil, 0
 assert(not offered("wotm_charon_fulfilled"), "the player never died")
 talk("wotm_charon_exceeded")
 assert(money == 50000 and achieved[1] == "wotm_will" and achieved[2] == "wotm_odds" and hud == "st_wotm_finale_exceeded" and not info.wotm_marked, "both achievements")
+assert(unlocked.odds, "with their rewards")
 assert(events.will() == true and events.odds() == true and #pages == 2, "both pages")
 local guide, pictures = read("configs/plugins/mod_encyclopedia_wotm.ltx"), read("configs/ui/textures_descr/ui_wotm_achievements.xml")
 for _, id in ipairs(pages) do
