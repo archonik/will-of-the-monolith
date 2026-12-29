@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
 Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far quests 0
-to 4. The design is in
+to 5. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -148,6 +148,33 @@ The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicop
 `guard1` stayed near his post, the others and the help came, and all 24 soldiers died. In a wrong disguise the player was
 found out on taking the first case and the soldiers attacked at once; that run needed god mode. After the last payout the
 truck was gone.
+
+## Quest 5: The Captain
+
+The Prophet hands the player a spy, who comes along as a companion from Pripyat on. He goes down but never dies, takes no
+companion slot, and in a disguise he attacks nobody until the player does. Together they kill the captain and his whole
+escort, who patrol the southern road of Darkscape between ten spots marked in game, the last one near the exit to Cordon:
+
+| Quest 4 | Escort |
+|---|---|
+| no aggression | 4 masters, 4 veterans |
+| any (`wotm_convoy_alarm`) | 4 legends, 8 masters, 4 veterans |
+
+They start at the eastern end, over 1 km from both ways into the level, and walk while the player is within about 400 m. After
+a hit by the player they come after them until 30 seconds after the last one. Kills cost no army goodwill while the squad is
+near. Emissions and psi storms spare them. Once all are dead the player talks to the spy, who takes the captain's place while
+the screen is dark: another NPC with the captain's face, voice and faction, because a living NPC's voice can't be changed.
+What the spy carries then is lost.
+
+The player brings him to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom, in an army, Duty or ecologist
+disguise. The captain has to stand within 10 m. The mod remembers a player who came as a guide, in any but the army's
+uniform (`wotm_captain_guide`), for the two endings of quest 7. Kuznetsov can't die while the quest needs him, a dead one is
+brought back at its start, and his storyline against the Monolith is not offered to a story-mode Monolith. The Prophet pays
+30,000 RU and 150 goodwill with the Monolith and Sin.
+
+Played on 2026-12-28 from the Prophet to his payment, in an army uniform with 8 escorts, while the captain still walked between
+Cordon and Darkscape and the spy changed right after the last kill. The patrol, the talk before the change and the escort of
+16 have only run in the automated test.
 
 ## Regenerator recipes
 

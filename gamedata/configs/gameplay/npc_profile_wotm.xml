@@ -4,4 +4,12 @@
 		<class>wotm_prophet</class>
 		<specific_character>wotm_prophet</specific_character>
 	</character>
+	<character id="wotm_spy">
+		<class>wotm_spy</class>
+		<specific_character>wotm_spy</specific_character>
+	</character>
+	<character id="wotm_captain">
+		<class>wotm_captain</class>
+		<specific_character>wotm_captain</specific_character>
+	</character>
 </xml>

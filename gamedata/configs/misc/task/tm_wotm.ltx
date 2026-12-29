@@ -53,6 +53,15 @@ target_functor = wotm_convoy_target
 status_functor = wotm_convoy_step
 condlist_0 = {+wotm_convoy_done} complete
 
+[wotm_captain_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_captain_quest_name
+descr = {+wotm_captain_planted} st_wotm_captain_quest_return, {+wotm_captain_taken} st_wotm_captain_quest_deliver, {+wotm_captain_dead} st_wotm_captain_quest_swap, st_wotm_captain_quest_hunt
+target_functor = wotm_captain_target
+status_functor = wotm_captain_step
+condlist_0 = {+wotm_captain_done} complete
+
 ; The name puts it in Charon's list, in his dialogue and on the PDA's task board. 5 days, from the end of the last raid
 [lider_monolith_haron_task_3]
 icon = ui_inGame2_monolit_2

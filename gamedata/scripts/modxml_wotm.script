@@ -1,9 +1,21 @@
+local INSERTS = { -- file, character, dialogs
+	{ "character_desc_pripyat.xml", "lider_monolith_haron", { "wotm_charon_seek" } },
+	{ "character_desc_agroprom.xml", "agr_smart_terrain_1_6_near_2_military_colonel_kovalski", { "wotm_kuznetsov_soldier", "wotm_kuznetsov_guide" } },
+}
+
 function on_xml_read()
 	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
-		if not xml_file_name:find("character_desc_pripyat.xml", 1, true) then return end
-		local charon = xml_obj:query("specific_character[id=lider_monolith_haron]")[1]
-		if charon then
-			xml_obj:insertFromXMLString("<actor_dialog>wotm_charon_seek</actor_dialog>", charon, #charon.kids)
+		for _, insert in ipairs(INSERTS) do
+			local file, id, dialogs = unpack(insert)
+			local character = xml_file_name:find(file, 1, true) and xml_obj:query("specific_character[id=" .. id .. "]")[1]
+			for _, dialog in ipairs(character and dialogs or {}) do
+				xml_obj:insertFromXMLString("<actor_dialog>" .. dialog .. "</actor_dialog>", character, #character.kids)
+			end
+		end
+		if not xml_file_name:lower():find("ah_dialogs.xml", 1, true) then return end
+		local storyline = xml_obj:query("dialog[id=est_work_kuznecov]")[1]
+		if storyline then
+			xml_obj:insertFromXMLString("<precondition>wotm_quests.not_story_monolith</precondition>", storyline, 1)
 		end
 	end)
 end

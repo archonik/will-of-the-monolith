@@ -441,3 +441,44 @@ story_id = wotm_convoy_help1
 
 [wotm_convoy_help2]:wotm_convoy_help1
 story_id = wotm_convoy_help2
+
+; Quest 5, the spy. His own story_id keeps psi storms from killing him, the squad's keeps GAMMA from removing it
+[wotm_spy]:sim_default_monolith_3
+character_profile = wotm_spy
+story_id = wotm_spy
+
+[wotm_spy_squad]:online_offline_group
+faction = monolith
+npc = wotm_spy
+story_id = wotm_spy_squad
+
+; The captain and his escort on the road in Darkscape
+[wotm_escort_veteran]:wotm_raid_veteran
+custom_data = scripts\wotm_captain.ltx
+[wotm_escort_master]:wotm_raid_master
+custom_data = scripts\wotm_captain.ltx
+[wotm_escort_legend]:wotm_raid_legend
+custom_data = scripts\wotm_captain.ltx
+[wotm_captain]:wotm_escort_master
+character_profile = wotm_captain
+
+[wotm_captain_squad]:online_offline_group
+faction = army
+npc = wotm_captain, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran
+story_id = wotm_captain_squad
+
+; after any aggression in quest 4
+[wotm_captain_squad_alarm]:online_offline_group
+faction = army
+npc = wotm_captain, wotm_escort_legend, wotm_escort_legend, wotm_escort_legend, wotm_escort_legend, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_master, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran, wotm_escort_veteran
+story_id = wotm_captain_squad
+
+; The spy with the captain's face, voice and faction
+[wotm_impostor]:sim_default_military_4
+character_profile = wotm_captain
+story_id = wotm_impostor
+
+[wotm_impostor_squad]:online_offline_group
+faction = army
+npc = wotm_impostor
+story_id = wotm_impostor_squad

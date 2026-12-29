@@ -5,7 +5,7 @@ Research of 2026-12-27, read from the files of GAMMA 0.9.5.1 (and the ROMEO 1.1 
 ## The idea
 
 - X-16 (`l08u_brainlab`) is full of ecologists protected by mercenaries, about 1.5 times the Brain Scorcher's garrison, only while the quest is open
-- The reward is the Tactical Kit, which turns the AK-12 from the CNPP raid (quest 2) into the "Monolith's Light". Finishing the quest also lets the AK-12, the Monolith AK-12 and its kit drop in every later playthrough as a Monolith
+- The reward is the Tactical Kit, which turns the AK-12 from the CNPP raid (quest 2) into the "Monolith's Light". Which of the AK-12, the Monolith AK-12 and its kit drop in every later playthrough as a Monolith is decided by the ending of quest 7, no longer by this quest (user, 2026-12-29; "Two endings" in the design)
 
 ## How many enemies
 
