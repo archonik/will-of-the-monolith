@@ -148,7 +148,7 @@ local function plans_step()
 end
 
 local function plans_target()
-	if has_plans() then return get_story_object_id("wotm_prophet") end
+	if has_plans() or has_alife_info("wotm_plans_done") then return get_story_object_id("wotm_prophet") end -- the task closes a moment after he takes them
 	for _, p in ipairs(PLANS) do
 		local item = has_alife_info("wotm_factory_ready") and not db.actor:object(p[1]) and get_story_se_item(p[1])
 		if item then return item.id end

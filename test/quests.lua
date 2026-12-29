@@ -252,7 +252,7 @@ assert(not offered("wotm_prophet_plans_found"), "nor for the Vessel")
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 step() step()
 assert(squads.wotm_unisg_squad and #squads.wotm_unisg_squad.npcs == 4, "then 4 UNISG block the exit")
-assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel, with nothing to read first")
+assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel")
 for _, sec in ipairs({"wotm_plans_technical", "wotm_plans_artifact"}) do
   inv[sec] = nil; step()
   assert(target() == sec and text() == "st_wotm_plans_quest_search" and not offered("wotm_prophet_plans_found"), "whoever drops one has to fetch it again")
@@ -263,12 +263,13 @@ assert(not offered("wotm_prophet_deliver"), "part 1 closes before the prototype 
 inv.wotm_regenerator = nil
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_plans_found")
+assert(not offered("wotm_prophet_plans_found"), "paid once, also while the plans are still on their way out of the backpack")
 assert(released.wotm_plans_technical and released.wotm_plans_artifact, "he keeps the plans")
 assert(told_by_tip == "st_wotm_recipes_known", "the player hears of the recipes"); has_text(told_by_tip)
 inv.wotm_plans_technical, inv.wotm_plans_artifact, released = nil, nil, {}
+assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "no search for them in the moment before the task closes")
 assert(info[quest_done] and money == 30000 and table.concat(given, " ") == "itm_artefactskit", "30,000 RU and the melter for the Battery")
 assert(liked(1), "150 goodwill with the Monolith and with Sin for the plans")
-assert(not offered("wotm_prophet_plans_found"), "paid once")
 assert(info.wotm_regenerator_active, "the recipes stay for part 2")
 
 assert(tasks[3] == "wotm_regenerator_quest<wotm_prophet", "part 2 follows at once")

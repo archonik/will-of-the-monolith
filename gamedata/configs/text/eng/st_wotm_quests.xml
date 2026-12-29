@@ -40,7 +40,7 @@
 		<text>The Regenerator Plans</text>
 	</string>
 	<string id="st_wotm_plans_quest_search">
-		<text>What you owe is paid in work. Find both halves of the Regenerator plans in the Jupiter factory: one is in the control center, the other in the development area. Ecologists guard the way in. Pick up both.</text>
+		<text>What you owe is paid in work. Find both halves of the Regenerator plans in the Jupiter factory: one is in the control center, the other in the development area. Ecologists guard the way in. The markers show where the halves are. Pick up both.</text>
 	</string>
 	<string id="st_wotm_plans_quest_return">
 		<text>You carry both halves, and they are not for your eyes. Bring them to the Vessel in the Palace of Culture and hand them over.</text>
@@ -64,13 +64,13 @@
 		<text>I have both halves of the plans.</text>
 	</string>
 	<string id="st_wotm_prophet_plans_found_1">
-		<text>Give them to me. Now close your eyes. They who drew them are showing you how it is built, and you will not forget it. Take this melter. The core needs a Battery, and the melter will make you one. Do not come to me with half a machine.</text>
+		<text>Give them to me. Now close your eyes. They who drew them are showing you how it is built, for as long as you need to know. Take this melter. The core needs a Battery, and the melter will make you one. Do not come to me with half a machine.</text>
 	</string>
 	<string id="st_wotm_prophet_deliver_0">
 		<text>The Regenerator is finished.</text>
 	</string>
 	<string id="st_wotm_prophet_deliver_1">
-		<text>So your hands are of more use than your legs were. The faithful will be mended by this, and sent back to where they are needed. The Monolith is pleased. What lies here is yours, so that you last a little longer. When you are ready to serve again, ask me for the next task.</text>
+		<text>So your hands are of more use than your legs were. The faithful will be mended by this, and sent back to where they are needed. What you knew of the machine is taken back; you have no more need of it. The Monolith is pleased. What lies here is yours, so that you last a little longer. When you are ready to serve again, ask me for the next task.</text>
 	</string>
 	<string id="st_wotm_raid_quest_name">
 		<text>The Raid</text>

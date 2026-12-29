@@ -3,7 +3,6 @@
 -- Appended by hand instead of through craft.ltx: a craft.ltx recipe shows up greyed out for everyone.
 
 local TAB = 1
-local ACTIVE = "wotm_regenerator_active"
 
 -- craft = tool (2 = Advanced Tools, 6 = Artefacts Melter), recipe (recipe_advanced_0 = always known), item, amount, ...
 local RECIPES = {
@@ -30,7 +29,7 @@ function on_game_start()
 		for i = #tab, 1, -1 do
 			if ours[tab[i].sec] then table.remove(tab, i) end
 		end
-		if not has_alife_info(ACTIVE) or not has_alife_info("wotm_plans_done") then return end
+		if not has_alife_info("wotm_regenerator_active") or not has_alife_info("wotm_plans_done") then return end
 		for _, r in ipairs(RECIPES) do
 			add_recipe(self.recipes, TAB, r.craft, 0, r.sec) -- 0: no achievement discount
 		end

@@ -36,7 +36,7 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 |---|---|
 | the player is on Jupiter | 8 ecologists on patrol in front of the factory, one half of the plans on a table in the control center, the other in the development area |
 | the player goes past them, within 90 m of the middle of the factory | 4 bloodsuckers and 8 snorks, a pair around each of 6 spots inside |
-| both halves are picked up | 4 UNISG on patrol at the way out |
+| the player holds both halves, still on Jupiter | 4 UNISG on patrol at the way out |
 
 Everything appears once. Handing in the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
 switches the recipes off and takes what is left of the parts.
@@ -397,6 +397,7 @@ console command `flush` writes the log to disk while the game runs.
 give_info("wotm_regenerator_active")
 give_info("wotm_plans_done")
 disable_info("wotm_regenerator_active")
+disable_info("wotm_plans_done")
 ```
 
 The ingredients and the tools:

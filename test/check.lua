@@ -71,7 +71,7 @@ for sec in pairs(want) do
   assert(body, sec .. " is a tch_quest item")
   assert(not body:find("kind"), sec .. " keeps the i_quest kind")
   assert(body:find("\nquest_item%s*= true"), sec .. " cannot be sold")
-  assert(not body:find("\nuse1_"), sec .. " has no action: reading a quest item would lose it")
+  assert(not body:find("\nuse1_"), sec .. " has no action, it is only carried")
   for _, field in ipairs({"inv_name", "inv_name_short", "description"}) do
     local key = body:match("\n" .. field .. "%s*= (st_wotm[%w_]+)")
     assert(key, sec .. " has its own " .. field)
