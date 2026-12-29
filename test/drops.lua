@@ -39,9 +39,9 @@ local LIGHT = "wpn_wotm_ak12_mono_kit, GAMMA's secondary, mono_kit, GAMMA's extr
 local LADDER = {"novice", "trainee", "experienced", "professional", "veteran", "expert", "master", "legend"}
 local function ladder(who, expected)
   player = who
-  for i, rank in ipairs(LADDER) do
-    local want = expected[rank] or i > 1 and expected[LADDER[i - 1]] or GAMMA
-    expected[rank] = want
+  local want = GAMMA
+  for _, rank in ipairs(LADDER) do
+    want = expected[rank] or want -- the same as the rank below, unless told otherwise
     assert(spawn(rank) == want, who .. " meets a " .. rank .. " with " .. spawn(rank))
   end
 end

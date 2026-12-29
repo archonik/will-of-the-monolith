@@ -311,10 +311,15 @@ They carry the work of many people. Ask them before a public release: SeDzhiMol 
 (the model on the ground) and IENCE (the camouflage). The patch is redrawn after a picture from Reddit; whose design it is, is
 not known.
 
+```lua
+alife_create_item("wpn_wotm_ak12", db.actor)
+alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
+```
+
 ### Dropped by Monolith soldiers
 
 The reward of the two endings. From then on Monolith soldiers who spawn may carry the rifles, in that save and in every later
-playthrough, as any faction. A soldier fights with his rifle and drops it like any gun in GAMMA, at the condition of his rank.
+playthrough. A soldier fights with his rifle and drops it like any gun in GAMMA, at the condition of his rank.
 
 | Unlocked by | What | Chance | From, as another faction | From, as Monolith |
 |---|---|---|---|---|
@@ -322,14 +327,8 @@ playthrough, as any faction. A soldier fights with his rifle and drops it like a
 | "Against All Odds" | "Monolith's Light" | 5% | legend | master |
 | "Against All Odds" | the Tactical Kit, in the pockets | 5% | legend | master |
 
-Only GAMMA's ordinary soldiers (`sim_default_monolith_*`) carry them, no snipers, traders or men of the quests, and nobody who
-was in the Zone before. The unlock is kept in GAMMA's settings (`axr_options.ltx`, section `wotm`), so a new install loses it; a save
+Only GAMMA's ordinary soldiers (`sim_default_monolith_0` to `_4`) carry them, no snipers, traders or men of the quests. The unlock is kept in GAMMA's settings (`axr_options.ltx`, section `wotm`), so a new install loses it; a save
 with the ending brings it back. `wotm_drops.script` holds the chances, to be tuned in game. Not yet played.
-
-```lua
-alife_create_item("wpn_wotm_ak12", db.actor)
-alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
-```
 
 ## The older AK-12 and "Monolith's Light"
 

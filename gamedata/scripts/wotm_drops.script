@@ -1,5 +1,5 @@
 -- Both endings' reward: Monolith soldiers who spawn from then on may carry the quest line's rifles, and drop them like any gun
-RIFLE, LIGHT, KIT = 10, 5, 5 -- percent of the soldiers with the rank for it
+RIFLE, LIGHT, KIT = 10, 5, 5 -- percent; global, so that they can be tried out in the debug console
 
 local RANKS = { veteran = 1, expert = 2, master = 3, legend = 4 }
 
@@ -31,7 +31,7 @@ function xrs_rnd_npc_loadout.create_item_on_npc(se_npc, squad_name, comm, rank, 
 	create_item(se_npc, squad_name, comm, rank, visual, player_id, slot)
 end
 
--- for a save with an ending, when the settings were reset since
+-- for a save whose ending came before this file, or before the settings were reset
 function on_game_start()
 	RegisterScriptCallback("on_game_load", function()
 		for _, ending in ipairs({ "will", "odds" }) do
