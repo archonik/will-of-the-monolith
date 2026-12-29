@@ -498,3 +498,153 @@ story_id = wotm_burers
 faction = monster
 npc = bloodsucker_red_normal, bloodsucker_red_normal
 story_id = wotm_bloodsuckers
+
+; The finale. The Prophet again, with a squad of his own: only a squad can come along as companions
+[wotm_prophet_escort]:sim_default_monolith_4
+character_profile = wotm_prophet
+story_id = wotm_prophet_escort
+[wotm_prophet_escort_squad]:online_offline_group
+faction = monolith
+npc = wotm_prophet_escort
+story_id = wotm_prophet_escort_squad
+
+[wotm_brother]:sim_default_monolith_4
+wotm_rank = 55000
+[wotm_brothers_squad]:online_offline_group
+faction = monolith
+npc = wotm_brother, wotm_brother, wotm_brother, wotm_brother
+story_id = wotm_brothers_squad
+
+; the battle for X-18
+[wotm_x18_brothers1]:online_offline_group
+faction = monolith
+npc = sim_default_monolith_4, sim_default_monolith_3, sim_default_monolith_3, sim_default_monolith_3
+story_id = wotm_x18_brothers1
+
+[wotm_x18_brothers2]:online_offline_group
+faction = monolith
+npc = sim_default_monolith_4, sim_default_monolith_3, sim_default_monolith_3, sim_default_monolith_3
+story_id = wotm_x18_brothers2
+
+[wotm_x18_army1]:online_offline_group
+faction = army
+npc = sim_default_military_4, sim_default_military_3, sim_default_military_3, sim_default_military_3
+story_id = wotm_x18_army1
+
+[wotm_x18_army2]:online_offline_group
+faction = army
+npc = sim_default_military_4, sim_default_military_3, sim_default_military_3, sim_default_military_3
+story_id = wotm_x18_army2
+
+[wotm_x18_army3]:online_offline_group
+faction = army
+npc = sim_default_military_4, sim_default_military_3, sim_default_military_3, sim_default_military_3
+story_id = wotm_x18_army3
+
+; the army on the way out
+[wotm_finale_veteran]:wotm_raid_veteran
+custom_data = scripts\wotm_finale.ltx
+[wotm_finale_master]:wotm_raid_master
+custom_data = scripts\wotm_finale.ltx
+[wotm_finale_legend]:wotm_raid_legend
+custom_data = scripts\wotm_finale.ltx
+
+[wotm_finale_exit_1]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_exit_1
+
+[wotm_finale_exit_2]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_exit_2
+
+[wotm_finale_road1_1]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road1_1
+
+[wotm_finale_road1_2]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road1_2
+
+[wotm_finale_road2_1]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road2_1
+
+[wotm_finale_road2_2]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road2_2
+
+[wotm_finale_road3_1]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road3_1
+
+[wotm_finale_road3_2]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_master
+story_id = wotm_finale_road3_2
+
+[wotm_finale_road4_1]:online_offline_group
+faction = army
+npc = wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road4_1
+
+[wotm_finale_road4_2]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_master
+story_id = wotm_finale_road4_2
+
+[wotm_finale_road5_1]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_veteran, wotm_finale_veteran
+story_id = wotm_finale_road5_1
+
+[wotm_finale_road5_2]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_legend, wotm_finale_master, wotm_finale_master
+story_id = wotm_finale_road5_2
+
+[wotm_finale_cross1_1]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross1_1
+
+[wotm_finale_cross1_2]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross1_2
+
+[wotm_finale_cross1_3]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross1_3
+
+[wotm_finale_cross1_4]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross1_4
+
+[wotm_finale_cross2_1]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross2_1
+
+[wotm_finale_cross2_2]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross2_2
+
+[wotm_finale_cross2_3]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross2_3
+
+[wotm_finale_cross2_4]:online_offline_group
+faction = army
+npc = wotm_finale_legend, wotm_finale_master, wotm_finale_master, wotm_finale_veteran
+story_id = wotm_finale_cross2_4

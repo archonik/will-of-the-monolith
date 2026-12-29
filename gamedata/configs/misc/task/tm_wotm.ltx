@@ -62,6 +62,15 @@ target_functor = wotm_captain_target
 status_functor = wotm_captain_step
 condlist_0 = {+wotm_captain_done} complete
 
+[wotm_finale_quest]
+icon = ui_inGame2_monolit_2
+storyline = true
+title = st_wotm_finale_quest_name
+descr = {+wotm_finale_reported} st_wotm_finale_quest_return, {+wotm_finale_woken} st_wotm_finale_quest_return, {+wotm_finale_report =wotm_in_uniform} st_wotm_finale_quest_kuznetsov, {+wotm_finale_report} st_wotm_finale_quest_uniform, {+wotm_finale_alone} st_wotm_finale_quest_captain, {+wotm_finale_won} st_wotm_finale_quest_orders, st_wotm_finale_quest_escort
+target_functor = wotm_finale_target
+status_functor = wotm_finale_step
+condlist_0 = {+wotm_finale_done} complete
+
 ; The name puts it in Charon's list, in his dialogue and on the PDA's task board. 5 days, from the end of the last raid
 [lider_monolith_haron_task_3]
 icon = ui_inGame2_monolit_2

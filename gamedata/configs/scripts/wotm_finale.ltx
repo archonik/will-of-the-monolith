@@ -1,0 +1,62 @@
+; The finale: every squad waits at its mark until the player comes near or hits one of its encounter, then all of the encounter
+; go after them. The second wave at the crossing does so right away. The marks are those in wotm_quests.script
+[logic]
+active = {=check_squad_name(wotm_finale_exit_1) !wotm_finale_attacks} beh@exit_1, {=check_squad_name(wotm_finale_exit_2) !wotm_finale_attacks} beh@exit_2, {=check_squad_name(wotm_finale_road1_1) !wotm_finale_attacks} beh@road1_1, {=check_squad_name(wotm_finale_road1_2) !wotm_finale_attacks} beh@road1_2, {=check_squad_name(wotm_finale_road2_1) !wotm_finale_attacks} beh@road2_1, {=check_squad_name(wotm_finale_road2_2) !wotm_finale_attacks} beh@road2_2, {=check_squad_name(wotm_finale_road3_1) !wotm_finale_attacks} beh@road3_1, {=check_squad_name(wotm_finale_road3_2) !wotm_finale_attacks} beh@road3_2, {=check_squad_name(wotm_finale_road4_1) !wotm_finale_attacks} beh@road4_1, {=check_squad_name(wotm_finale_road4_2) !wotm_finale_attacks} beh@road4_2, {=check_squad_name(wotm_finale_road5_1) !wotm_finale_attacks} beh@road5_1, {=check_squad_name(wotm_finale_road5_2) !wotm_finale_attacks} beh@road5_2, {=check_squad_name(wotm_finale_cross1_1) !wotm_finale_attacks} beh@cross1_1, {=check_squad_name(wotm_finale_cross1_2) !wotm_finale_attacks} beh@cross1_2, {=check_squad_name(wotm_finale_cross1_3) !wotm_finale_attacks} beh@cross1_3, {=check_squad_name(wotm_finale_cross1_4) !wotm_finale_attacks} beh@cross1_4, beh@attack
+
+[beh@hold]
+target = {!is_squad_commander} commander, waypoint
+walk_dist = 500
+on_info = {=wotm_finale_attacks} beh@attack
+
+[beh@attack]
+target = {!is_squad_commander} commander, actor
+walk_dist = 500
+walk_anim = assault
+
+[beh@exit_1]:beh@hold
+pt1 = 118859,600000,guard
+
+[beh@exit_2]:beh@hold
+pt1 = 123709,600000,guard
+
+[beh@road1_1]:beh@hold
+pt1 = 181162,600000,guard
+
+[beh@road1_2]:beh@hold
+pt1 = 162372,600000,guard
+
+[beh@road2_1]:beh@hold
+pt1 = 616317,600000,guard
+
+[beh@road2_2]:beh@hold
+pt1 = 611226,600000,guard
+
+[beh@road3_1]:beh@hold
+pt1 = 908772,600000,guard
+
+[beh@road3_2]:beh@hold
+pt1 = 842627,600000,guard
+
+[beh@road4_1]:beh@hold
+pt1 = 883539,600000,guard
+
+[beh@road4_2]:beh@hold
+pt1 = 914024,600000,guard
+
+[beh@road5_1]:beh@hold
+pt1 = 1014291,600000,guard
+
+[beh@road5_2]:beh@hold
+pt1 = 1025090,600000,guard
+
+[beh@cross1_1]:beh@hold
+pt1 = 894971,600000,guard
+
+[beh@cross1_2]:beh@hold
+pt1 = 916673,600000,guard
+
+[beh@cross1_3]:beh@hold
+pt1 = 845211,600000,guard
+
+[beh@cross1_4]:beh@hold
+pt1 = 800767,600000,guard

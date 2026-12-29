@@ -28,6 +28,9 @@
 		<actor_dialog>wotm_prophet_captain_planted</actor_dialog>
 		<actor_dialog>wotm_prophet_jobs_done</actor_dialog>
 		<actor_dialog>wotm_prophet_jobs</actor_dialog>
+		<actor_dialog>wotm_prophet_finale</actor_dialog>
+		<actor_dialog>wotm_prophet_orders</actor_dialog>
+		<actor_dialog>dm_is_actor_companion_dialog</actor_dialog>
 		<actor_dialog>actor_break_dialog</actor_dialog>
 	</specific_character>
 	<specific_character id="wotm_spy" team_default="1">
@@ -62,6 +65,8 @@
 		<visual>actors\stalker_soldier\stalker_soldier5a_beret</visual>
 		<supplies></supplies>
 #include "gameplay\character_criticals.xml"
+		<actor_dialog>wotm_captain_ending_guide</actor_dialog>
+		<actor_dialog>wotm_captain_ending_soldier</actor_dialog>
 		<actor_dialog>dm_is_actor_companion_dialog</actor_dialog>
 		<actor_dialog>actor_break_dialog</actor_dialog>
 	</specific_character>
