@@ -40,6 +40,10 @@ for _, name in ipairs(rifles) do
   assert(has("laserbeam") and has("laserdot") and has("foregrip"), name .. " has its laser and foregrip")
   assert(has("wpn_anpeq16a") == kit and has("lewd_laser") == not kit, "the laser on top stands before the iron sights, so only the rifle that always has a scope carries it")
   assert(not has("m300c") and not has("mlok"), name .. " needs a texture of a mod that GAMMA lacks")
+  local ours, other = "wotm_patch_blue", "wotm_patch_gold" -- the colours of the two achievements, a hint at which ending each rifle belongs to
+  if kit then ours, other = other, ours end
+  assert(has(ours) and not has(other), name .. " wears " .. ours)
+  read("gamedata/textures/wpn/" .. ours .. ".dds")
   assert(has(kit and "wpn_mag_60rnd" or "wpn_mag_ak74_45") and not has("wpn_mak12_mag_"), name .. " has our magazine")
   assert(has(LAUNCHER) == kit, "only the Monolith's Light can carry a launcher")
 end

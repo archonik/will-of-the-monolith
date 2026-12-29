@@ -3,7 +3,7 @@ under three orbits, an eye and a ribbon. Whose design it is, is not known."""
 import subprocess
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 WORD = "МОНОЛИТ"
 FONT = subprocess.run(["fc-match", "-f", "%{file}", "DejaVu Serif:bold"], check=True, capture_output=True, text=True).stdout
@@ -31,7 +31,13 @@ def shield(scale):
     return smooth((SHIELD - middle) * scale + middle)
 
 
-def patch():
+def patches():  # blue for the rifle and the first achievement, gold for the Light and the second: a hint, by the user's wish
+    grey = ImageOps.autocontrast(ImageOps.grayscale(drawn()))
+    return {"blue": ImageOps.colorize(grey, (4, 9, 16), (190, 226, 255), (32, 104, 200)),
+            "gold": ImageOps.colorize(grey, (15, 12, 4), (255, 236, 170), (190, 140, 30))}
+
+
+def drawn():
     image = Image.new("RGB", (LARGE, LARGE), BLACK)
     draw = ImageDraw.Draw(image)
     scaled = lambda line: [tuple(p) for p in np.asarray(line) * S]
