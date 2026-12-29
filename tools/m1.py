@@ -1,7 +1,7 @@
 """Builds the Monolith's two AK-12s from the models of an installed GAMMA: its current AK-12 (the M1, 3DSS version) with a
 laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks.
 
-The rifle: green and black, 45 rounds, no launcher, one model per scope. Its laser is a small one on the right side, since the
+The rifle: green and black, 45 rounds, no launcher, two models per scope, in hand and on the ground. Its laser is a small one on the right side, since the
 big one on top stands before the iron sights.
 The Monolith's Light: the camouflage of the Monolith's suits, 60 rounds, the laser of the old one (wotm_ak12_hud.ogf, see
 ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS switches the bones mag_on and mag_off), and a model for each other sight it takes. Its foregrip
@@ -407,7 +407,6 @@ light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff")
 save(folder / "wotm_ak12_m1_light_hud.ogf", rifle,
      repainted(rest, "camo") + light_magazine + laser + thermal + at_side + [hidden_grip])
 
-meshes_acog = meshes
 small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"), .134, .034, 17)
 for scope in ["", *SCOPES]:
     rifle, meshes, its_names = load(M1 / f"wpn_ak12_m1{'_' * bool(scope)}{scope}_hud.ogf")
@@ -420,6 +419,20 @@ for scope in ["", *SCOPES]:
         save(folder / f"wotm_ak12_m1_light_{scope}_hud.ogf", rifle, repainted(its_rest, "camo") + light_magazine + laser + at_side + [hidden_grip])
 
 # on the ground and in other hands
+rifle_parts = {texture(m) for m in load(M1 / "wpn_ak12_m1_hud.ogf")[1]}
+
+
+def scope_parts(scope):  # without glass and reticle
+    found = []
+    for m in load(M1 / f"wpn_ak12_m1_{scope}_hud.ogf")[1]:
+        shader = m[TEXTURE].split(b"\0")[1]
+        solid = shader in (b"models\\model", b"models\\weapons", b"models\\model_alt") and "lens" not in texture(m)
+        if solid and texture(m) not in rifle_parts and (points(m)["bone"] == names.index("wpn_body")).all():
+            found.append({**m, TEXTURE: m[TEXTURE].replace(b"model_alt\0", b"model\0")})  # model_alt is lit as if in the hand
+    assert found, scope
+    return found
+
+
 world = at_rest(world, names)
 v, f = points(world_mesh), faces(world_mesh)
 its_magazine = np.zeros(len(f), bool)
@@ -428,7 +441,9 @@ for p, low, high in pieces(v, f):
 assert .03 < its_magazine.mean() < .3
 bare = rebuilt(world_mesh, v, f[~its_magazine])
 bare_light = light_magazine[1:3] + [laser[0]] + at_side
-for name, look, extra in (("", "green", small[1:3] + small_laser), ("_light_bare", "camo", bare_light),
-                          ("_light", "camo", bare_light + [one(meshes_acog, acog), one(meshes_acog, "acogmount")])):
+bare_rifle = small[1:3] + small_laser
+for name, look, extra in (("", "green", bare_rifle), *[(f"_{s}", "green", bare_rifle + scope_parts(s)) for s in SCOPES],
+                          ("_light", "camo", bare_light + scope_parts("acog")), *[(f"_light_{s}", "camo", bare_light + scope_parts(s)) for s in LIGHT_SCOPES],
+                          ("_light_bare", "camo", bare_light)):  # the last one only for older saves, which keep the name of the model
     save(folder / f"wotm_ak12_m1{name}_world.ogf", world,
          repainted([bare], f"{look}_world", "wpn_ak12_m1_world_base") + extra + [hidden_grip])

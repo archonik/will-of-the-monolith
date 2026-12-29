@@ -4,3 +4,26 @@
 ![profiles]
 >files = npc_profile_wotm
 >specific_characters_files = character_desc_wotm
+
+; The PDA's statistics show these once they are earned. "ignore": GAMMA's Completionist doesn't wait for them
+![achievements]
+wotm_will
+wotm_odds
+
+[wotm_will]
+icon = encyclopedia_achievements_wotm_will_image
+hint = st_wotm_achievement_will_hint
+name = st_wotm_achievement_will_name
+desc = st_wotm_achievement_will_descr
+functor = wotm_quests.earned_will
+story = true
+ignore = true
+
+[wotm_odds]
+icon = encyclopedia_achievements_wotm_odds_image
+hint = st_wotm_achievement_odds_hint
+name = st_wotm_achievement_odds_name
+desc = st_wotm_achievement_odds_descr
+functor = wotm_quests.earned_odds
+story = true
+ignore = true
