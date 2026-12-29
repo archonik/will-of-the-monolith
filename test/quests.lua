@@ -1200,14 +1200,19 @@ assert(not surge(), "no emission on the way")
 local impostor = comes_online("wotm_impostor", 6)
 step()
 assert(impostor.liking == 0, "he can be talked to")
-for n = 1, 5 do -- the user's wish of 2026-12-29: one encounter at a time
-  local first, second = squads["wotm_finale_road" .. n .. "_1"], squads["wotm_finale_road" .. n .. "_2"]
-  assert(target() == first.npcs[1].object.id or target() == second.npcs[1].object.id, "the marker leads to encounter " .. n)
-  wipe("road" .. n .. "_1")
-  assert(target() == second.npcs[1].object.id, "until its last soldier is dead")
-  wipe("road" .. n .. "_2")
+local road = {}
+for n = 1, 10 do -- the user's wish of 2026-12-29: one squad at a time
+  local squad = ("wotm_finale_road%d_%d"):format(math.ceil(n / 2), 2 - n % 2)
+  assert(target() == squad, "the marker leads to " .. squad)
+  if n == 10 then
+    info.wotm_finale_cross1_alarm = true
+    assert(target() ~= squad, "a fight at the crossing comes first")
+    info.wotm_finale_cross1_alarm = nil
+  end
+  road[squad], squads[squad] = squads[squad], nil -- the game removes a dead squad
 end
 assert(target() == "wotm_impostor", "then to the captain at the crossing")
+for name, squad in pairs(road) do squads[name] = squad end
 assert(not env.se_load_var(6, "wotm_impostor", "companion"), "he doesn't come along yet")
 local function fights(a, b) local f = {}; callbacks.on_enemy_eval(a, b, f); return not f.override end
 local soldier, brother = env.level.object_by_id(squads.wotm_finale_cross1_1.npcs[1].id), env.level.object_by_id(brothers.npcs[1].id)
