@@ -1,8 +1,59 @@
--- For building quests: the player's own spot, for the log. In the debug menu's Execute box: wotm.mark("burer1")
+-- For building and testing quests, from the debug menu's Execute box
+local function say(text)
+	printf("WOTM " .. text)
+	flush()
+	actor_menu.set_msg(1, text, 8)
+end
+
+-- The player's own spot, for the log: wotm.mark("burer1")
 function mark(name)
 	local actor = db.actor
 	local p, d = actor:position(), actor:direction()
 	printf("WOTM %s %s pos %s,%s,%s dir %s,%s lv %s gv %s", name, level.name(), p.x, p.y, p.z, d.x, d.z, actor:level_vertex_id(), actor:game_vertex_id())
 	flush()
 	actor_menu.set_msg(1, "Marked " .. tostring(name), 4)
+end
+
+-- Items for the player: wotm.give("medkit_army", 3)
+function give(section, count)
+	if not ini_sys:section_exist(section) then return say("There is no item " .. section) end
+	for _ = 1, count or 1 do alife_create_item(section, db.actor) end
+	say((count or 1) .. " x " .. section)
+end
+
+-- A squad or a character by its story_id, on any level: wotm.where("wotm_captain_squad")
+function where(name)
+	local obj = get_story_se_object(name)
+	if not obj then return say(name .. " is not in the Zone") end
+	local on = alife():level_name(game_graph():vertex(obj.m_game_vertex_id):level_id())
+	local p = obj.position
+	local text = ("%s: %s %d,%d,%d"):format(name, on, p.x, p.y, p.z)
+	if on == level.name() then text = text .. ", " .. math.floor(p:distance_to(db.actor:position())) .. " m away" end
+	if obj:clsid() == clsid.online_offline_group_s then text = text .. ", " .. obj:npc_count() .. " alive" end
+	say(text)
+end
+
+-- What later quests need to know of the ones before. With a quest's first line set it is too late to offer it. 0 is the meeting
+local QUESTS = {
+	[0] = { "wotm_prophet_met" },
+	{ "wotm_plans_done", "wotm_marked", "wotm_regenerator_done" },
+	{ "wotm_raid_given", "wotm_raid_guards_placed", "wotm_raid_won", "wotm_raid_done" },
+	{ "wotm_lab_given", "wotm_lab_done" },
+	{ "wotm_convoy_given", "wotm_convoy_done" },
+	{ "wotm_captain_given", "wotm_captain_dead", "wotm_captain_taken", "wotm_captain_planted", "wotm_captain_done" },
+	{ "wotm_finale_given" },
+}
+
+-- The Vessel offers this quest next, 6 is the finale: wotm.quest(4). No rewards, and no way back but loading a save
+function quest(n)
+	if n == 0 or not QUESTS[n] then return say("Quests go from 1 to " .. #QUESTS) end
+	if not wotm_quests.is_story_monolith() then return say("Only for the Monolith in story mode") end
+	if has_alife_info(QUESTS[n][1]) then return say("Quest " .. n .. " has begun already") end
+	if not has_alife_info("wotm_prophet_called") then wotm_quests.call_prophet() end
+	if n > 2 and not has_alife_info("wotm_raid_guards_placed") then wotm_quests.place_device() end
+	disable_info("wotm_regenerator_active") -- quest 1's recipes, in case it is still open
+	for i = 0, n - 1 do
+		for _, info in ipairs(QUESTS[i]) do give_info(info) end
+	end
+	say("The Vessel offers quest " .. n)
 end

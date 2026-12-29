@@ -277,7 +277,7 @@ local function each_soldier(raid, f)
 	end)
 end
 
-local function place_device()
+function place_device()
 	local sec, x, y, z, lvid, gvid, heading = unpack(DEVICE)
 	local id = placeable_furniture.create_object(sec, vector():set(x, y, z), vector():set(0, heading, 0), lvid, gvid)
 	hf_obj_manager.update_data(id, { is_world_obj = true, is_on = true }) -- a world object never runs out of fuel
