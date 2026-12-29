@@ -69,6 +69,16 @@ assert(done and not info[done], "still open before the meeting")
 talk("wotm_prophet_meet")
 assert(info[done], "the meeting completes the quest")
 assert(not offered("wotm_prophet_meet"), "he introduces himself once")
+-- the player hears the order first, and nothing starts before they have said yes to it
+local accepted = 0
+for d in dialogs:gmatch("<dialog id=.-</dialog>") do
+  for phrase in d:gmatch("<phrase id=.-</phrase>") do
+    if phrase:find("wotm_quests.start_", 1, true) or phrase:find("wotm_quests.call_prophet", 1, true) or phrase:find("wotm_quests.finish_plans", 1, true) or phrase:find("<give_info>wotm_prophet_met<", 1, true) then
+      assert(phrase:find("<text>st_wotm_accept<", 1, true), "every quest is accepted with For the Monolith!"); accepted = accepted + 1
+    end
+  end
+end
+assert(accepted == 8 and texts:find("<text>For the Monolith!<", 1, true), "all eight")
 
 -- He gives every later main quest, so he must exist, be found by the marker and stay alive.
 local npc = read("configs/misc/squad_descr/squad_descr_wotm.ltx")
@@ -148,6 +158,7 @@ env.db = {actor = {
   object = function(_, sec) return inv[sec] end,
   position = function() return actor_pos end,
   game_vertex_id = function() return level_name end,
+  is_talking = function() return false end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
 }}
 setfenv(chunk, env)()
@@ -430,7 +441,8 @@ assert(not other.scripted_target, "GAMMA's squads are left alone")
 for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
 for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"
-assert(raid() == "fail" and health == 1, "leaving the Monolith fails the raid too")
+assert(raid() == "fail" and health == 0 and hud == "st_wotm_pact_broken", "leaving the Monolith fails the raid too, and breaks the pact")
+health = 1
 assert(not surge(), "still on until the task notices")
 info[assert(quest:match("\non_fail = %%%+([%w_]+)%%\n"), "failing is recorded")] = true
 assert(surge(), "a lost raid doesn't hold emissions back for good")
@@ -1068,7 +1080,11 @@ assert(step() == nil and first() == nil, "a Monolith keeps his quests")
 assert(quest:match("\nstatus_functor = ([%w_]+)") == "wotm_monolith_only", "part 2 fails the same way")
 info, released, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_active = true}, {}, "stalker"
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
+health, hud, talking, hung_up = nil, nil, true, nil
 assert(first() == "fail", "quest 0 fails")
+assert(health == 0 and hud == "st_wotm_pact_broken" and hung_up, "whoever breaks the pact dies, also in the middle of the talk with the new faction")
+health = nil
+assert(first() == "fail" and health == nil, "once")
 info.wotm_left_monolith, info.wotm_regenerator_active, info.wotm_factory_ready, released = nil, true, true, {}
 item_at.wotm_plans_technical, item_at.wotm_plans_artifact, spots.wotm_plans_technical = "a table", "a table", 1
 level_name = "pripyat"
@@ -1090,7 +1106,11 @@ assert(watch() == false and offered("wotm_prophet_plans"), "a Monolith between t
 faction = "stalker"
 watch()
 faction = "monolith"
-assert(not offered("wotm_prophet_plans"), "leaving between two quests counts too")
+assert(not offered("wotm_prophet_plans") and health == 0, "leaving between two quests counts too")
+info, faction, health = {wotm_prophet_called = true}, "stalker", nil
+watch()
+assert(info.wotm_left_monolith and health == nil, "no pact before the Prophet has been met, so nobody dies for it")
+faction = "monolith"
 
 for sec, s in pairs(squads) do
   assert(s.scripted_target == tostring(s.id), sec .. " stays at the factory")

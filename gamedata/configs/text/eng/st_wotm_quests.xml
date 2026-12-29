@@ -28,7 +28,13 @@
 		<text>Charon sent me to you.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_1">
-		<text>I am the Prophet. (Placeholder: quest 0 is complete. Ask what the Monolith wants from you to start quest 1.)</text>
+		<text>I am the Prophet, and I know who you are. You failed your last mission, and the Monolith does not forget. It has chosen you all the same: this is your chance to redeem yourself. Make a pact with it. From then on you do its will until its will is done, and whoever disobeys an order or turns away from the Monolith dies. (Placeholder: accept to complete quest 0, then ask what the Monolith wants from you to start quest 1.)</text>
+	</string>
+	<string id="st_wotm_accept">
+		<text>For the Monolith!</text>
+	</string>
+	<string id="st_wotm_pact_broken">
+		<text>The pact has been broken. The will of the Monolith cannot be defied.</text>
 	</string>
 	<string id="st_wotm_plans_quest_name">
 		<text>The Regenerator Plans</text>

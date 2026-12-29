@@ -12,6 +12,11 @@ end
 
 local function left_monolith() -- for good; a disguise is not leaving
 	if get_actor_true_community() == "monolith" then return false end
+	if has_alife_info("wotm_prophet_met") and not has_alife_info("wotm_left_monolith") then -- the pact
+		if db.actor:is_talking() then db.actor:stop_talk() end
+		actor_menu.set_msg(1, game.translate_string("st_wotm_pact_broken"), 10)
+		db.actor:set_health_ex(0)
+	end
 	give_info("wotm_left_monolith")
 	return true
 end
@@ -846,7 +851,7 @@ end
 -- between quests no task is open to notice it
 local function watch_faction()
 	if has_alife_info("wotm_prophet_called") then left_monolith() end
-	ResetTimeEvent(0, "wotm_watch_faction", 5)
+	ResetTimeEvent(0, "wotm_watch_faction", 1)
 	return false
 end
 
@@ -890,7 +895,7 @@ function on_game_start()
 		squad_hit(squad, killer and killer.id)
 	end)
 	RegisterScriptCallback("squad_on_update", keep_target)
-	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 5, watch_faction) end)
+	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 1, watch_faction) end)
 	RegisterScriptCallback("actor_on_first_update", function() -- not earlier: while a save loads, all the player carries is taken once more
 		RegisterScriptCallback("actor_on_item_take", case_taken)
 	end)

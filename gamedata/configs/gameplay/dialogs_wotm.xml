@@ -10,6 +10,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_charon_seek_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.call_prophet</action>
 			</phrase>
 		</phrase_list>
@@ -26,6 +30,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_meet_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<give_info>wotm_prophet_met</give_info>
 			</phrase>
 		</phrase_list>
@@ -43,6 +51,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_plans_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_plans</action>
 			</phrase>
 		</phrase_list>
@@ -60,6 +72,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_plans_read_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.finish_plans</action>
 			</phrase>
 		</phrase_list>
@@ -92,6 +108,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_raid_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_raid</action>
 			</phrase>
 		</phrase_list>
@@ -124,6 +144,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_lab_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_lab</action>
 			</phrase>
 		</phrase_list>
@@ -156,6 +180,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_convoy_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_convoy</action>
 			</phrase>
 		</phrase_list>
@@ -188,6 +216,10 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_captain_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_captain</action>
 			</phrase>
 		</phrase_list>

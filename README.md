@@ -13,6 +13,10 @@ Charon, in the basement of the Palace of Culture, has a line for a story-mode Mo
 quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
 without a reward. He stays there for the later quests.
 
+The player failed their last mission, and this is their chance to redeem themselves: they make a pact with the Monolith.
+From then on whoever leaves the Monolith dies within a second, and it is why deserting quest 2's raid kills. A player
+accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own words.
+
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
 Prophet, saved, and loaded again.
@@ -35,7 +39,7 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
 switches the recipes off and takes what is left of the plans and parts.
 
-Once Charon has called for the Prophet, leaving the Monolith fails the open quest and ends the quest line for good, also
+Once Charon has called for the Prophet, leaving the Monolith, which kills after quest 0, fails the open quest and ends the quest line for good, also
 between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
 otherwise delete them after some hours.
 
