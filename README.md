@@ -174,7 +174,7 @@ What the spy carries then is lost.
 
 The player brings him to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom, in an army, Duty or ecologist
 disguise. The captain has to stand within 10 m. The mod remembers a player who came as a guide, in any but the army's
-uniform (`wotm_captain_guide`), for the two endings of quest 7. Kuznetsov can't die while the quest needs him, a dead one is
+uniform (`wotm_captain_guide`), for the two endings of the finale. Kuznetsov can't die while the quest needs him, a dead one is
 brought back at its start, and his storyline against the Monolith is not offered to a story-mode Monolith. The Prophet pays
 30,000 RU and 150 goodwill with the Monolith and Sin.
 
@@ -182,10 +182,43 @@ Played on 2026-12-28 from the Prophet to his payment, in an army uniform with 8 
 Cordon and Darkscape and the spy changed right after the last kill. The patrol, the talk before the change and the escort of
 16 have only run in the automated test.
 
+## The finale: The Will of the Monolith
+
+Offered by the Prophet once quest 5 is paid. He and four Monolith legends come along as companions from Pripyat on, take no
+companion slots, and in a disguise attack nobody until the player does. The Prophet goes down but never dies, the four can.
+
+| Where | Army |
+|---|---|
+| Dark Valley, X-18: a battle for show, 8 Monolith against 12 soldiers | nobody has to win it |
+| Dark Valley, before the exit to Darkscape | 2 squads of 1 master, 3 veterans |
+| Darkscape, road 1 and 2 | 2 squads of 1 master, 3 veterans each |
+| Darkscape, road 3 and 4 | 1 master, 3 veterans and 1 legend, 3 masters each |
+| Darkscape, road 5 | 1 legend, 1 master, 2 veterans and 2 legends, 2 masters |
+| Darkscape, the crossing | 2 waves of 4 squads of 1 legend, 2 masters, 1 veteran |
+
+Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then both
+squads go after them and never stop. Only the crossing has to be won. Its second wave comes 30 seconds after two or fewer of
+the first are left. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
+Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
+him, and he can't be killed.
+
+Then the Prophet gives his last commands, his brothers drop dead, and he is gone. What the captain says depends on quest 5:
+
+- The player came to Kuznetsov as a guide (`wotm_captain_guide`): he is a witness, and the captain shoots him. The player
+  wakes up in Pripyat with everything they carried; they never really die, because Ironman would delete the save. Charon
+  pays, and the achievement "The Will of the Monolith" is earned.
+- The player came as a soldier: they put on an army uniform and report to Kuznetsov with the captain, for 20,000 RU, two army
+  medkits and 200 goodwill with the army. Charon pays, and "Against All Odds" is earned as well.
+
+Charon pays 50,000 RU and 200 goodwill with the Monolith and Sin in both, and takes the mark of the pact off: from then on
+leaving the Monolith kills nobody.
+
+The finale has only run in the automated test. The achievements are announced and saved, but have no page in the PDA yet.
+
 ## The Prophet's repeatable jobs
 
 From the assembly plans on, the Prophet has four jobs, so that nobody is stuck on the Regenerator's ingredients. They stay open
-after the quest, and end when the player leaves the Monolith:
+after the quest, and end when the player leaves the Monolith or the Prophet leaves the Zone in the finale:
 
 | Job | What | Pay in RU | Again after, in game time |
 |---|---|---|---|

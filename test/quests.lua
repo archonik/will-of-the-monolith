@@ -1127,7 +1127,9 @@ local function set_out(guide) -- to the moment the Prophet and his brothers are 
   assert(not prophet and forgotten == 3 and squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "one Prophet, now with a squad")
   comes_online("wotm_prophet_escort", 5)
 end
+colonel, brought_back = nil, 0
 set_out(true)
+assert(brought_back == 1, "without a colonel the soldier could not end it")
 assert(tasks[#tasks] == "wotm_finale_quest<lider_monolith_haron", "Charon gives it: the Prophet will be gone, and with him his tasks")
 captain_step = step; goes_with_player(online.wotm_prophet_escort, 4)
 assert(field("wotm_prophet_escort", "character_profile") == "wotm_prophet", "the same Prophet")
@@ -1197,6 +1199,7 @@ assert(impostor.liking == 0 and target() == "wotm_impostor", "the marker leads t
 assert(not env.se_load_var(6, "wotm_impostor", "companion"), "he doesn't come along yet")
 local function fights(a, b) local f = {}; callbacks.on_enemy_eval(a, b, f); return not f.override end
 local soldier, brother = env.level.object_by_id(squads.wotm_finale_cross1_1.npcs[1].id), env.level.object_by_id(brothers.npcs[1].id)
+assert(not fights(brother, env.db.actor) and env.xr_wounded.action_wounded.execute({object = brother}) == "down", "no brother turns on the player, however they are dressed")
 assert(not fights(brother, impostor) and not fights(impostor, brother) and fights(brother, soldier) and fights(soldier, brother), "nobody goes for him, and he for nobody")
 assert(env.CAI_Stalker__BeforeHitCallback(impostor, {power = 100}, 0) == false, "the player can't kill him")
 for _, id in ipairs({"wotm_captain_ending_guide", "wotm_captain_ending_soldier", "wotm_prophet_orders"}) do assert(not offered(id), id .. " waits for the end of the fight") end
@@ -1212,9 +1215,9 @@ assert(not squads.wotm_finale_cross2_1, "a pause to reload")
 now = now + 1000; hud = nil; step() step()
 for n = 1, 4 do assert(ranks("cross2_" .. n) == "LMMV" and attacks("cross2_" .. n), "the second wave attacks right away") end
 assert(hud == "st_wotm_finale_cross2", "with a warning")
-wipe("cross1_4") wipe("cross2_1") wipe("cross2_2") wipe("cross2_3"); step()
-assert(not info.wotm_finale_won, "all of them")
-wipe("cross2_4"); step()
+for n = 1, 4 do wipe("cross2_" .. n) end; step()
+assert(not info.wotm_finale_won, "also those of the first wave")
+wipe("cross1_4"); step()
 assert(info.wotm_finale_won and surge(), "the road may be left behind")
 local soldiers = 0
 for sec, s in pairs(squads) do if sec:find("^wotm_finale_") then soldiers = soldiers + #s.npcs end end
@@ -1267,6 +1270,9 @@ impostor = comes_online("wotm_impostor", 6)
 info.wotm_finale_won, info.wotm_finale_orders, info.wotm_finale_alone = true, true, true
 squads.wotm_prophet_escort_squad, online.wotm_prophet_escort = nil, nil
 assert(not offered("wotm_captain_ending_guide"), "quest 5 has decided")
+looks = "army"
+assert(not offered("wotm_kuznetsov_report"), "nothing to report before the captain has said so")
+looks = "monolith"
 talk("wotm_captain_ending_soldier")
 captain_step = step; goes_with_player(impostor)
 assert(target() == "wotm_impostor" and text() == "st_wotm_finale_quest_uniform" and offered("wotm_captain_ending_soldier"), "without the uniform he says again what is needed, for as long as it takes")
@@ -1281,7 +1287,9 @@ money, given, goodwill.army = 0, {}, 0
 talk("wotm_kuznetsov_report")
 assert(money == 20000 and table.concat(given, " ") == "medkit_army medkit_army" and goodwill.army == 200, "20,000 RU, two army medkits, 200 goodwill with the army")
 assert(not offered("wotm_kuznetsov_report") and not offered("wotm_captain_ending_soldier"), "once")
-dark = nil; step()
+dark, talking = nil, true; step()
+assert(not dark, "the player can read to the end")
+talking = false; step()
 assert(dark and events[1]() == true and not squads.wotm_impostor_squad, "the captain stays with the army")
 assert(target() == "lider_monolith_haron" and text() == "st_wotm_finale_quest_return" and hits_kuznetsov() == "GAMMA's", "back to Charon")
 online.wotm_impostor, hud, money = nil, nil, 0
