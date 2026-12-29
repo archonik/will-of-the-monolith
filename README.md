@@ -224,7 +224,9 @@ scripts need no mod outside GAMMA.
 
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
 `mod_system_wotm_ak12_m1.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
-`tools/m1_icons.py` draws the inventory pictures from them. Hiding the foregrip is `wotm_ak12.script`: no bone can be added to
+`tools/m1_icons.py` draws the inventory pictures from them. `tools/patch.py` draws the lettering on the receiver and
+the patch on the magazines. The patch is a thin layer of its own, because the magazine textures are mirrored: painted there,
+its word would read backwards on one side. Hiding the foregrip is `wotm_ak12.script`: no bone can be added to
 a model without redoing its animations, so the foregrip hangs on one that holds nothing else.
 
 They carry the work of many people. Ask them before a public release: SeDzhiMol (the rifle's animations), Mich (its model, the
