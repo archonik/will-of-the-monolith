@@ -468,7 +468,7 @@
 		</phrase_list>
 	</dialog>
 
-	<!-- also later, when the player comes without the uniform: he repeats what he needs -->
+	<!-- until the report: he repeats what he needs -->
 	<dialog id="wotm_captain_ending_soldier">
 		<precondition>wotm_quests.is_story_monolith</precondition>
 		<has_info>wotm_finale_alone</has_info>

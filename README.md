@@ -1,7 +1,7 @@
 # The Will of the Monolith
 
-Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: so far quests 0
-to 5. The design is in
+Monolith quest line for STALKER GAMMA 0.9.5.1 (MO2 mod, story-mode Monolith start). In development: quests 0 to 5 and
+the finale. The design is in
 [gamma-toolkit](https://git.bolicek.cz/stalker/gamma-toolkit/-/blob/main/research/will-of-the-monolith-design.md).
 
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
@@ -11,12 +11,12 @@ supported yet either.
 
 Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
 quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
-without a reward. He stays there for the later quests.
+without a reward. He stays there until the finale.
 
 The player failed their last mission, and this is their chance to redeem themselves: accepting quest 1, the Prophet's
 first, makes a pact with the Monolith, and the Zone marks them (info portion `wotm_marked`). Whoever leaves the Monolith with
-the mark dies within a second, and the pact is why deserting quest 2's raid kills. The end of the last quest will take the mark
-off. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own
+the mark dies within a second, and the pact is why deserting quest 2's raid kills. Charon takes the mark off
+after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own
 words.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
@@ -196,9 +196,9 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 | Darkscape, road 5 | 1 legend, 1 master, 2 veterans and 2 legends, 2 masters |
 | Darkscape, the crossing | 2 waves of 4 squads of 1 legend, 2 masters, 1 veteran |
 
-Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then both
-squads go after them and never stop. Only the crossing has to be won. Its second wave comes 30 seconds after two or fewer of
-the first are left. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
+Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then all
+squads of the encounter go after them and never stop. Only the crossing has to be won. Its second wave comes 30 seconds after
+two or fewer of the first are left, and attacks right away. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
 Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
 him, and he can't be killed.
 
@@ -218,7 +218,8 @@ The finale has only run in the automated test. The achievements are announced an
 ## The Prophet's repeatable jobs
 
 From the assembly plans on, the Prophet has four jobs, so that nobody is stuck on the Regenerator's ingredients. They stay open
-after the quest, and end when the player leaves the Monolith or the Prophet leaves the Zone in the finale:
+after the quest, and end when the player leaves the Monolith. There are no new ones once the finale is accepted, and open ones end when
+the Prophet leaves the Zone:
 
 | Job | What | Pay in RU | Again after, in game time |
 |---|---|---|---|

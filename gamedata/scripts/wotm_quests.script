@@ -518,9 +518,14 @@ end
 
 local hit_at = {} -- when each squad was last hit
 local captain_hit -- when the player last hit the captain or his escort
+local function encounter_of(squad) -- wotm_finale_road1_2 belongs to wotm_finale_road1
+	return squad and squad:section_name():match("^(wotm_finale_%w+)_%d$")
+end
+
 local function squad_hit(squad, by)
 	if not squad then return end
 	hit_at[squad:section_name()] = time_global()
+	if encounter_of(squad) then give_info(encounter_of(squad) .. "_alarm") end
 	if by == db.actor:id() and squad:section_name():find("^wotm_captain_") then captain_hit = time_global() end
 	if by == db.actor:id() and squad:section_name():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
@@ -683,7 +688,7 @@ end
 
 -- Quest 5. The spy comes with the player as a companion, who can go down but never dies. A voice can't be changed on a
 -- living NPC, so once the captain is dead and the player tells him to, another one takes his place
-local SPIES = { wotm_spy = true, wotm_impostor = true, wotm_prophet_escort = true } -- the Prophet of the finale can't die either
+local UNDYING = { wotm_spy = true, wotm_impostor = true, wotm_prophet_escort = true }
 local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
 local ROAD_START = { 384.3463, -1.5018, -359.2368, 839571, 1115 } -- pt1 in wotm_captain.ltx, far from both ways into Darkscape
 local SPY_NEAR = 10
@@ -693,7 +698,7 @@ local function place_by(npc, sec)
 	place_squads({ { sec, p.x, p.y, p.z, npc:level_vertex_id(), npc:game_vertex_id() } })
 end
 
-local function remove_spy(sec)
+local function remove_companion(sec)
 	local squad = get_story_se_object(sec .. "_squad")
 	if not squad then return end
 	axr_companions.dismiss_special_squad(squad) -- or the companion menu keeps a squad that is gone
@@ -702,7 +707,7 @@ end
 
 local function join_player(npc)
 	if not npc then return end
-	-- a disguise makes the player an enemy of the Monolith, the spy knows better
+	-- a disguise makes the player an enemy of the Monolith, a companion knows better
 	if npc:relation(db.actor) ~= game_object.friend then npc:force_set_goodwill(1000, db.actor) end
 	local id, name = npc:id(), npc:name()
 	if se_load_var(id, name, "companion") then return end
@@ -715,18 +720,22 @@ local function join_player(npc)
 end
 
 local function with_player(npc)
-	return SPIES[npc:section()] or npc:section() == "wotm_brother"
+	return UNDYING[npc:section()] or npc:section() == "wotm_brother"
 end
 
 -- GAMMA lays companions down at 30% health, heals them by 10% every 10 seconds and lets them up above 20%: 10 to 20 seconds on the ground
-local function spy_hit(npc, power)
+local function undying_hit(npc, power)
 	if npc.health <= 0.3 then return end
 	local health = npc.health - power * 0.1
 	npc:set_health_ex(health > 0.3 and health or 0.05)
 end
 
-local captain_untouched
-local function spy_friend(npc, enemy, flags)
+local function captain_untouched(npc, enemy) -- in the finale he only pretends to fight, and nobody of either side goes for him
+	return has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_report")
+		and (npc:section() == "wotm_impostor" or enemy:section() == "wotm_impostor")
+end
+
+local function no_enemy(npc, enemy, flags)
 	if with_player(npc) and enemy:id() == db.actor:id() or captain_untouched(npc, enemy) then flags.override, flags.result = true, false end
 end
 
@@ -755,18 +764,18 @@ local function become_captain()
 	local npc = get_story_object("wotm_spy")
 	if not npc then return end
 	place_by(npc, "wotm_impostor_squad")
-	remove_spy("wotm_spy")
+	remove_companion("wotm_spy")
 end
 
 local function captain_step()
 	if monolith_only() then
-		for sec in pairs(SPIES) do remove_spy(sec) end
+		for sec in pairs(UNDYING) do remove_companion(sec) end
 		remove_squads({ { "wotm_captain_squad" } })
 		return "fail"
 	end
 	if has_alife_info("wotm_captain_planted") then
 		if get_story_se_object("wotm_impostor_squad") and not db.actor:is_talking() then
-			while_dark(function() remove_spy("wotm_impostor") end)
+			while_dark(function() remove_companion("wotm_impostor") end)
 		end
 		return
 	end
@@ -821,12 +830,16 @@ local function captain_beside()
 	return captain ~= nil and captain:position():distance_to(db.actor:position()) < SPY_NEAR
 end
 
+local function in_uniform()
+	return character_community(db.actor) == "actor_army"
+end
+
 function captain_with_soldier()
-	return captain_beside() and character_community(db.actor) == "actor_army"
+	return captain_beside() and in_uniform()
 end
 
 function captain_with_guide()
-	return captain_beside() and character_community(db.actor) ~= "actor_army"
+	return captain_beside() and not in_uniform()
 end
 
 function finish_captain()
@@ -873,7 +886,7 @@ local function prophet_id() -- in the finale he comes along
 end
 
 local function job_over()
-	return monolith_only() or has_alife_info("wotm_finale_orders") and "fail"
+	return monolith_only() or has_alife_info("wotm_finale_orders")
 end
 
 local function job(task_id)
@@ -975,10 +988,13 @@ end
 -- The finale. The Prophet and four legends come along as companions, through Dark Valley and down the road of Darkscape. The
 -- soldiers wait at their marks, see wotm_finale.ltx; the captain with the last of them is the spy from quest 5
 local DARK_VALLEY, DARKSCAPE = "l04_darkvalley", "k01_darkscape"
-local X18 = { -- a backdrop: the army storms the entrance, nobody has to win
+-- X-18, a backdrop: the army storms the entrance, nobody has to win
+local X18_BROTHERS = {
 	{ "wotm_x18_brothers1", 80.6441, 1.4797, -237.7265, 256974, 1430 },
 	{ "wotm_x18_brothers2", 80.9425, 0.1571, -257.7698, 257864, 1564 },
 	{ "wotm_x18_brothers3", 77.8552, -2.8982, -291.2645, 253248, 1465 },
+}
+local X18_ARMY = {
 	{ "wotm_x18_army1", 119.5932, 0.1886, -269.3651, 299630, 1479 },
 	{ "wotm_x18_army2", 121.7085, 0.1522, -244.1370, 301827, 1479 },
 }
@@ -1018,7 +1034,6 @@ local CROSSING = ENCOUNTERS[#ENCOUNTERS].marks
 local SECOND_WAVE = {}
 for n, m in ipairs(CROSSING) do SECOND_WAVE[n] = { "wotm_finale_cross2_" .. n, unpack(m, 2) } end
 local CAPTAIN = { "wotm_impostor_squad", 388.0363, -1.4461, -357.7639, 845267, 1115 }
-local BROTHERS = { "wotm_brothers_squad" }
 local ALERT_RADIUS = 100
 local PALACE = { -3.59, -3.50, 189.80, 98087, 3069 } -- where a new Monolith game starts, near Charon
 local second_wave_at
@@ -1028,7 +1043,7 @@ for _, sec in ipairs({ "wotm_finale_veteran", "wotm_finale_master", "wotm_finale
 end
 
 local function brothers_join()
-	local squad = get_story_se_object(BROTHERS[1])
+	local squad = get_story_se_object("wotm_brothers_squad")
 	if not squad then return end
 	for k in squad:squad_members() do join_player(level.object_by_id(k.id)) end
 end
@@ -1037,24 +1052,9 @@ local function finale_open() -- until the crossing is cleared
 	return has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_won") and not has_alife_info("wotm_left_monolith")
 end
 
-function captain_untouched(npc, enemy) -- he only pretends to fight, and nobody of either side goes for him
-	return has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_report")
-		and (npc:section() == "wotm_impostor" or enemy:section() == "wotm_impostor")
-end
-
-local function alarm_of(sec) -- wotm_finale_road1_2 belongs to wotm_finale_road1
-	return sec:match("^(wotm_finale_%w+)_%d$")
-end
-
 local function finale_attacks(_, npc)
-	local squad = get_object_squad(npc)
-	local name = squad and alarm_of(squad:section_name())
+	local name = encounter_of(get_object_squad(npc))
 	return name == "wotm_finale_cross2" or name ~= nil and has_alife_info(name .. "_alarm")
-end
-
-local function finale_hit(squad)
-	local name = squad and alarm_of(squad:section_name())
-	if name then give_info(name .. "_alarm") end
 end
 
 local function place_encounters()
@@ -1068,7 +1068,7 @@ local function place_encounters()
 				local squad = get_story_se_object(m[1])
 				if squad then
 					sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
-					if db.actor:position():distance_to(vector():set(m[2], m[3], m[4])) < ALERT_RADIUS then finale_hit(squad) end
+					if db.actor:position():distance_to(vector():set(m[2], m[3], m[4])) < ALERT_RADIUS then give_info(encounter.name .. "_alarm") end
 				end
 			end
 		end
@@ -1076,9 +1076,10 @@ local function place_encounters()
 end
 
 local function start_battle()
-	place_squads(X18, 20)
-	for n = 4, #X18 do -- the army storms the brothers' position
-		get_story_se_object(X18[n][1]).scripted_target = tostring(get_story_se_object(X18[1][1]).id)
+	place_squads(X18_BROTHERS, 20)
+	place_squads(X18_ARMY, 20 + #X18_BROTHERS)
+	for _, m in ipairs(X18_ARMY) do
+		get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
 	end
 	give_info("wotm_x18_placed")
 end
@@ -1097,15 +1098,13 @@ local function crossing_step()
 end
 
 local function remove_companions()
-	for sec in pairs(SPIES) do remove_spy(sec) end
-	local squad = get_story_se_object(BROTHERS[1])
-	if not squad then return end
-	axr_companions.dismiss_special_squad(squad)
-	squad:remove_squad()
+	for sec in pairs(UNDYING) do remove_companion(sec) end
+	remove_companion("wotm_brothers")
 end
 
 local function remove_finale_army()
-	remove_squads(X18)
+	remove_squads(X18_BROTHERS)
+	remove_squads(X18_ARMY)
 	for _, encounter in ipairs(ENCOUNTERS) do remove_squads(encounter.marks) end
 	remove_squads(SECOND_WAVE)
 end
@@ -1114,20 +1113,20 @@ local function prophet_joins()
 	local npc = get_story_object("wotm_prophet")
 	if not npc then return end
 	place_by(npc, "wotm_prophet_escort_squad")
-	place_by(npc, BROTHERS[1])
+	place_by(npc, "wotm_brothers_squad")
 	story_objects.unregister(npc:id())
 	alife_release(npc)
 end
 
 local function brothers_die()
-	local squad = get_story_se_object(BROTHERS[1])
+	local squad = get_story_se_object("wotm_brothers_squad")
 	if not squad then return end
 	axr_companions.dismiss_special_squad(squad)
-	xr_effects.kill_squad(db.actor, nil, { BROTHERS[1] })
+	xr_effects.kill_squad(db.actor, nil, { "wotm_brothers_squad" })
 end
 
 local function player_dies() -- not for real: under Ironman that would delete the save
-	remove_spy("wotm_impostor")
+	remove_companion("wotm_impostor")
 	local x, y, z, lvid, gvid = unpack(PALACE)
 	ChangeLevel(vector():set(x, y, z), lvid, gvid, vector():set(0, 0, 0)) -- nothing after this line runs
 end
@@ -1140,7 +1139,7 @@ local function finale_step()
 	end
 	local talking = db.actor:is_talking()
 	if has_alife_info("wotm_finale_reported") then
-		if get_story_object("wotm_impostor") and not talking then while_dark(function() remove_spy("wotm_impostor") end) end
+		if get_story_object("wotm_impostor") and not talking then while_dark(function() remove_companion("wotm_impostor") end) end
 	elseif has_alife_info("wotm_finale_report") then
 		join_player(get_story_object("wotm_impostor"))
 	elseif has_alife_info("wotm_finale_killed") then
@@ -1158,7 +1157,7 @@ local function finale_step()
 		if talking or fading then return end
 		brothers_die()
 		while_dark(function()
-			remove_spy("wotm_prophet_escort")
+			remove_companion("wotm_prophet_escort")
 			give_info("wotm_finale_alone")
 		end)
 	elseif get_story_object("wotm_prophet") then
@@ -1193,10 +1192,6 @@ local function last_soldier() -- at the crossing, so that nobody has to search f
 		end
 	end
 	return id
-end
-
-local function in_uniform()
-	return character_community(db.actor) == "actor_army"
 end
 
 local function finale_target()
@@ -1323,11 +1318,9 @@ function on_game_start()
 	RegisterScriptCallback("on_try_respawn", no_mutants)
 	RegisterScriptCallback("npc_on_hit_callback", function(npc, _, _, who)
 		squad_hit(get_object_squad(npc), who and who:id())
-		finale_hit(get_object_squad(npc))
 	end)
 	RegisterScriptCallback("squad_on_npc_death", function(squad, _, killer) -- for a kill in one shot, when the guard may be out of his squad already
 		squad_hit(squad, killer and killer.id)
-		finale_hit(squad)
 	end)
 	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 1, watch_faction) end)
@@ -1335,7 +1328,7 @@ function on_game_start()
 		RegisterScriptCallback("actor_on_item_take", case_taken)
 	end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
-	RegisterScriptCallback("on_enemy_eval", spy_friend)
+	RegisterScriptCallback("on_enemy_eval", no_enemy)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
 		local home, near
@@ -1350,8 +1343,8 @@ function on_game_start()
 	local before_hit = _G.CAI_Stalker__BeforeHitCallback
 	function _G.CAI_Stalker__BeforeHitCallback(npc, hit, bone)
 		local sec = npc:section()
-		if SPIES[sec] then
-			spy_hit(npc, hit.power)
+		if UNDYING[sec] then
+			undying_hit(npc, hit.power)
 			return false
 		end
 		if sec == KUZNETSOV and needs_kuznetsov() then return false end
