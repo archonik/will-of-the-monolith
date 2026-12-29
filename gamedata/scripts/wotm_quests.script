@@ -833,7 +833,11 @@ end
 -- Part. Pay and cooldown are in tm_wotm.ltx. The task manager keeps a finished job until its cooldown is over.
 local HUNTS = { -- one of the marks at random, with the body of the same number
 	wotm_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
-		marks = { { "wotm_chimeras", 375.4736, 0.0000, 387.2473, 366040, 3313 } } },
+		marks = {
+			{ "wotm_chimeras", 938.7000, -0.0046, 459.2000, 794255, 3467 }, -- marked 48 m further east, where the AI map has no ground
+			{ "wotm_chimeras", 738.7014, -0.0042, 346.1315, 646450, 3487 },
+			{ "wotm_chimeras", 364.1011, -0.0001, 491.1793, 356267, 3501 },
+		} },
 	wotm_hunt_burer = { level = "zaton", smart = "zat_sim_13",
 		marks = {
 			{ "wotm_burers", -476.5800, 18.9215, 422.9458, 84289, 4171 },

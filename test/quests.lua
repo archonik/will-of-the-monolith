@@ -1223,7 +1223,7 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   assert(env.sim_offline_combat.task_squads[sec], "nobody else kills them while the player is away")
   local home
   local places = choices_of
-  assert(places == (({bloodsucker = 3, burer = 3})[hunt[1]] or 1), "as many places as were marked in game")
+  assert(places == 3, "as many places as were marked in game")
   for i = 1, places do -- after a cancelled hunt they come to any of the places
     roll, running[id] = i, nil; accept(n * 10); hunt_on(); hunt_on()
     callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end, position = function() return squads[sec].pos end}, {group_id = sec})
