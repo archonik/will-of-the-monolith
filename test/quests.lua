@@ -942,10 +942,9 @@ end
 assert(escort(true) == "captain" .. (" legend"):rep(4) .. (" master"):rep(8) .. (" veteran"):rep(4), "the army is on alert")
 assert(escort(nil) == "captain" .. (" master"):rep(4) .. (" veteran"):rep(4), "nobody expects anything")
 assert(brought_back == 0, "Kuznetsov lives")
-local buried; local release = env.alife_release
-env.alife_release = function(o) buried = o; return true end
+local buried -- alife_release would do nothing for him: the dead have no squad
+env.safe_release_manager = {release = function(se_obj) assert(type(se_obj.id) == "number"); buried = se_obj end}
 colonel.dead = true; escort(nil)
-env.alife_release = release
 assert(brought_back == 1 and forgotten == 9 and buried == colonel, "without a colonel the quest could not end")
 colonel = nil; escort(nil)
 assert(brought_back == 2, "also when his body is gone")
@@ -1121,27 +1120,27 @@ local function set_out(guide) -- to the moment the Prophet and his brothers are 
   assert(not dark, "the player can read to the end")
   talking = false; step()
   assert(dark and not squads.wotm_prophet_escort_squad, "the screen fades first")
-  env.alife_release = function(o) assert(o == prophet); prophet, online.wotm_prophet = nil, nil end
-  assert(events.wotm_fade == nil and events[1]() == true, "in the dark")
-  env.alife_release = release
+  local by_squad = env.alife_object
+  env.alife_object = function(id) return id == 3 and prophet and {id = 3} or by_squad(id) end
+  env.safe_release_manager.release = function(o) assert(o.id == 3); prophet, online.wotm_prophet = nil, nil end -- alife_release does nothing for him, he has no squad
+  assert(events[1]() == true, "in the dark")
+  env.alife_object = by_squad
   assert(not prophet and forgotten == 3 and squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "one Prophet, now with a squad")
   for _, v in ipairs(squads.wotm_brothers_squad.at) do assert(v ~= squads.wotm_prophet_escort_squad.at[1], "nobody stands in the Prophet") end
   comes_online("wotm_prophet_escort", 5)
 end
-colonel, brought_back = nil, 0
 set_out(true)
-assert(brought_back == 1, "without a colonel the soldier could not end it")
 assert(tasks[#tasks] == "wotm_finale_quest<lider_monolith_haron", "Charon gives it: the Prophet will be gone, and with him his tasks")
 captain_step = step; goes_with_player(online.wotm_prophet_escort, 4)
 assert(field("wotm_prophet_escort", "character_profile") == "wotm_prophet", "the same Prophet")
 local brothers = squads.wotm_brothers_squad
 assert(#brothers.npcs == 4 and companions[brothers.id] == brothers, "four brothers come along")
 for _, m in ipairs(brothers.npcs) do
-  assert(m.object.rank == 55000 and field(m.object.section, "faction") ~= "army", "legends")
+  assert(m.object.rank == 55000 and loadouts:find("\n" .. m.object.section .. " = monolith_legend\n", 1, true), "legends")
   assert(m.online.liking == 0 and env.CAI_Stalker__BeforeHitCallback(m.online, {power = 1}, 0) == "GAMMA's", "friends in any disguise, who can die")
 end
 assert(target() == "way to Darkscape" and text() == "st_wotm_finale_quest_escort", "through Dark Valley")
-assert(hits_kuznetsov() == false, "one ending needs Kuznetsov")
+assert(hits_kuznetsov() == "GAMMA's", "a guide never sees Kuznetsov again")
 
 -- who waits where; the user settled every number
 local posts = read("configs/scripts/wotm_finale.ltx")
@@ -1151,6 +1150,7 @@ local function ranks(sec) -- L, M and V, for a squad on its mark
     local rank = m.object.section:match("^wotm_finale_(%a+)$")
     assert(m.object.rank == lab_ranks[rank][1] or m.object.rank >= lab_ranks[rank][1] and m.object.rank <= lab_ranks[rank][2], rank .. " has its rank")
     assert(field(m.object.section, "custom_data") == "scripts\\wotm_finale.ltx" and env.surge_manager_ignore_npc.ignore_npc[m.object.section], "holds its post, also through an emission")
+    assert(loadouts:find("\n" .. m.object.section .. " = army_" .. rank .. "\n", 1, true), rank .. " has its guns")
     out[i] = rank:sub(1, 1):upper()
   end
   assert(field("wotm_finale_" .. sec, "faction") == "army" and field("wotm_finale_" .. sec, "story_id") == "wotm_finale_" .. sec, "safe from the despawner")
@@ -1242,6 +1242,9 @@ assert(#dead_bodies == 3 and not dark, "once")
 assert(events[1]() == true and not squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "then the Prophet is gone, and their bodies stay")
 online.wotm_prophet_escort = nil; step()
 assert(target() == "wotm_impostor" and text() == "st_wotm_finale_quest_captain", "now the captain")
+impostor.liking, before = 2, army; army = before - 40; step()
+assert(impostor.liking == 0, "a uniform taken off after the fight must not make an enemy of him, or neither ending could be reached")
+assert(army == before, "those left behind on the road may be killed as well")
 
 -- a guide is a witness
 assert(offered("wotm_captain_ending_guide") and not offered("wotm_captain_ending_soldier"), "quest 5 has decided")
@@ -1251,15 +1254,18 @@ assert(not dark, "the player can read to the end")
 talking = false; step()
 assert(dark and jolts == 1 and not travelled, "a shot to the head, and it gets dark")
 events[1]()
-assert(travelled.lvid == 98087 and travelled.gvid == 3069 and health == nil and not squads.wotm_impostor_squad, "to Pripyat, and never really dead: Ironman would delete the save")
+assert(travelled.lvid == 98087 and travelled.gvid == 3069 and health == nil, "to Pripyat, and never really dead: Ironman would delete the save")
 assert(not offered("wotm_charon_fulfilled"), "not before the player wakes up")
 online.wotm_impostor, dark, hud, level_name = nil, nil, nil, "l11_pripyat"; step()
+assert(not squads.wotm_impostor_squad, "the captain has done his part")
 assert(hud == "st_wotm_finale_fulfilled" and not dark, "The will of the Monolith has been fulfilled")
 hud = nil; step()
 assert(not hud, "said once")
 assert(target() == "lider_monolith_haron" and text() == "st_wotm_finale_quest_return" and not offered("wotm_charon_exceeded"), "Charon waits")
 goodwill.monolith, goodwill.greh, told, money, given = 0, 0, 0, 0, {}
+squads.wotm_burers = {remove_squad = function() squads.wotm_burers = nil end}
 talk("wotm_charon_fulfilled")
+assert(not squads.wotm_burers, "no mutants stay from a hunt that nobody pays for any more")
 assert(info[quest_done] and money == 50000 and goodwill.monolith == 200 and goodwill.greh == 200, "50,000 RU, 200 goodwill with the Monolith and with Sin")
 assert(#achieved == 1 and achieved[1] == "wotm_will", "the sad ending is one achievement")
 assert(not info.wotm_marked, "the debt is paid, the player may leave the Monolith")
@@ -1267,7 +1273,9 @@ for sec in pairs(squads) do assert(not sec:find("^wotm_finale") and not sec:find
 assert(not offered("wotm_charon_fulfilled"), "paid once")
 
 -- a soldier can come back
+colonel, brought_back = nil, 0
 set_out(nil)
+assert(brought_back == 1 and hits_kuznetsov() == false, "without a colonel he could not end it")
 level_name = "k01_darkscape"; step()
 impostor = comes_online("wotm_impostor", 6)
 info.wotm_finale_won, info.wotm_finale_orders, info.wotm_finale_alone = true, true, true
