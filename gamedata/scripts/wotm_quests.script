@@ -1186,9 +1186,9 @@ local function finale_step()
 	end
 end
 
-local function last_soldier() -- at the crossing, so that nobody has to search for them
+local function nearest_soldier(...) -- so that nobody has to search for the last ones
 	local id, near = nil, math.huge
-	for _, marks in ipairs({ CROSSING, SECOND_WAVE }) do
+	for _, marks in ipairs({ ... }) do
 		each_alive(marks, function(soldier)
 			local dist = soldier.position:distance_to(db.actor:position())
 			if dist < near then id, near = soldier.id, dist end
@@ -1203,7 +1203,13 @@ local function finale_target()
 	if has_alife_info("wotm_finale_alone") then return get_story_object_id("wotm_impostor") end
 	if has_alife_info("wotm_finale_won") then return get_story_object_id("wotm_prophet_escort") end
 	if level.name() ~= DARKSCAPE then return SIMBOARD.smarts_by_names.val_smart_terrain_7_11.id end -- near the exit to Darkscape
-	return has_alife_info("wotm_finale_cross1_alarm") and last_soldier() or get_story_object_id("wotm_impostor")
+	if has_alife_info("wotm_finale_cross1_alarm") then return nearest_soldier(CROSSING, SECOND_WAVE) or get_story_object_id("wotm_impostor") end
+	local marks = SOLDIERS[DARKSCAPE]
+	for i = 1, 10, 2 do -- down the road, one encounter after the other
+		local id = nearest_soldier({ marks[i], marks[i + 1] })
+		if id then return id end
+	end
+	return get_story_object_id("wotm_impostor")
 end
 
 function start_finale()

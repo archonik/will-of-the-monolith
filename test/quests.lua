@@ -1199,7 +1199,15 @@ assert(not surge(), "no emission on the way")
 -- the captain, one of the soldiers for everybody but the player
 local impostor = comes_online("wotm_impostor", 6)
 step()
-assert(impostor.liking == 0 and target() == "wotm_impostor", "the marker leads to him, and he can be talked to")
+assert(impostor.liking == 0, "he can be talked to")
+for n = 1, 5 do -- the user's wish of 2026-12-29: one encounter at a time
+  local first, second = squads["wotm_finale_road" .. n .. "_1"], squads["wotm_finale_road" .. n .. "_2"]
+  assert(target() == first.npcs[1].object.id or target() == second.npcs[1].object.id, "the marker leads to encounter " .. n)
+  wipe("road" .. n .. "_1")
+  assert(target() == second.npcs[1].object.id, "until its last soldier is dead")
+  wipe("road" .. n .. "_2")
+end
+assert(target() == "wotm_impostor", "then to the captain at the crossing")
 assert(not env.se_load_var(6, "wotm_impostor", "companion"), "he doesn't come along yet")
 local function fights(a, b) local f = {}; callbacks.on_enemy_eval(a, b, f); return not f.override end
 local soldier, brother = env.level.object_by_id(squads.wotm_finale_cross1_1.npcs[1].id), env.level.object_by_id(brothers.npcs[1].id)

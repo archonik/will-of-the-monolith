@@ -197,7 +197,8 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 | Darkscape, the crossing | 2 waves of 4 squads of 1 legend, 2 masters, 1 veteran |
 
 Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then all
-squads of the encounter go after them and never stop. Only the crossing has to be won. Its second wave comes 30 seconds after
+squads of the encounter go after them and never stop. In Darkscape the marker leads to the first encounter on the road that
+still has a soldier alive, then to the crossing. Only the crossing has to be won. Its second wave comes 30 seconds after
 two or fewer of the first are left, and attacks right away. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
 Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
 him, and he can't be killed.
