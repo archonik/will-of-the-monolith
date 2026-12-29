@@ -13,6 +13,12 @@ Charon, in the basement of the Palace of Culture, has a line for a story-mode Mo
 quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
 without a reward. He stays there for the later quests.
 
+The player failed their last mission, and this is their chance to redeem themselves: accepting quest 1, the Prophet's
+first, makes a pact with the Monolith, and the Zone marks them (info portion `wotm_marked`). Whoever leaves the Monolith with
+the mark dies within a second, and the pact is why deserting quest 2's raid kills. The end of the last quest will take the mark
+off. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own
+words.
+
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
 Prophet, saved, and loaded again.
@@ -43,7 +49,7 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
 otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith, and
+Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith and dying for it, "For the Monolith!", and
 finding a dropped plan again after some hours.
 
 ## Quest 2: The Raid
