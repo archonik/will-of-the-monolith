@@ -138,7 +138,7 @@ def repainted(meshes, look, body="wpn_mak12_body"):
     return [{**m, TEXTURE: m[TEXTURE].replace(old, new)} for m in meshes]
 
 
-def with_magazine(mesh, names, magazine, *patch_at):  # two of ours for the M1's two, its cartridges stay
+def with_magazine(mesh, names, magazine, *its_patch):  # two of ours for the M1's two, its cartridges stay
     v, f = points(mesh), faces(mesh)
     first, second = names.index("magazin"), names.index("magazin1")
     a, b = v[v["bone"] == first], v[v["bone"] == second]
@@ -157,7 +157,7 @@ def with_magazine(mesh, names, magazine, *patch_at):  # two of ours for the M1's
         good = gap <= np.quantile(gap, .8)
         place += (top.data[to[good]] - near[good]).mean(0)
     print(f"magazine moved {(place * 1000).round(1)} mm, the second one {(shift * 1000).round(1)} mm behind")
-    ours = with_patch(moved(magazine, place, first), *patch_at)
+    ours = with_patch(moved(magazine, place, first), *its_patch)
     return [kept, *ours, *[moved(m, shift, second) for m in ours]]
 
 

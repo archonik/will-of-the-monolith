@@ -28,6 +28,7 @@ assert(#rifles == 21, "the rifle, 19 scopes and the Tactical Kit")
 assert(light.scopes == "specter, leupold")
 for scope in light.scopes:gmatch("[^,%s]+") do table.insert(rifles, "wpn_wotm_ak12_mono_kit_" .. scope) end
 local function on_ground(file) return #read("gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf") end
+for _, colour in ipairs({"blue", "gold"}) do read("gamedata/textures/wpn/wotm_patch_" .. colour .. ".dds") end
 for _, name in ipairs(rifles) do
   local kit = name:find("^wpn_wotm_ak12_mono_kit") ~= nil
   local ogf = model(name)
@@ -40,10 +41,9 @@ for _, name in ipairs(rifles) do
   assert(has("laserbeam") and has("laserdot") and has("foregrip"), name .. " has its laser and foregrip")
   assert(has("wpn_anpeq16a") == kit and has("lewd_laser") == not kit, "the laser on top stands before the iron sights, so only the rifle that always has a scope carries it")
   assert(not has("m300c") and not has("mlok"), name .. " needs a texture of a mod that GAMMA lacks")
-  local ours, other = "wotm_patch_blue", "wotm_patch_gold" -- the colours of the two achievements, a hint at which ending each rifle belongs to
-  if kit then ours, other = other, ours end
-  assert(has(ours) and not has(other), name .. " wears " .. ours)
-  read("gamedata/textures/wpn/" .. ours .. ".dds")
+  for _, seen in ipairs({ogf, read("gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf")}) do
+    assert((seen:find("wotm_patch_gold", 1, true) ~= nil) == kit and (seen:find("wotm_patch_blue", 1, true) ~= nil) == not kit, name .. " wears the colour of its achievement, a hint at the ending it belongs to")
+  end
   assert(has(kit and "wpn_mag_60rnd" or "wpn_mag_ak74_45") and not has("wpn_mak12_mag_"), name .. " has our magazine")
   assert(has(LAUNCHER) == kit, "only the Monolith's Light can carry a launcher")
 end
