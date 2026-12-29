@@ -60,8 +60,14 @@ local UNISG = {
 local FACTORY = vector():set(336, 27.5, -337) -- halfway between the two plans
 local FACTORY_RADIUS = 90 -- short of the corner where the ecologists start, and over 50 m from every plan
 
-local mutant_home = {}
-for _, m in ipairs(MUTANTS) do mutant_home[m[1]] = m[5] end
+local mutant_marks = {} -- squad section: every mark it can be placed at
+local function add_mutant_marks(marks)
+	for _, m in ipairs(marks) do
+		mutant_marks[m[1]] = mutant_marks[m[1]] or {}
+		table.insert(mutant_marks[m[1]], m)
+	end
+end
+add_mutant_marks(MUTANTS)
 
 local function level_of(gvid)
 	return game_graph():vertex(gvid):level_id()
@@ -825,20 +831,28 @@ end
 
 -- The Prophet's repeatable jobs, from the assembly plans on: three hunts for the Artifact Part, a dead drop for the Technical
 -- Part. Pay and cooldown are in tm_wotm.ltx. The task manager keeps a finished job until its cooldown is over.
-local HUNTS = {
+local HUNTS = { -- one of the marks at random, with the body of the same number
 	wotm_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
-		mark = { "wotm_chimeras", 375.4736, 0.0000, 387.2473, 366040, 3313 } },
+		marks = { { "wotm_chimeras", 375.4736, 0.0000, 387.2473, 366040, 3313 } } },
 	wotm_hunt_burer = { level = "zaton", smart = "zat_sim_13",
-		mark = { "wotm_burers", -188.9829, 3.9136, -47.5178, 564239, 4161 } },
+		marks = { { "wotm_burers", -188.9829, 3.9136, -47.5178, 564239, 4161 } } },
 	wotm_hunt_bloodsucker = { level = "pripyat", smart = "pri_b304_monsters_smart_terrain",
-		mark = { "wotm_bloodsuckers", -101.9754, 0.4884, -257.4921, 89662, 4928 },
-		victim = { "sim_default_stalker_1", -101.9754, 0.4884, -257.4921, 89662, 4928 } },
+		marks = {
+			{ "wotm_bloodsuckers", 178.7420, -0.4202, 404.9331, 409191, 5005 },
+			{ "wotm_bloodsuckers", -6.6058, -0.5001, -357.1249, 188288, 4992 },
+			{ "wotm_bloodsuckers", -177.3096, -0.4649, -18.2031, 36761, 4962 },
+		},
+		bodies = {
+			{ "sim_default_stalker_1", 178.7511, -0.2673, 393.4023, 409175, 4950 },
+			{ "sim_default_stalker_1", -12.4928, -0.4526, -353.1105, 180142, 4994 },
+			{ "sim_default_stalker_1", -173.5607, -0.4846, -21.2896, 38833, 4962 },
+		} },
 }
 local DEAD_DROP = "wotm_dead_drop"
 local BONUS = { -- a fifth of what the Technical Part needs, one kind at random
 	{ "prt_i_capacitors", 2 }, { "prt_i_copper", 1 }, { "prt_i_scrap", 5 }, { "batteries_exo", 1 },
 }
-for _, hunt in pairs(HUNTS) do mutant_home[hunt.mark[1]] = hunt.mark[5] end
+for _, hunt in pairs(HUNTS) do add_mutant_marks(hunt.marks) end
 
 local function job(task_id)
 	return task_manager.get_task_manager().task_info[task_id]
@@ -849,7 +863,7 @@ local function give_job(task_id)
 end
 
 local function start_hunt(task_id)
-	remove_squads({ HUNTS[task_id].mark }) -- left from a hunt the player cancelled
+	remove_squads({ HUNTS[task_id].marks[1] }) -- left from a hunt the player cancelled
 	disable_info(task_id .. "_placed")
 	disable_info(task_id .. "_dead")
 	give_job(task_id)
@@ -861,15 +875,16 @@ local function hunt_step(tsk, task_id)
 	if has_alife_info(task_id .. "_dead") then
 		tsk.stage = 1
 	elseif has_alife_info(task_id .. "_placed") then
-		local squad = get_story_se_object(hunt.mark[1])
+		local squad = get_story_se_object(hunt.marks[1][1])
 		if squad then
 			sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
 		else
 			give_info(task_id .. "_dead")
 		end
 	elseif level.name() == hunt.level then
-		place_squads({ hunt.mark })
-		if hunt.victim then place_object(hunt.victim):kill() end
+		local n = math.random(#hunt.marks)
+		place_squads({ hunt.marks[n] })
+		if hunt.bodies then place_object(hunt.bodies[n]):kill() end
 		give_info(task_id .. "_placed")
 	end
 end
@@ -877,7 +892,7 @@ end
 local function hunt_target(task_id)
 	local hunt = HUNTS[task_id]
 	if not has_alife_info(task_id .. "_placed") then return SIMBOARD.smarts_by_names[hunt.smart].id end
-	return get_story_object_id(hunt.mark[1]) or get_story_object_id("wotm_prophet") -- both are dead
+	return get_story_object_id(hunt.marks[1][1]) or get_story_object_id("wotm_prophet") -- both are dead
 end
 
 function start_dead_drop()
@@ -1023,7 +1038,11 @@ function on_game_start()
 	RegisterScriptCallback("on_enemy_eval", spy_friend)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
-		local home = squad and mutant_home[squad:section_name()]
+		local home, near
+		for _, m in ipairs(squad and mutant_marks[squad:section_name()] or {}) do
+			local dist = npc:position():distance_to(vector():set(m[2], m[3], m[4]))
+			if not near or dist < near then home, near = m[5], dist end
+		end
 		if home then npc:set_home(home, 3, 40, true, 8) end -- idles near its mark, fights within 40 m
 	end)
 

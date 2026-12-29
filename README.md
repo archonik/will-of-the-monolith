@@ -191,7 +191,7 @@ after the quest, and end when the player leaves the Monolith:
 |---|---|---|---|
 | Hunt: Chimeras | 2 in CNPP North | 11,700 to 13,500 | 8 hours |
 | Hunt: Burers | 2 in Zaton | 9,900 to 11,700 | 8 hours |
-| Hunt: Bloodsuckers | 2 in Outskirts, in a building with a dead stalker on the ground | 8,100 to 9,900 | 8 hours |
+| Hunt: Bloodsuckers | 2 in Outskirts, at one of three places at random, with a dead stalker on the ground | 8,100 to 9,900 | 8 hours |
 | Dead Drop | documents his informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
 
 The player reports to him after each, once both mutants are dead or with the documents. The mutants appear when the player
@@ -201,7 +201,7 @@ times GAMMA's economy setting; each job also brings 50 goodwill with the Monolit
 stash. A cancelled job has to wait as long as a finished one; its mutants stay until the hunt is taken again, its stash stays
 filled, and documents from there don't count for the next dead drop.
 
-The hunts' spots are the middle of GAMMA's smart terrains until better ones are marked in game. None of this has been played yet.
+The places in Outskirts were marked in game; the other two hunts use the middle of a GAMMA smart terrain until theirs are. None of this has been played yet.
 
 ## Regenerator recipes
 

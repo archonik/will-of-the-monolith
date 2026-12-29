@@ -223,7 +223,7 @@ for _, sec in ipairs({"wotm_bloodsucker_1", "wotm_bloodsucker_2", "wotm_snork_1"
   assert(not groups[s.npcs[1].object.group], "each keeps to its own room")
   groups[s.npcs[1].object.group] = true
   local home
-  callbacks.monster_on_net_spawn({set_home = function(_, v, near, far) home = v; assert(near < far and far <= 50, "it does not come out of the factory") end}, {group_id = s.id})
+  callbacks.monster_on_net_spawn({set_home = function(_, v, near, far) home = v; assert(near < far and far <= 50, "it does not come out of the factory") end, position = function() return s.pos end}, {group_id = s.id})
   assert(home == s.lvid, sec .. " stays around its mark")
 end
 callbacks.monster_on_net_spawn({set_home = function() error("not ours") end}, {group_id = 65535})
@@ -1162,12 +1162,13 @@ env.task_manager.get_task_manager = function() return {task_info = running,
   set_task_completed = function(_, id) forced[id] = true end} end
 env.treasure_manager = {get_random_stash = function(no_spot, _, near, box) assert(not no_spot and near and box, "a marked box nearby"); return stash_at end,
   set_random_stash = function(no_spot, _, content, id) assert(not no_spot); stash = {id = id, content = content}; env.treasure_manager.caches[id] = "content"; return id end, caches = {}}
-env.math = setmetatable({random = function(n) return math.min(roll, n) end}, {__index = math})
+local choices_of
+env.math = setmetatable({random = function(n) choices_of = n; return math.min(roll, n) end}, {__index = math})
 env.sim_offline_combat = {task_squads = {}}
 env.SIMBOARD.smarts_by_names = setmetatable({}, {__index = function(_, name) return {id = name} end})
 local bodies = {}
 env.alife_create = function(sec, pos, lvid, gvid)
-  local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end, kill = function() bodies[#bodies + 1] = level_name end}
+  local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end, kill = function() bodies[#bodies + 1] = pos end}
   function o:add_new_member_forced() self.npcs = self.npcs + 1 end
   function o:squad_members() return function() end end
   function o:remove_squad() squads[sec] = nil end
@@ -1221,8 +1222,15 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   assert(#bodies == (hunt[1] == "bloodsucker" and 1 or 0), "a body lies with the bloodsuckers only")
   assert(env.sim_offline_combat.task_squads[sec], "nobody else kills them while the player is away")
   local home
-  callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end}, {group_id = sec})
-  assert(home == squads[sec].lvid, "they stay around their mark")
+  local places = choices_of
+  assert(places == (({bloodsucker = 3})[hunt[1]] or 1), "as many places as were marked in game")
+  for i = 1, places do -- after a cancelled hunt they come to any of the places
+    roll, running[id] = i, nil; accept(n * 10); hunt_on(); hunt_on()
+    callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end, position = function() return squads[sec].pos end}, {group_id = sec})
+    assert(home == squads[sec].lvid, "they stay around the place they came to")
+    if hunt[1] == "bloodsucker" then assert(bodies[#bodies]:distance_to(squads[sec].pos) < 15, "their victim lies at the same place") end
+  end
+  roll = 1
   squads[sec] = nil
   assert(marker() == "wotm_prophet", "the marker doesn't go anywhere else first"); hunt_on(); hunt_on()
   assert(running[id].stage == 1 and marker() == "wotm_prophet" and text() == "st_" .. id .. "_return", "report to the Prophet")
