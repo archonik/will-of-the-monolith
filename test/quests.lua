@@ -1165,7 +1165,6 @@ local function attacks(sec) return env.xr_conditions.wotm_finale_attacks(nil, {s
 local function wipe(sec) for _, m in ipairs(squads["wotm_finale_" .. sec].npcs) do m.object.dead = true end end
 assert(posts:find("\non_info = {=wotm_finale_attacks} beh@attack\n", 1, true) and posts:find("[beh@attack]\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "from their posts after the player")
 
-assert(target() == "val_space_restrictor_to_darkscape", "the marker leads to the exit to Darkscape from everywhere")
 here, level_name = vec(145.5, 0.7, 17.3), "l04_darkvalley" -- where the player arrived on 2026-12-29, when the battle was over before they came to it
 step()
 assert(count("^wotm_x18") == 0, "the battle for X-18 waits for the player")

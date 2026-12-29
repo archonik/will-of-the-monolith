@@ -214,7 +214,7 @@ Then the Prophet gives his last commands, his brothers drop dead, and he is gone
 Charon pays 50,000 RU and 200 goodwill with the Monolith and Sin in both, and takes the mark of the pact off: from then on
 leaving the Monolith kills nobody.
 
-The finale has only run in the automated test. The achievements are announced and saved, but have no page in the PDA yet.
+Played to "Against All Odds" on 2026-12-29; the other ending has only run in the automated test.
 
 ## The Prophet's repeatable jobs
 
