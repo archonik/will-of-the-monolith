@@ -861,7 +861,7 @@ end
 
 -- The Prophet's repeatable jobs, from the assembly plans on: three hunts for the Artifact Part, a dead drop for the Technical
 -- Part. Pay and cooldown are in tm_wotm.ltx. The task manager keeps a finished job until its cooldown is over.
-local HUNTS = { -- one of the marks at random, with the body of the same number
+local HUNTS = { -- one of the marks at random
 	wotm_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
 		marks = {
 			{ "wotm_chimeras", 938.7000, -0.0046, 459.2000, 794255, 3467 }, -- marked 48 m further east, where the AI map has no ground
@@ -879,11 +879,6 @@ local HUNTS = { -- one of the marks at random, with the body of the same number
 			{ "wotm_bloodsuckers", 178.7420, -0.4202, 404.9331, 409191, 5005 },
 			{ "wotm_bloodsuckers", -6.6058, -0.5001, -357.1249, 188288, 4992 },
 			{ "wotm_bloodsuckers", -177.3096, -0.4649, -18.2031, 36761, 4962 },
-		},
-		bodies = {
-			{ "sim_default_stalker_1", 178.7511, -0.2673, 393.4023, 409175, 4950 },
-			{ "sim_default_stalker_1", -12.4928, -0.4526, -353.1105, 180142, 4994 },
-			{ "sim_default_stalker_1", -173.5607, -0.4846, -21.2896, 38833, 4962 },
 		} },
 }
 local DEAD_DROP = "wotm_dead_drop"
@@ -933,9 +928,7 @@ local function hunt_step(tsk, task_id)
 			give_info(task_id .. "_dead")
 		end
 	elseif level.name() == hunt.level then
-		local n = math.random(#hunt.marks)
-		place_squads({ hunt.marks[n] })
-		if hunt.bodies then place_object(hunt.bodies[n]):kill() end
+		place_squads({ hunt.marks[math.random(#hunt.marks)] })
 		give_info(task_id .. "_placed")
 	end
 end

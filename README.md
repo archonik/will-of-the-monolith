@@ -225,7 +225,7 @@ the Prophet leaves the Zone:
 |---|---|---|---|
 | Hunt: Chimeras | 2 in CNPP North, at one of three places at random | 11,700 to 13,500 | 8 hours |
 | Hunt: Burers | 2 in Zaton, at one of three places at random | 9,900 to 11,700 | 8 hours |
-| Hunt: Bloodsuckers | 2 in Outskirts, at one of three places at random, with a dead stalker on the ground | 8,100 to 9,900 | 8 hours |
+| Hunt: Bloodsuckers | 2 in Outskirts, at one of three places at random | 8,100 to 9,900 | 8 hours |
 | Dead Drop | documents his informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
 
 The player reports to him after each, once both mutants are dead or with the documents. The mutants appear when the player

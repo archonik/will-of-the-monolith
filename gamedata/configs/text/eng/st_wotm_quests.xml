@@ -322,7 +322,7 @@
 		<text>I will hunt bloodsuckers.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_about">
-		<text>Two bloodsuckers have been seen in a building in Outskirts. They have already killed there. Kill both and come back to me. What you cut out of them is yours.</text>
+		<text>Two bloodsuckers have been seen in a building in Outskirts. Kill both and come back to me. What you cut out of them is yours.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_go">
 		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>

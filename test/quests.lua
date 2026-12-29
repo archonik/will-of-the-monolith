@@ -1428,9 +1428,8 @@ local choices_of
 env.math = setmetatable({random = function(n) choices_of = n; return math.min(roll, n) end}, {__index = math})
 env.sim_offline_combat = {task_squads = {}}
 env.SIMBOARD.smarts_by_names = setmetatable({}, {__index = function(_, name) return {id = name} end})
-local bodies = {}
 env.alife_create = function(sec, pos, lvid, gvid)
-  local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end, kill = function() bodies[#bodies + 1] = pos end}
+  local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end}
   function o:add_new_member_forced() self.npcs = self.npcs + 1 end
   function o:squad_members() return function() end end
   function o:remove_squad() squads[sec] = nil end
@@ -1500,7 +1499,6 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   level_name = hunt[2]; hunt_on(); hunt_on()
   assert(squads[sec].npcs == 2 and field(sec, "npc"):find("^" .. hunt[1] .. "[%w_]*, " .. hunt[1]) and field(sec, "faction") == "monster", "2 of them, once")
   assert(marker() == sec and running[id].stage == 0 and text() == "st_" .. id .. "_go", "the marker follows them")
-  assert(#bodies == (hunt[1] == "bloodsucker" and 1 or 0), "a body lies with the bloodsuckers only")
   assert(env.sim_offline_combat.task_squads[sec], "nobody else kills them while the player is away")
   local home
   local places = choices_of
@@ -1509,7 +1507,6 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
     roll, running[id] = i, nil; accept(n * 10); hunt_on(); hunt_on()
     callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end, position = function() return squads[sec].pos end}, {group_id = sec})
     assert(home == squads[sec].lvid, "they stay around the place they came to")
-    if hunt[1] == "bloodsucker" then assert(bodies[#bodies]:distance_to(squads[sec].pos) < 15, "their victim lies at the same place") end
   end
   roll = 1
   squads[sec] = nil
