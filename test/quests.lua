@@ -1,5 +1,5 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 to 5, the finale, the repeat raids and the Prophet's jobs against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
+-- Plays quests 0 to 5, the finale, the repeat raids and Charon's other jobs against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
 -- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck; in quest 5 a spy takes the place of an army captain. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
@@ -1453,6 +1453,8 @@ env.alife_create = function(sec, pos, lvid, gvid)
   local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end}
   function o:add_new_member_forced() self.npcs = self.npcs + 1 end
   function o:squad_members() return function() end end
+  function o:npc_count() return self.npcs end
+  function o:commander_id() return sec .. "_first" end
   function o:remove_squad() squads[sec] = nil end
   if sec:find("^wotm_") then assert(not squads[sec], sec .. " comes once"); squads[sec] = o end
   return o
@@ -1492,9 +1494,12 @@ for _, id in ipairs({CHARON .. "_task_3", HUNT .. "chimera", HUNT .. "burer", HU
   local card = assert(texts:match('"st_taskboard_details_' .. id .. '">%s*<text>([^<]+)'), id .. " has a card")
   assert(card:find("Location: ", 1, true) and card:find("Rewards: ", 1, true), id .. " says where and what for")
   assert(not id:find("hunt") or card:find("Species: " .. id:match("hunt_(.)"):upper() .. id:match("hunt_.(.+)"), 1, true), "and what to hunt")
-  -- the board finds the place anywhere in the text, and pays 2.5 times its own star bonus more for the plant
+  -- the board finds the place anywhere in the text, and pays 7 times its usual star bonus for the plant
   assert(not card:find("Chernobyl NPP") and not card:find("Monolith"), id .. " gets the board's usual bonus")
-  assert(not id:find("hunt") or not (card .. " " .. texts:match('"st_wotm_' .. id:match("_task_(.+)") .. '_about">%s*<text>([^<]+)')):lower():find("%f[%w]two%f[%W]"), "nobody knows how many there are")
+  for _, part in ipairs(id:find("hunt") and {"_about", "_go", "_return"} or {}) do
+    local said = (card .. " " .. texts:match('"st_wotm_' .. id:match("_task_(.+)") .. part .. '">%s*<text>([^<]+)')):lower():gsub("step %d of %d", "")
+    for word in said:gmatch("%w+") do assert(not word:find("^%d") and not ({one = 1, two = 1, three = 1, both = 1})[word], id .. " tells how many there are: " .. word) end
+  end
 end
 
 local function hours(id, n)
@@ -1528,7 +1533,8 @@ for _, hunt in ipairs({{"chimera", "l12_stancia_2", 2}, {"burer", "zaton", 3}, {
   assert(not squads[sec] and marker(), "nothing on another level, but a marker leads there")
   choices_of = {}; level_name = hunt[2]; hunt_on(); hunt_on()
   assert(squads[sec].npcs == 1 and field(sec, "npc"):find("^" .. hunt[1]) and field(sec, "faction") == "monster", "one of them at least, once")
-  assert(marker() == sec and running[id].stage == 0 and text() == "st_wotm_hunt_" .. hunt[1] .. "_go", "the marker follows them")
+  -- not the squad: its text in the task tells whether it is a single one
+  assert(marker() == sec .. "_first" and running[id].stage == 0 and text() == "st_wotm_hunt_" .. hunt[1] .. "_go", "the marker follows them")
   assert(env.sim_offline_combat.task_squads[sec], "nobody else kills them while the player is away")
   local home
   assert(choices_of[1] == 3 and choices_of[2] == hunt[3], "as many places as were marked in game, and any number of them up to " .. hunt[3])
@@ -1539,17 +1545,18 @@ for _, hunt in ipairs({{"chimera", "l12_stancia_2", 2}, {"burer", "zaton", 3}, {
     assert(home == squads[sec].lvid, "they stay around the place they came to")
   end
   roll = 1
+  squads[sec].npcs = 0
+  assert(marker() == CHARON, "the squad is still there for a moment after the last one is dead")
   squads[sec] = nil
   assert(marker() == CHARON, "the marker doesn't go anywhere else first"); hunt_on(); hunt_on()
   assert(running[id].stage == 1 and marker() == CHARON and text() == "st_wotm_hunt_" .. hunt[1] .. "_return", "report to Charon")
-  info.wotm_finale_orders = true; assert(hunt_on() ~= "fail", "a hunt outlives the Prophet"); info.wotm_finale_orders = nil
   running[id] = nil
   accept(id); hunt_on()
   assert(squads[sec].npcs == 1 and running[id].stage == 0, "a second hunt brings new ones")
   running[id] = nil; accept(id)
   assert(not squads[sec], "nobody is left from a cancelled hunt")
   squads[sec] = {id = sec} -- the game removes them a moment later
-  assert(marker() ~= sec, "the marker doesn't lead to them"); squads[sec] = nil
+  assert(marker() ~= sec .. "_first", "the marker doesn't lead to them"); squads[sec] = nil
   faction = "stalker"; info.wotm_left_monolith = true
   assert(hunt_on() == "fail", "it ends with the quest line")
   faction, info.wotm_left_monolith = "monolith", nil

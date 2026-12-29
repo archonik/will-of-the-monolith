@@ -90,7 +90,7 @@ on_fail = %=wotm_lose_defence%
 
 ; Charon's other repeatable jobs: 8 hours of game time between two hunts of a kind, a day between two dead drops.
 ; reward_random_money multiplies the range by 1.8 in the center of Pripyat, where he stands, and by the economy setting
-[wotm_hunt]
+[wotm_job]
 storyline = false
 repeat_timeout = 28800
 precondition = {+wotm_plans_done -wotm_left_monolith} true, false
@@ -100,7 +100,7 @@ target_functor = wotm_hunt_target
 status_functor = wotm_hunt_step
 on_fail = %=wotm_job_failed%
 
-[lider_monolith_haron_task_hunt_chimera]:wotm_hunt
+[lider_monolith_haron_task_hunt_chimera]:wotm_job
 icon = ui_icons_black_chimera17
 title = st_wotm_hunt_chimera_name
 job_descr = st_wotm_hunt_chimera_about
@@ -108,7 +108,7 @@ on_init = %=wotm_prepare_hunt(lider_monolith_haron_task_hunt_chimera)%
 descr = {+lider_monolith_haron_task_hunt_chimera_dead} st_wotm_hunt_chimera_return, st_wotm_hunt_chimera_go
 on_complete = %=reward_random_money(6500:7500) =wotm_job_goodwill%
 
-[lider_monolith_haron_task_hunt_burer]:wotm_hunt
+[lider_monolith_haron_task_hunt_burer]:wotm_job
 icon = ui_icons_burer16
 title = st_wotm_hunt_burer_name
 job_descr = st_wotm_hunt_burer_about
@@ -116,7 +116,7 @@ on_init = %=wotm_prepare_hunt(lider_monolith_haron_task_hunt_burer)%
 descr = {+lider_monolith_haron_task_hunt_burer_dead} st_wotm_hunt_burer_return, st_wotm_hunt_burer_go
 on_complete = %=reward_random_money(5500:6500) =wotm_job_goodwill%
 
-[lider_monolith_haron_task_hunt_bloodsucker]:wotm_hunt
+[lider_monolith_haron_task_hunt_bloodsucker]:wotm_job
 icon = ui_icons_bloodsucker15
 title = st_wotm_hunt_bloodsucker_name
 job_descr = st_wotm_hunt_bloodsucker_about
@@ -124,13 +124,10 @@ on_init = %=wotm_prepare_hunt(lider_monolith_haron_task_hunt_bloodsucker)%
 descr = {+lider_monolith_haron_task_hunt_bloodsucker_dead} st_wotm_hunt_bloodsucker_return, st_wotm_hunt_bloodsucker_go
 on_complete = %=reward_random_money(4500:5500) =wotm_job_goodwill%
 
-[lider_monolith_haron_task_dead_drop]
+[lider_monolith_haron_task_dead_drop]:wotm_job
 icon = ui_inGame2_PD_Torgovets_informatsiey
-storyline = false
 repeat_timeout = 86400
 precondition = {+wotm_plans_done -wotm_left_monolith =wotm_free_stash} true, false
-task_complete_descr = st_wotm_job_finish
-stage_complete = 1
 title = st_wotm_dead_drop_name
 job_descr = st_wotm_dead_drop_about
 on_init = %=wotm_fill_dead_drop%

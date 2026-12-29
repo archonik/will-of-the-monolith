@@ -84,8 +84,8 @@ both ways of leaving, on foot and through the entrance of the CNPP.
 
 ## Repeat raids: Defend CNPP Entrance
 
-After quest 2, Charon offers the raid again as an ordinary task: always on the PDA's task board, now and then when asked for
-work, and again 5 days after the last one ended. It runs like quest 2, with these differences:
+After quest 2, Charon offers the raid again as an ordinary task, on the PDA's task board and when asked for work, and
+again 5 days after the last one ended. It runs like quest 2, with these differences:
 
 - The attackers are loners, UNISG, mercenaries, Duty or the army, picked at random when the player arrives at the CNPP
 - Three waves of 16: 4 masters and 12 veterans, then 4 legends and 12 masters, then 16 legends
@@ -243,7 +243,8 @@ cancelled job has to wait as long as a finished one; its mutants stay until the 
 documents from there don't count for the next dead drop.
 
 GAMMA finds these jobs and the raid by the names of their tasks (`lider_monolith_haron_task_…`), offers them in Charon's dialogue
-and on its task board in the PDA within the board's range of him, and takes them back one at a time. The board's cards show what the
+and on its task board in the PDA within the board's range of him, and takes them back one at a time. They count towards GAMMA's
+limit of open tasks per person (2 unless changed in its settings), the raid and Charon's own two tasks included. The board's cards show what the
 strings `st_taskboard_details_<task>` say. The board also looks for the names of places in there and adds more to its star bonus for
 some; CNPP is written so that it doesn't recognise it, because it would pay seven times the usual bonus for the plant.
 

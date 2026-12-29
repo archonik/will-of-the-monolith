@@ -30,7 +30,7 @@ local function monolith_only()
 	return "fail"
 end
 
--- Charon's normal "any work?" list picks a random task 75% of the time, so the quest has its own dialogue
+-- GAMMA offers its own tasks in one list, where the player can skip each, so the quest has its own dialogue
 function call_prophet()
 	alife_create("wotm_prophet", vector():set(-17.2063, 0.1437, 203.5494), 81941, 2985)
 	give_info("wotm_prophet_called")
@@ -913,7 +913,10 @@ end
 local function hunt_target(task_id)
 	local hunt = HUNTS[task_id]
 	if not has_alife_info(task_id .. "_placed") then return SIMBOARD.smarts_by_names[hunt.smart].id end
-	return get_story_object_id(hunt.marks[1][1]) or get_story_object_id("lider_monolith_haron") -- they are dead
+	local squad = get_story_se_object(hunt.marks[1][1])
+	-- one mutant, not the squad: for a squad of one GAMMA's task text shows a rank, and that tells how many there are
+	if squad and squad:npc_count() > 0 then return squad:commander_id() end
+	return get_story_object_id("lider_monolith_haron")
 end
 
 -- on_init prepares the jobs, but the task has read its marker and its text before that
@@ -1265,7 +1268,7 @@ function on_game_start()
 	xr_conditions.wotm_finale_attacks = finale_attacks
 	xr_conditions.wotm_in_uniform = in_uniform
 	xr_conditions.wotm_has_documents = has_documents
-	xr_conditions.wotm_free_stash = function() return free_stash() ~= nil end
+	xr_conditions.wotm_free_stash = free_stash
 	xr_conditions.wotm_keeps_post = keeps_post
 	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence
