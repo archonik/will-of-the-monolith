@@ -394,7 +394,7 @@
 
 	<dialog id="wotm_prophet_jobs_done">
 		<precondition>wotm_quests.is_story_monolith</precondition>
-		<precondition>wotm_quests.has_finished_jobs</precondition>
+		<precondition>wotm_quests.has_finished_job</precondition>
 		<phrase_list>
 			<phrase id="0">
 				<text>st_wotm_prophet_jobs_done_0</text>
@@ -402,7 +402,7 @@
 			</phrase>
 			<phrase id="1">
 				<text>st_wotm_prophet_jobs_done_1</text>
-				<action>wotm_quests.finish_jobs</action>
+				<action>wotm_quests.finish_job</action>
 			</phrase>
 		</phrase_list>
 	</dialog>

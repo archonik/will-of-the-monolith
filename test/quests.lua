@@ -18,7 +18,7 @@ local env = setmetatable({
   surge_manager_ignore_npc = {ignore_npc = {}},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   xr_wounded = {action_wounded = {execute = function(self) return not self.suicide and "grenade" or "down" end}},
-  grok_bo = {invincible_npcs_sections = {}}, game_statistics = {actor_achievements = {}},
+  grok_bo = {invincible_npcs_sections = {}}, game_statistics = {actor_achievements = {}}, axr_task_manager = {available_tasks = {}}, game_difficulties = {get_eco_factor = function(what) assert(what == "goodwill"); return 1 end},
 }, {__index = _G})
 env._G = env
 env.CAI_Stalker__BeforeHitCallback = function() return "GAMMA's" end
@@ -159,6 +159,7 @@ env.db = {actor = {
   is_talking = function() return false end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
 }}
+env.axr_task_manager.generate_available_tasks = function(npc) env.axr_task_manager.available_tasks[npc:id()] = {"some_task"} end
 setfenv(chunk, env)()
 env.on_game_start()
 
@@ -592,7 +593,7 @@ info.wotm_raid_done, info.wotm_left_monolith = nil, nil
 assert(not offered("wotm_prophet_lab"), "quest 2 comes first")
 info.wotm_raid_done, squads, given = true, {}, {}
 goodwill.monolith, goodwill.greh, told, money = 0, 0, 0, 0
-env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end
+env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(gain == (goodwill[c] >= 0), "the message says whether it went up or down"); told = told + 1 end
 talk("wotm_prophet_lab")
 assert(tasks[#tasks] == "wotm_lab_quest<wotm_prophet" and not offered("wotm_prophet_lab"), "the Prophet sends the player once")
 assert(table.concat(given, " ") == "morphine morphine", "with two morphine for the way down")
@@ -1412,17 +1413,24 @@ assert(blocked(), "but for everybody else")
 -- The Prophet's repeatable jobs: without them a player could be stuck, because nobody knows where the mutants are
 local running, forced, stash_at, stash, roll = {}, {}, 4711, nil, 1
 env.task_manager.get_task_manager = function() return {task_info = running,
-  give_task = function(_, id, giver) assert(giver == "wotm_prophet" and not running[id], id); running[id] = {stage = 0} end,
-  set_task_completed = function(_, id) forced[id] = true end} end
+  give_task = function(_, id, giver) -- like the game: on_init runs whoever gives the task, after the task has read its marker and text
+    assert(giver == "wotm_prophet" and not running[id], id)
+    local effect, p = task:match("%[" .. id .. "%][^%[]-\non_init = %%=(wotm_[%w_]+)%(?([%w_]*)%)?%%\n")
+    assert(effect, id .. " is prepared")
+    running[id] = {stage = 0, current_target = "the last job's", current_descr = "the last job's"}
+    env.xr_effects[effect](nil, nil, {p})
+    assert(running[id].current_target == env.task_functor[id:find("hunt") and "wotm_hunt_target" or "wotm_dead_drop_target"](id), "the first marker is this job's")
+    assert(running[id].current_descr == "st_" .. id .. "_go", "and so is the first text")
+  end,
+  set_task_completed = function(_, id) forced[id] = true; running[id].forced_status = "complete" end} end
 env.treasure_manager = {get_random_stash = function(no_spot, _, near, box) assert(not no_spot and near and box, "a marked box nearby"); return stash_at end,
   set_random_stash = function(no_spot, _, content, id) assert(not no_spot); stash = {id = id, content = content}; env.treasure_manager.caches[id] = "content"; return id end, caches = {}}
 local choices_of
 env.math = setmetatable({random = function(n) choices_of = n; return math.min(roll, n) end}, {__index = math})
 env.sim_offline_combat = {task_squads = {}}
 env.SIMBOARD.smarts_by_names = setmetatable({}, {__index = function(_, name) return {id = name} end})
-local bodies = {}
 env.alife_create = function(sec, pos, lvid, gvid)
-  local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end, kill = function() bodies[#bodies + 1] = pos end}
+  local o = {id = sec, pos = pos, lvid = lvid, npcs = 0, section_name = function() return sec end}
   function o:add_new_member_forced() self.npcs = self.npcs + 1 end
   function o:squad_members() return function() end end
   function o:remove_squad() squads[sec] = nil end
@@ -1447,6 +1455,19 @@ local function accept(n) -- "For the Monolith!" to the job at phrase n
 end
 assert(not offered("wotm_prophet_jobs"), "not before the plans are read: nobody knows the ingredients yet")
 info.wotm_plans_done = true
+local function on_board(sec) -- what GAMMA's task board in the PDA finds for somebody near the player
+  local found = {n = 0}
+  env.axr_task_manager.generate_available_tasks({id = function() return 3 end, section = function() return sec or "wotm_prophet" end}, false)
+  for _, id in ipairs(env.axr_task_manager.available_tasks[3]) do found[id], found.n = true, found.n + 1 end
+  return found
+end
+assert(on_board().n == 5 and on_board("sim_default_monolith_3").n == 1, "all four jobs, next to what the game finds, and only at the Prophet")
+info.wotm_plans_done = nil; assert(on_board().n == 1, "not before the plans are read"); info.wotm_plans_done = true
+info.wotm_finale_given = true; assert(on_board().n == 1, "his last journey leaves no time for jobs"); info.wotm_finale_given = nil
+faction = "stalker"; assert(on_board().n == 1, "Monolith only"); faction = "monolith"
+for _, id in ipairs({"wotm_hunt_chimera", "wotm_hunt_burer", "wotm_hunt_bloodsucker", "wotm_dead_drop"}) do
+  assert(on_board()[id], id); has_text(assert(task:match("%[" .. id .. "%][^%[]-\njob_descr = ([%w_]+)"), id .. " says what to do on the board, which would crash without it"))
+end
 assert(#choices("wotm_prophet_jobs", 1) == 5 and not offered("wotm_prophet_jobs_done"), "three hunts, the dead drop and no")
 for _, d in ipairs({"jobs", "jobs_done"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 
@@ -1459,6 +1480,16 @@ local function hours(id, n)
   goodwill.monolith, goodwill.greh, told = 0, 0, 0
   env.xr_effects[paid:match("=(wotm_[%w_]+)")]()
   assert(goodwill.monolith == 50 and goodwill.greh == 50, "a small job, a small thank-you")
+  local failed = env.xr_effects[assert(quest:match("\non_fail = %%=(wotm_[%w_]+)"), id .. " costs something when it fails")]
+  goodwill.monolith, goodwill.greh = 0, 0
+  failed()
+  assert(goodwill.monolith == -25 and goodwill.greh == -25, "a cancelled job costs what GAMMA's own do")
+  info.wotm_finale_orders = true; failed(); info.wotm_finale_orders = nil
+  assert(goodwill.monolith == -25, "but not when the Prophet leaves: that is not the player's fault")
+  local factor = env.game_difficulties.get_eco_factor
+  env.game_difficulties.get_eco_factor = function() return 1.15 end
+  goodwill.monolith = 0; failed(); assert(goodwill.monolith == -28, "GAMMA rounds a loss towards zero")
+  env.game_difficulties.get_eco_factor = factor
   return paid
 end
 for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"bloodsucker", "pripyat"}}) do
@@ -1467,13 +1498,12 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   local function hunt_on() return env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")](running[id], id) end
   local function marker() return env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")](id) end
   accept(n * 10)
-  assert(running[id] and not choices("wotm_prophet_jobs", 1)[tostring(n * 10)], "one hunt of a kind at a time")
+  assert(running[id] and not choices("wotm_prophet_jobs", 1)[tostring(n * 10)] and not on_board()[id], "one hunt of a kind at a time")
   level_name = "l11_pripyat"; hunt_on()
   assert(not squads[sec] and marker(), "nothing on another level, but a marker leads there")
   level_name = hunt[2]; hunt_on(); hunt_on()
   assert(squads[sec].npcs == 2 and field(sec, "npc"):find("^" .. hunt[1] .. "[%w_]*, " .. hunt[1]) and field(sec, "faction") == "monster", "2 of them, once")
   assert(marker() == sec and running[id].stage == 0 and text() == "st_" .. id .. "_go", "the marker follows them")
-  assert(#bodies == (hunt[1] == "bloodsucker" and 1 or 0), "a body lies with the bloodsuckers only")
   assert(env.sim_offline_combat.task_squads[sec], "nobody else kills them while the player is away")
   local home
   local places = choices_of
@@ -1482,7 +1512,6 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
     roll, running[id] = i, nil; accept(n * 10); hunt_on(); hunt_on()
     callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end, position = function() return squads[sec].pos end}, {group_id = sec})
     assert(home == squads[sec].lvid, "they stay around the place they came to")
-    if hunt[1] == "bloodsucker" then assert(bodies[#bodies]:distance_to(squads[sec].pos) < 15, "their victim lies at the same place") end
   end
   roll = 1
   squads[sec] = nil
@@ -1505,10 +1534,11 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
 end
 
 assert(hours("wotm_dead_drop", 24):find("=remove_item(wotm_documents:9)", 1, true), "he takes the documents")
-assert(quest:find("\non_fail = %=remove_item(wotm_documents:9)%", 1, true), "nobody will take them any more, and they can't be sold")
+assert(quest:find("=remove_item(wotm_documents:9)%", quest:find("\non_fail"), true), "nobody will take them any more, and they can't be sold")
 local function drop(what) return what[quest:match("\n" .. (what == env.task_functor and "target" or "status") .. "_functor = ([%w_]+)")](running.wotm_dead_drop) end
-stash_at = nil; accept(40)
-assert(not running.wotm_dead_drop and hud == "st_wotm_dead_drop_none", "without a free stash the player hears it and gets no job that can't be done")
+stash_at = nil
+assert(not offered("wotm_prophet_jobs"), "without a free stash there is no job that can't be done")
+assert(not on_board().wotm_dead_drop, "nor on the board")
 stash_at = 4711
 local technical = {} -- a fifth of the recipe, rounded up
 for sec, n in read("scripts/wotm_recipes.script"):match('"wotm_plans_technical",\n%s*craft = { 2, "recipe_advanced_0", ([^}]+)'):gmatch('"([%w_]+)", (%d+)') do technical[sec] = math.ceil(n / 5) end
@@ -1532,6 +1562,10 @@ released = {}; env.finish_lab()
 assert(not released.wotm_documents, "another quest's payment doesn't take them")
 talk("wotm_prophet_jobs_done")
 assert(forced.wotm_dead_drop, "he pays")
+forced = {}; for _, id in ipairs({"wotm_hunt_burer", "wotm_dead_drop"}) do running[id] = {stage = 1} end
+talk("wotm_prophet_jobs_done"); assert(forced.wotm_hunt_burer and not forced.wotm_dead_drop, "one job at a time, as GAMMA's own")
+talk("wotm_prophet_jobs_done"); assert(forced.wotm_dead_drop, "then the next, also before the first is paid")
+assert(not offered("wotm_prophet_jobs_done"), "and no third"); running.wotm_hunt_burer = nil
 faction, info.wotm_left_monolith = "stalker", true
 assert(drop(env.task_status_functor) == "fail", "it ends with the quest line")
 faction, info.wotm_left_monolith = "monolith", nil

@@ -322,7 +322,7 @@
 		<text>I will hunt bloodsuckers.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_about">
-		<text>Two bloodsuckers have been seen in a building in Outskirts. They have already killed there. Kill both and come back to me. What you cut out of them is yours.</text>
+		<text>Two bloodsuckers have been seen in a building in Outskirts. Kill both and come back to me. What you cut out of them is yours.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_go">
 		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
@@ -344,9 +344,6 @@
 	</string>
 	<string id="st_wotm_dead_drop_return">
 		<text>Repeatable, step 2 of 2 (placeholder text). Bring the documents to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
-	</string>
-	<string id="st_wotm_dead_drop_none">
-		<text>The informants have found no free stash. Ask the Prophet again later.</text>
 	</string>
 	<string id="st_wotm_prophet_finale_0">
 		<text>Is there anything left to do?</text>
