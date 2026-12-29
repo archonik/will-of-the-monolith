@@ -1,0 +1,46 @@
+-- Both endings' reward: Monolith soldiers who spawn from then on may carry the quest line's rifles, and drop them like any gun
+RIFLE, LIGHT, KIT = 10, 5, 5 -- percent; global, so that they can be tried out in the debug console
+
+local RANKS = { veteran = 1, expert = 2, master = 3, legend = 4 }
+
+-- in the settings, not in the save: it counts for every later playthrough
+function unlock(ending)
+	axr_main.config:w_value("wotm", ending, true)
+	axr_main.config:save()
+end
+
+local function unlocked(ending) return axr_main.config:r_value("wotm", ending, 1) end
+
+-- a new game places its first soldiers before there is a player; get_actor_true_community crashes then
+local function player_faction()
+	return db.actor and get_actor_true_community() or axr_main.config:r_value("character_creation", "new_game_faction", 3)
+end
+
+local function rolls(percent) return math.random(100) <= percent end
+
+local create_item = xrs_rnd_npc_loadout.create_item_on_npc
+function xrs_rnd_npc_loadout.create_item_on_npc(se_npc, squad_name, comm, rank, visual, player_id, slot)
+	local level = RANKS[rank]
+	if level and se_npc:section_name():find("^sim_default_monolith_%d") then
+		local own = player_faction() == "monolith" -- who rarely gets to loot one of them
+		local light = unlocked("odds") and level >= (own and RANKS.master or RANKS.legend)
+		if slot == "extra" then
+			if light and rolls(KIT) then alife_create_item("mono_kit", se_npc) end
+		elseif slot == "primary" then
+			if light and rolls(LIGHT) then return alife_create_item("wpn_wotm_ak12_mono_kit", se_npc) end
+			if unlocked("will") and level >= (own and RANKS.veteran or RANKS.master) and rolls(RIFLE) then
+				return alife_create_item("wpn_wotm_ak12", se_npc)
+			end
+		end
+	end
+	create_item(se_npc, squad_name, comm, rank, visual, player_id, slot)
+end
+
+-- for a save whose ending came before this file, or before the settings were reset
+function on_game_start()
+	RegisterScriptCallback("on_game_load", function()
+		for _, ending in ipairs({ "will", "odds" }) do
+			if game_achievements.has_achievement("wotm_" .. ending) and not unlocked(ending) then unlock(ending) end
+		end
+	end)
+end
