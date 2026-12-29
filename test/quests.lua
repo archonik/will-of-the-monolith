@@ -4,11 +4,11 @@
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
 local psi_storm_started
-local info, story, faction, spawned, tasks = {}, true, "monolith", {}, {}
+local info, story, faction, spawned, tasks, at_once = {}, true, "monolith", {}, {}
 local env = setmetatable({
   IsStoryMode = function() return story end,
   get_actor_true_community = function() return faction end,
-  set_actor_true_community = function(new) faction = new end,
+  set_actor_true_community = function(new, now) faction, at_once = new, now end,
   give_info = function(i) info[i] = true end,
   vector = function() return {set = function(_, x, y, z) return x .. "," .. y .. "," .. z end} end,
   alife_create = function(sec, pos) table.insert(spawned, sec .. "@" .. pos) end,
@@ -439,15 +439,9 @@ for _, post in ipairs({"outside1", "outside2", "inside"}) do
 end
 assert(read("configs/scripts/wotm_raid_army.ltx"):find("\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "the soldiers come for the player")
 for wave = 1, 4 do for _, o in ipairs(soldiers(wave)) do assert(field(o.section, "custom_data") == "scripts\\wotm_raid_army.ltx", o.section .. " knows it") end end
-local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}
-squads.other, env.SIMBOARD.squads = other, {}
-for sec, s in pairs(squads) do s.scripted_target, env.SIMBOARD.squads[s.id] = nil, true end
-squads.wotm_raid_guards_inside.scripted_target = "7"
-callbacks.actor_on_interaction("anomalies", nil, "psi_storm_end"); assert(not events.wotm_keep_targets, "nothing clears them then")
-callbacks.actor_on_interaction("anomalies", nil, "emission_end")
-assert(events.wotm_keep_targets() == true, "once per emission")
-assert(not other.scripted_target and squads.wotm_raid_guards_inside.scripted_target == "7", "GAMMA's squads are left alone, and those with a target")
-squads.other, squads.wotm_raid_guards_inside.scripted_target = nil, tostring(squads.wotm_raid_guards_inside.id)
+for sec, s in pairs(squads) do s.scripted_target = nil; s.section_name = function() return sec end; callbacks.squad_on_update(s) end -- an emission ended
+local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}; callbacks.squad_on_update(other)
+assert(not other.scripted_target, "GAMMA's squads are left alone")
 for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
 for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"
@@ -624,7 +618,9 @@ open("wotm_lab_quest")
 local lab = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
 env.SIMBOARD.smarts_by_names.x162_st_snork = {id = "x16"}
+local walking
 local zone, gone = { -- what an earlier visit left behind: id, kind, level
+  [0] = {comm = "zombied", m_game_vertex_id = "l08u_brainlab"}, -- the player, in the worst case
   [3] = {monster = true, m_game_vertex_id = "l08u_brainlab"}, [4] = {comm = "zombied", group_id = 9, m_game_vertex_id = "l08u_brainlab"},
   [5] = {comm = "stalker", m_game_vertex_id = "l08u_brainlab"}, [6] = {monster = true, m_game_vertex_id = "yantar"}, [7] = {m_game_vertex_id = "l08u_brainlab"},
 }, {}
@@ -633,8 +629,6 @@ local squad_object, release = env.alife_object, env.alife_release
 env.alife_object = function(id) return zone[id] end
 env.alife_release = function(o) assert(not walking, "a release breaks the engine's walk"); if o.group_id then gone[o.id] = true end return o.group_id ~= nil end -- like GAMMA's
 local sim = env.alife
-zone[0] = {id = 0, comm = "zombied", m_game_vertex_id = "l08u_brainlab", community = function(o) return o.comm end} -- the player, in the worst case
-local walking
 env.alife = function() return {iterate_objects = function(_, f) walking = true; for _, o in pairs(zone) do f(o) end walking = false end, release = function(_, o, now) assert(now and not o.group_id, "a squad member leaves through his squad"); gone[o.id] = true end} end
 env.IsMonster = function(o) return o.monster end
 env.IsStalker = function(o) return o.comm ~= nil end
@@ -1036,6 +1030,7 @@ local hung_up; env.db.actor.stop_talk = function() talking, hung_up = false, tru
 talking = true -- they spoke to him again in the dark
 assert(events[1]() == true and hung_up and not squads.wotm_spy_squad and dismissed == 1 and not companions[spy.squad.id], "in the dark the spy goes")
 online.wotm_spy = nil
+callbacks.on_enemy_eval = nil -- as after loading a save
 goes_with_player(comes_online("wotm_impostor", 6))
 assert(field("wotm_impostor_squad", "faction") == "army" and field("wotm_impostor", "character_profile") == field("wotm_captain", "character_profile"), "and the captain is back, face, voice and all")
 assert(not squads.wotm_captain_squad, "no second captain")
@@ -1434,8 +1429,8 @@ info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_plans"), "nor for quest 1")
 local function join(new) -- however it happens, the game changes the faction with this
   events.wotm_check_faction = nil
-  env.set_actor_true_community(new, true)
-  assert(faction == new and events.wotm_check_faction() == true, "one look per change")
+  env.set_actor_true_community(new, "now")
+  assert(faction == new and at_once == "now" and events.wotm_check_faction() == true, "one look per change")
 end
 info = {}; join("stalker")
 assert(not info.wotm_left_monolith, "the quest line has not begun")

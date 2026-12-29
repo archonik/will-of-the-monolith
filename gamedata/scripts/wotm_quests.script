@@ -79,7 +79,7 @@ local function place_squads(marks, group, random)
 		local sec, lvid, gvid = m[1], m[5], m[6]
 		local here = level_of(gvid) == level_of(db.actor:game_vertex_id())
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
-		squad.scripted_target = tostring(squad.id) -- its own target, so it doesn't leave for a smart terrain; see keep_targets
+		squad.scripted_target = tostring(squad.id) -- its own target, so it doesn't leave for a smart terrain; see keep_target
 		local members = parse_names(ini_sys:r_string_ex(sec, "npc"))
 		for i = 1, random and math.random(#members) or #members do
 			local npc = members[i]
@@ -1249,17 +1249,10 @@ function psi_storm_manager.CPsiStormManager:start(manual)
 	self:skip_psi_storm()
 end
 
--- GAMMA's emission_guard_patch clears every numeric target when an emission ends. A moment later, because the order of
--- the two callbacks is not fixed
-local function keep_targets(_, _, name)
-	if name ~= "emission_end" then return end
-	CreateTimeEvent(0, "wotm_keep_targets", 0, function()
-		for id in pairs(SIMBOARD.squads) do
-			local squad = alife_object(id)
-			if squad and not squad.scripted_target and squad:section_name():find("^wotm_") then squad.scripted_target = tostring(id) end
-		end
-		return true
-	end)
+-- GAMMA clears targets in more than one place: emission_guard_patch after an emission, the clash manager when a clash it
+-- sent one of our mutant squads into ends. So this looks at every update, before the squad picks a smart terrain
+local function keep_target(squad)
+	if not squad.scripted_target and squad:section_name():find("^wotm_") then squad.scripted_target = tostring(squad.id) end
 end
 
 -- between quests no task is open to notice it. A second later: the change may come in the middle of a talk, and leaving can kill
@@ -1318,7 +1311,6 @@ function on_game_start()
 	xr_effects.wotm_job_failed = function() if not monolith_only() then job_goodwill(-25) end end
 	RegisterScriptCallback("actor_on_before_hit", player_hit)
 	RegisterScriptCallback("on_before_surge", no_surge)
-	RegisterScriptCallback("actor_on_interaction", keep_targets)
 	RegisterScriptCallback("on_try_respawn", no_mutants)
 	RegisterScriptCallback("npc_on_hit_callback", function(npc, _, _, who)
 		squad_hit(get_object_squad(npc), who and who:id())
@@ -1326,6 +1318,7 @@ function on_game_start()
 	RegisterScriptCallback("squad_on_npc_death", function(squad, _, killer) -- for a kill in one shot, when the guard may be out of his squad already
 		squad_hit(squad, killer and killer.id)
 	end)
+	RegisterScriptCallback("squad_on_update", keep_target)
 	RegisterScriptCallback("on_game_load", check_faction)
 	RegisterScriptCallback("actor_on_first_update", function() -- not earlier: while a save loads, all the player carries is taken once more
 		RegisterScriptCallback("actor_on_item_take", case_taken)
