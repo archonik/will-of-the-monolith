@@ -52,7 +52,7 @@
 		<text>The Regenerator</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_craft">
-		<text>A plan heals nobody. Read the assembly plans. In the Devices tab of a workshop, craft the Technical Part with Advanced Tools and the Artefact Part with the Artefacts Melter, then join them into the Regenerator Prototype with Advanced Tools. The Artefact Part needs a Battery, which the melter makes too. Charon has jobs that lead to the ingredients.</text>
+		<text>A plan heals nobody. Read the assembly plans. In the Devices tab of a workshop, craft the Technical Part with Advanced Tools and the Artefact Part with the Artefact Melter, then join them into the Regenerator Prototype with Advanced Tools. The Artefact Part needs a Battery, which the melter makes too. Charon has jobs that lead to the ingredients.</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_deliver">
 		<text>You have built it. It was never yours. Bring the Regenerator Prototype to the Vessel in the Palace of Culture and hand it over.</text>
@@ -127,7 +127,7 @@
 		<text>What does the Monolith need next?</text>
 	</string>
 	<string id="st_wotm_prophet_lab_1">
-		<text>This time you did not run. It was noticed. You have felt what the Regenerator does: it closes the flesh and hurts the mind. They who built it still recite the numbers that would correct it, but they no longer agree. The right ones are in Laboratory X-16. Ecologists hold them, and mercenaries guard the ecologists. Bring me the case. The way down is hard. Take this morphine. I would rather not send another after you.</text>
+		<text>This time you did not run. It was noticed. You have felt what the Regenerator does: it closes the flesh and hurts the mind. They who drew it still recite the numbers that would correct it, but they no longer agree. The right ones are in Laboratory X-16. Ecologists hold them, and mercenaries guard the ecologists. Bring me the case. The way down is hard. Take this morphine. I would rather not send another after you.</text>
 	</string>
 	<string id="st_wotm_prophet_lab_data_0">
 		<text>I have the case from X-16.</text>

@@ -15,8 +15,8 @@ without a reward. He stays there until the finale. He was the Prophet at first, 
 
 The player fled the battle for the Brain Scorcher and left their brothers there, and the quest line is the punishment:
 accepting quest 1, the Vessel's first, makes a pact with the Monolith, and the Zone marks them (info portion
-`wotm_marked`). Whoever leaves the Monolith with the mark dies within a second, and the pact is why deserting quest 2's raid kills. Charon takes the mark off
-after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeatable jobs are taken in GAMMA's
+`wotm_marked`). Whoever leaves the Monolith with the mark dies within a second, and the pact is why deserting quest 2's
+raid kills. Charon takes the mark off after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeatable jobs are taken in GAMMA's
 own words.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
@@ -218,7 +218,8 @@ leaving the Monolith kills nobody.
 Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
 because nobody should know that there are two endings. `tools/achievements.py` draws their pictures, the patch of the rifles in
 the same colours: blue on the Monolith's AK-12 and for "The Will of the Monolith", gold on the "Monolith's Light" and for "Against
-All Odds". Until then the rifles are the only hint.
+All Odds". Until then the rifles are the only hint at two endings; in quest 5 the Vessel and the PDA hint at the two ways
+to come to Kuznetsov, not at what follows from them.
 
 The finale was played to both endings on 2026-12-29.
 

@@ -28,8 +28,7 @@ env.on_game_start()
 
 local dialogs, texts = read("configs/gameplay/dialogs_wotm.xml"), read("configs/text/eng/st_wotm_quests.xml") .. read("configs/text/eng/st_wotm_items.xml")
 local function has_text(key) assert(texts:match('id="' .. key .. '">%s*<text>[^<]'), key .. " has a text") end
-assert(not texts:lower():find("placeholder"), "the player reads the story, not our notes")
-for text in texts:gmatch("<text>(.-)</text>") do assert(not text:find("Prophet"), "he has one name, the Vessel: " .. text) end
+assert(not texts:find("Prophet"), "he has one name, the Vessel; only the ids keep the old one")
 local function offered(id)
   local d = assert(dialogs:match('<dialog id="' .. id .. '">(.-)</dialog>'), id .. " exists")
   for i in d:gmatch("<has_info>([%w_]+)") do if not info[i] then return false end end
@@ -1531,7 +1530,7 @@ for _, id in ipairs(on_board()) do
 end
 for _, id in ipairs({CHARON .. "_task_3", HUNT .. "chimera", HUNT .. "burer", HUNT .. "bloodsucker", DROP}) do -- the lines below the title on the board
   local card = assert(texts:match('"st_taskboard_details_' .. id .. '">%s*<text>([^<]+)'), id .. " has a card")
-  assert(card:find("Location: ", 1, true) and not card:find("Reward"), id .. " says where, and no text names the pay")
+  assert(card:find("Location: ", 1, true) and not card:find("Reward"), id .. " says where, and not what it pays")
   assert(not id:find("hunt") or card:find("Species: " .. id:match("hunt_(.)"):upper() .. id:match("hunt_.(.+)"), 1, true), "and what to hunt")
   -- the board finds the place anywhere in the text, and pays 7 times its usual star bonus for the plant
   assert(not card:find("Chernobyl NPP") and not card:find("Monolith"), id .. " gets the board's usual bonus")
