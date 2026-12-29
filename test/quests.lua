@@ -1413,11 +1413,14 @@ assert(blocked(), "but for everybody else")
 -- The Prophet's repeatable jobs: without them a player could be stuck, because nobody knows where the mutants are
 local running, forced, stash_at, stash, roll = {}, {}, 4711, nil, 1
 env.task_manager.get_task_manager = function() return {task_info = running,
-  give_task = function(_, id, giver) -- like the game: on_init runs whoever gives the task
+  give_task = function(_, id, giver) -- like the game: on_init runs whoever gives the task, after the task has read its marker and text
     assert(giver == "wotm_prophet" and not running[id], id)
     local effect, p = task:match("%[" .. id .. "%][^%[]-\non_init = %%=(wotm_[%w_]+)%(?([%w_]*)%)?%%\n")
     assert(effect, id .. " is prepared")
-    env.xr_effects[effect](nil, nil, {p}); running[id] = {stage = 0}
+    running[id] = {stage = 0, current_target = "the last job's", current_descr = "the last job's"}
+    env.xr_effects[effect](nil, nil, {p})
+    assert(running[id].current_target == env.task_functor[id:find("hunt") and "wotm_hunt_target" or "wotm_dead_drop_target"](id), "the first marker is this job's")
+    assert(running[id].current_descr == "st_" .. id .. "_go", "and so is the first text")
   end,
   set_task_completed = function(_, id) forced[id] = true; running[id].forced_status = "complete" end} end
 env.treasure_manager = {get_random_stash = function(no_spot, _, near, box) assert(not no_spot and near and box, "a marked box nearby"); return stash_at end,
@@ -1483,6 +1486,10 @@ local function hours(id, n)
   assert(goodwill.monolith == -25 and goodwill.greh == -25, "a cancelled job costs what GAMMA's own do")
   info.wotm_finale_orders = true; failed(); info.wotm_finale_orders = nil
   assert(goodwill.monolith == -25, "but not when the Prophet leaves: that is not the player's fault")
+  local factor = env.game_difficulties.get_eco_factor
+  env.game_difficulties.get_eco_factor = function() return 1.15 end
+  goodwill.monolith = 0; failed(); assert(goodwill.monolith == -28, "GAMMA rounds a loss towards zero")
+  env.game_difficulties.get_eco_factor = factor
   return paid
 end
 for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"bloodsucker", "pripyat"}}) do

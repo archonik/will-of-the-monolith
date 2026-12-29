@@ -896,7 +896,7 @@ local function job_over()
 end
 
 local function job_goodwill(n) -- as much as GAMMA's own small jobs
-	thanks(math.floor(n * game_difficulties.get_eco_factor("goodwill")))
+	thanks((math.modf(n * game_difficulties.get_eco_factor("goodwill")))) -- rounded towards zero, like theirs
 end
 
 local function job(task_id)
@@ -905,14 +905,6 @@ end
 
 local function give_job(task_id)
 	task_manager.get_task_manager():give_task(task_id, get_story_object_id("wotm_prophet"))
-end
-
--- on_init of the jobs, because they can also be accepted on GAMMA's task board in the PDA
-local function start_hunt(_, _, p)
-	local task_id = p[1]
-	remove_squads({ HUNTS[task_id].marks[1] }) -- left from a hunt the player cancelled
-	disable_info(task_id .. "_placed")
-	disable_info(task_id .. "_dead")
 end
 
 local function hunt_step(tsk, task_id)
@@ -939,6 +931,21 @@ local function hunt_target(task_id)
 	return get_story_object_id(hunt.marks[1][1]) or prophet_id() -- both are dead
 end
 
+-- on_init prepares the jobs, because they can also be accepted on GAMMA's task board in the PDA. The task has read its marker
+-- and its text before that
+local function begin_job(task_id, target)
+	job(task_id).current_target = target
+	job(task_id).current_descr = "st_" .. task_id .. "_go"
+end
+
+local function prepare_hunt(_, _, p)
+	local task_id = p[1]
+	remove_squads({ HUNTS[task_id].marks[1] }) -- left from a hunt the player cancelled
+	disable_info(task_id .. "_placed")
+	disable_info(task_id .. "_dead")
+	begin_job(task_id, hunt_target(task_id))
+end
+
 local function free_stash()
 	return treasure_manager.get_random_stash(nil, nil, true, true)
 end
@@ -949,6 +956,7 @@ local function fill_dead_drop()
 	for _ = 1, bonus[2] do content[#content + 1] = bonus[1] end
 	treasure_manager.set_random_stash(nil, nil, content, id)
 	save_var(db.actor, "wotm_dead_drop_stash", id)
+	begin_job(DEAD_DROP, id)
 end
 
 local function has_documents()
@@ -1304,7 +1312,7 @@ function on_game_start()
 	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
-	xr_effects.wotm_start_hunt = start_hunt
+	xr_effects.wotm_prepare_hunt = prepare_hunt
 	xr_effects.wotm_fill_dead_drop = fill_dead_drop
 	xr_effects.wotm_job_goodwill = function() job_goodwill(50) end
 	xr_effects.wotm_job_failed = function() if not job_over() then job_goodwill(-25) end end

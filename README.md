@@ -232,9 +232,11 @@ The player reports to him after each, once both mutants are dead, also when othe
 takes one finished job per talk. The mutants appear when the player
 comes to their level, and drop their parts at GAMMA's chances. Next to the documents lies a fifth of one ingredient of the
 Technical Part, picked at random: 2 capacitors, 1 copper wire, 5 scrap or 1 battery unit. The pay is random within the range,
-times GAMMA's economy setting; each job also brings 50 goodwill with the Monolith and Sin, as GAMMA's own small jobs do for
-their faction, and counts towards GAMMA's yellow stash. A failed or cancelled one costs 25 with both. The jobs can be accepted
-in the Prophet's dialogue, or near him on GAMMA's task board in the PDA, among the other tasks. The dead drop is only offered
+times GAMMA's economy setting. Each job also brings 50 goodwill with the Monolith and Sin, as GAMMA's own small jobs do for
+their faction, and counts towards GAMMA's yellow stash. A failed or cancelled one costs 25 with both, but not when the Prophet
+leaves or the player leaves the Monolith. GAMMA's economy setting scales both numbers too. The jobs can be accepted in the
+Prophet's dialogue, or within the board's range of him on GAMMA's task board in the PDA, which adds its usual star bonus to
+the pay. The dead drop is only offered
 while a stash on this or a nearby level is free. A cancelled job has to wait as long as a finished one; its mutants stay until the hunt is taken again, its stash stays
 filled, and documents from there don't count for the next dead drop.
 
