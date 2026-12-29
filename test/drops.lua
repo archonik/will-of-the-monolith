@@ -2,16 +2,24 @@
 -- Who carries the rewards of the two endings. The achievements' texts promise them, and before an ending nobody may see one:
 -- it would tell that there is something to earn.
 local settings, earned, player, saves, callbacks, given, roll = {}, {}, "stalker", 0, {}, {}, 1
+local actor = {}
 local function load_script() -- a new game: the script starts anew, the settings stay
   local env
   env = setmetatable({
     axr_main = {config = {
-      r_value = function(_, sec, key, typ) assert(sec == "wotm" and typ == 1); return settings[key] end,
+      r_value = function(_, sec, key, typ)
+        if sec == "character_creation" then -- the faction menu's choice, emptied once the player is there
+          assert(key == "new_game_faction" and typ == 3)
+          return not actor and player or nil
+        end
+        assert(sec == "wotm" and typ == 1)
+        return settings[key]
+      end,
       w_value = function(_, sec, key, value) assert(sec == "wotm"); settings[key] = value end,
       save = function() saves = saves + 1 end,
     }},
     game_achievements = {has_achievement = function(id) return earned[id] or false end},
-    get_actor_true_community = function() return player end,
+    get_actor_true_community = function() assert(actor, "the game crashes here without a player"); return player end,
     alife_create_item = function(sec, npc) given[#given + 1] = sec; return npc end,
     xrs_rnd_npc_loadout = {create_item_on_npc = function(_, squad, comm, rank, visual, id, slot)
       assert(squad == "squad" and comm and rank and visual == "visual" and id == 7, "GAMMA gets all it needs")
@@ -26,6 +34,7 @@ local function load_script() -- a new game: the script starts anew, the settings
   return env
 end
 local env = load_script()
+env.db = {actor = actor}
 local function spawn(rank, sec) -- as xrs_rnd_npc_loadout.on_creation
   given = {}
   for _, slot in ipairs({"primary", "secondary", "extra"}) do
@@ -37,7 +46,11 @@ local GAMMA = "GAMMA's primary, GAMMA's secondary, GAMMA's extra"
 local RIFLE = "wpn_wotm_ak12, GAMMA's secondary, GAMMA's extra"
 local LIGHT = "wpn_wotm_ak12_mono_kit, GAMMA's secondary, mono_kit, GAMMA's extra" -- one main gun, and nobody loses his grenades
 local LADDER = {"novice", "trainee", "experienced", "professional", "veteran", "expert", "master", "legend"}
-local function ladder(who, expected)
+local ladder
+function ladder(who, expected, new_game)
+  if new_game == nil then ladder(who, expected, true) end -- both the first soldiers, placed before there is a player, and later ones
+  actor = not new_game and {} or nil
+  env.db = {actor = actor}
   player = who
   local want = GAMMA
   for _, rank in ipairs(LADDER) do

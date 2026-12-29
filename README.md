@@ -327,8 +327,9 @@ playthrough. A soldier fights with his rifle and drops it like any gun in GAMMA,
 | "Against All Odds" | "Monolith's Light" | 5% | legend | master |
 | "Against All Odds" | the Tactical Kit, in the pockets | 5% | legend | master |
 
-Only GAMMA's ordinary soldiers (`sim_default_monolith_0` to `_4`) carry them, no snipers, traders or men of the quests. The unlock is kept in GAMMA's settings (`axr_options.ltx`, section `wotm`), so a new install loses it; a save
-with the ending brings it back. `wotm_drops.script` holds the chances, to be tuned in game. Not yet played.
+Only GAMMA's ordinary soldiers (`sim_default_monolith_0` to `_4`) carry them, no snipers, traders or men of this mod's quests. The
+unlock is kept in GAMMA's settings (`axr_options.ltx`, section `wotm`), so a new install loses it; a save with the ending brings
+it back. `wotm_drops.script` holds the chances, to be tuned in game. Not yet played.
 
 ## The older AK-12 and "Monolith's Light"
 
