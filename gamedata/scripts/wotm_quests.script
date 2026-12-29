@@ -976,20 +976,20 @@ end
 -- soldiers wait at their marks, see wotm_finale.ltx; the captain with the last of them is the spy from quest 5
 local DARK_VALLEY, DARKSCAPE = "l04_darkvalley", "k01_darkscape"
 local X18 = { -- a backdrop: the army storms the entrance, nobody has to win
-	{ "wotm_x18_brothers1", 118.7937, 0.1652, -255.3408, 298980, 1479 },
-	{ "wotm_x18_brothers2", 104.4830, 0.1535, -255.4825, 283609, 1431 },
-	{ "wotm_x18_army1", 123.1406, -2.8384, -260.8054, 303336, 1623 },
-	{ "wotm_x18_army2", 126.4454, -2.8384, -271.9975, 306865, 1624 },
-	{ "wotm_x18_army3", 100.8151, 0.1535, -267.5989, 279903, 1609 },
+	{ "wotm_x18_brothers1", 80.6441, 1.4797, -237.7265, 256974, 1430 },
+	{ "wotm_x18_brothers2", 80.9425, 0.1571, -257.7698, 257864, 1564 },
+	{ "wotm_x18_brothers3", 77.8552, -2.8982, -291.2645, 253248, 1465 },
+	{ "wotm_x18_army1", 119.5932, 0.1886, -269.3651, 299630, 1479 },
+	{ "wotm_x18_army2", 121.7085, 0.1522, -244.1370, 301827, 1479 },
 }
 local ENCOUNTERS = {
 	{ name = "wotm_finale_exit", level = DARK_VALLEY, marks = {
-		{ "wotm_finale_exit_1", -45.5110, 0.4357, -510.2578, 118859, 1473 },
-		{ "wotm_finale_exit_2", -41.4841, 0.4348, -553.2035, 123709, 1557 },
+		{ "wotm_finale_exit_1", -45.5215, 0.4343, -517.3527, 118849, 1473 },
+		{ "wotm_finale_exit_2", -53.2000, 0.4446, -517.3000, 110040, 1473 },
 	} },
 	{ name = "wotm_finale_road1", level = DARKSCAPE, marks = {
-		{ "wotm_finale_road1_1", -182.2832, -0.0110, 549.9847, 181162, 1395 },
-		{ "wotm_finale_road1_2", -200.7031, 1.4497, 570.1451, 162372, 1374 },
+		{ "wotm_finale_road1_1", -289.2574, 0.3044, 553.1752, 99901, 1086 },
+		{ "wotm_finale_road1_2", -284.9000, 0.4167, 559.3000, 101905, 1086 },
 	} },
 	{ name = "wotm_finale_road2", level = DARKSCAPE, marks = {
 		{ "wotm_finale_road2_1", 206.0496, -0.8214, 574.6061, 616317, 1309 },
@@ -1077,7 +1077,7 @@ end
 
 local function start_battle()
 	place_squads(X18, 20)
-	for n = 3, #X18 do -- the army storms the brothers' position
+	for n = 4, #X18 do -- the army storms the brothers' position
 		get_story_se_object(X18[n][1]).scripted_target = tostring(get_story_se_object(X18[1][1]).id)
 	end
 	give_info("wotm_x18_placed")
