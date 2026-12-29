@@ -69,13 +69,11 @@ assert(done and not info[done], "still open before the meeting")
 talk("wotm_prophet_meet")
 assert(info[done], "the meeting completes the quest")
 assert(not offered("wotm_prophet_meet"), "he introduces himself once")
--- the player hears the order first, and nothing starts before they have said yes to it
+-- nothing starts before the player has said yes to it
 local accepted = 0
-for d in dialogs:gmatch("<dialog id=.-</dialog>") do
-  for phrase in d:gmatch("<phrase id=.-</phrase>") do
-    if phrase:find("wotm_quests.start_", 1, true) or phrase:find("wotm_quests.call_prophet", 1, true) or phrase:find("wotm_quests.finish_plans", 1, true) or phrase:find("<give_info>wotm_prophet_met<", 1, true) then
-      assert(phrase:find("<text>st_wotm_accept<", 1, true), "every quest is accepted with For the Monolith!"); accepted = accepted + 1
-    end
+for phrase in dialogs:gmatch("<phrase id=.-</phrase>") do
+  if phrase:find("wotm_quests.start_", 1, true) or phrase:find("wotm_quests.call_prophet", 1, true) or phrase:find("wotm_quests.finish_plans", 1, true) or phrase:find("<give_info>wotm_prophet_met<", 1, true) then
+    assert(phrase:find("<text>st_wotm_accept<", 1, true), "every quest is accepted with For the Monolith!"); accepted = accepted + 1
   end
 end
 assert(accepted == 8 and texts:find("<text>For the Monolith!<", 1, true), "all eight")
@@ -1103,7 +1101,7 @@ info, faction = {}, "stalker"
 assert(watch() == false and not info.wotm_left_monolith, "the quest line has not begun")
 info, faction = {wotm_prophet_called = true, wotm_prophet_met = true}, "monolith"
 assert(watch() == false and offered("wotm_prophet_plans"), "a Monolith between two quests goes on")
-faction = "stalker"
+faction, health = "stalker", nil
 watch()
 faction = "monolith"
 assert(not offered("wotm_prophet_plans") and health == 0, "leaving between two quests counts too")

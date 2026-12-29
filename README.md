@@ -10,8 +10,8 @@ supported yet either.
 ## Quest 0: Seek the Prophet
 
 Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
-quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
-without a reward. He stays there for the later quests.
+quest. It places the Prophet one floor above him, at the fire, and gives the task. Accepting the Prophet's pact ends
+it, without a reward. He stays there for the later quests.
 
 The player failed their last mission, and this is their chance to redeem themselves: they make a pact with the Monolith.
 From then on whoever leaves the Monolith dies within a second, and it is why deserting quest 2's raid kills. A player
@@ -39,7 +39,7 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
 switches the recipes off and takes what is left of the plans and parts.
 
-Once Charon has called for the Prophet, leaving the Monolith, which kills after quest 0, fails the open quest and ends the quest line for good, also
+Once Charon has called for the Prophet, leaving the Monolith fails the open quest and ends the quest line for good, also
 between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
 otherwise delete them after some hours.
 
@@ -47,7 +47,7 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
 otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith, and
+Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith and dying for it, "For the Monolith!", and
 finding a dropped plan again after some hours.
 
 ## Quest 2: The Raid
