@@ -204,14 +204,14 @@ The hunts' spots are the middle of GAMMA's smart terrains until better ones are 
 
 ## Regenerator recipes
 
-In the workshop's Devices tab, with Advanced Tools, once the plans are read and only while the quest is active (info
-portion `wotm_regenerator_active`):
+In the workshop's Devices tab, once the plans are read and only while the quest is active (info portion
+`wotm_regenerator_active`):
 
-| Plans read | Recipe | Ingredients |
-|---|---|---|
-| `wotm_plans_technical` | Technical Part | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
-| `wotm_plans_artifact` | Artifact Part | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
-| `wotm_plans_assembly` | Regenerator Prototype | both parts |
+| Plans read | Recipe | Tool | Ingredients |
+|---|---|---|---|
+| `wotm_plans_technical` | Technical Part | Advanced Tools | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
+| `wotm_plans_artifact` | Artifact Part | Artefacts Melter | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
+| `wotm_plans_assembly` | Regenerator Prototype | Advanced Tools | both parts |
 
 The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
 recipe parchment with their recipes.
@@ -310,7 +310,7 @@ The ingredients and the tools:
 
 ```lua
 function wotm_give(s, n) for i = 1, n or 1 do alife_create_item(s, db.actor) end end
-wotm_give("itm_advancedkit") wotm_give("batteries_exo", 2) wotm_give("prt_i_scrap", 25)
+wotm_give("itm_advancedkit") wotm_give("itm_artefactskit") wotm_give("batteries_exo", 2) wotm_give("prt_i_scrap", 25)
 wotm_give("prt_i_capacitors", 10) wotm_give("prt_i_copper", 5) wotm_give("af_dummy_battery")
 wotm_give("mutant_part_heart_bloodsucker", 5) wotm_give("mutant_part_heart_chimera", 2)
 wotm_give("mutant_part_brain_burer", 3)

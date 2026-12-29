@@ -5,12 +5,12 @@
 local TAB = 1
 local ACTIVE = "wotm_regenerator_active"
 
--- craft = tool (2 = Advanced Tools), recipe (recipe_advanced_0 = always known), item, amount, ...
+-- craft = tool (2 = Advanced Tools, 6 = Artefacts Melter), recipe (recipe_advanced_0 = always known), item, amount, ...
 local RECIPES = {
 	{ sec = "wotm_regenerator_technical", plans = "wotm_plans_technical",
 	  craft = { 2, "recipe_advanced_0", "prt_i_capacitors", 10, "prt_i_copper", 5, "prt_i_scrap", 25, "batteries_exo", 2 } },
 	{ sec = "wotm_regenerator_artifact", plans = "wotm_plans_artifact",
-	  craft = { 2, "recipe_advanced_0", "af_dummy_battery", 1, "mutant_part_heart_bloodsucker", 5, "mutant_part_heart_chimera", 2, "mutant_part_brain_burer", 3 } },
+	  craft = { 6, "recipe_advanced_0", "af_dummy_battery", 1, "mutant_part_heart_bloodsucker", 5, "mutant_part_heart_chimera", 2, "mutant_part_brain_burer", 3 } },
 	{ sec = "wotm_regenerator", plans = "wotm_plans_assembly",
 	  craft = { 2, "recipe_advanced_0", "wotm_regenerator_technical", 1, "wotm_regenerator_artifact", 1 } },
 }

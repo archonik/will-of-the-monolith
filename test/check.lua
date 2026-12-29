@@ -84,7 +84,7 @@ for _, r in ipairs(ui.recipes[1]) do
     local s = {}
     for i, c in ipairs(r) do s[i] = c[1] .. " " .. c[2] end
     assert(table.concat(s, " ") == want[r.sec], r.sec .. " ingredients")
-    assert(r.tool == 2, r.sec .. " needs Advanced Tools")
+    assert(r.tool == (r.sec == ART and 6 or 2), r.sec .. ": an artifact is fused in the melter, the rest needs Advanced Tools")
     assert(r.rsp == "recipe_advanced_0", r.sec .. " needs no recipe book")
   end
 end
