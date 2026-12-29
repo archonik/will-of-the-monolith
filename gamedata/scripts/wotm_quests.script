@@ -12,7 +12,7 @@ end
 
 local function left_monolith() -- for good; a disguise is not leaving
 	if get_actor_true_community() == "monolith" then return false end
-	-- the mark of the pact, from the Prophet's first quest on. Quest 7 has to take it off with disable_info
+	-- the mark of the pact, from the Prophet's first quest until the report to Charon after the finale
 	if has_alife_info("wotm_marked") and not has_alife_info("wotm_left_monolith") then
 		if db.actor:is_talking() then db.actor:stop_talk() end
 		actor_menu.set_msg(1, game.translate_string("st_wotm_pact_broken"), 10)
@@ -518,9 +518,14 @@ end
 
 local hit_at = {} -- when each squad was last hit
 local captain_hit -- when the player last hit the captain or his escort
+local function encounter_of(squad) -- wotm_finale_road1_2 belongs to wotm_finale_road1
+	return squad and squad:section_name():match("^(wotm_finale_%w+)_%d$")
+end
+
 local function squad_hit(squad, by)
 	if not squad then return end
 	hit_at[squad:section_name()] = time_global()
+	if encounter_of(squad) then give_info(encounter_of(squad) .. "_alarm") end
 	if by == db.actor:id() and squad:section_name():find("^wotm_captain_") then captain_hit = time_global() end
 	if by == db.actor:id() and squad:section_name():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
@@ -590,16 +595,20 @@ local function player_hit(hit)
 	if hit.draftsman and hit.draftsman:section():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
 
-local function count_alive(marks)
-	local alive = 0
+local function each_alive(marks, f)
 	for _, m in ipairs(marks) do
 		local squad = get_story_se_object(m[1])
 		if squad then
 			for k in squad:squad_members() do
-				if k.object and k.object:alive() then alive = alive + 1 end
+				if k.object and k.object:alive() then f(k.object) end
 			end
 		end
 	end
+end
+
+local function count_alive(marks)
+	local alive = 0
+	each_alive(marks, function() alive = alive + 1 end)
 	return alive
 end
 
@@ -683,28 +692,30 @@ end
 
 -- Quest 5. The spy comes with the player as a companion, who can go down but never dies. A voice can't be changed on a
 -- living NPC, so once the captain is dead and the player tells him to, another one takes his place
-local SPIES = { wotm_spy = true, wotm_impostor = true }
+local UNDYING = { wotm_spy = true, wotm_impostor = true, wotm_prophet_escort = true }
 local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
 local ROAD_START = { 384.3463, -1.5018, -359.2368, 839571, 1115 } -- pt1 in wotm_captain.ltx, far from both ways into Darkscape
 local SPY_NEAR = 10
 
-local function place_by(npc, sec)
+local function place_by(npc, sec, group)
 	local p = npc:position()
-	place_squads({ { sec, p.x, p.y, p.z, npc:level_vertex_id(), npc:game_vertex_id() } })
+	place_squads({ { sec, p.x, p.y, p.z, npc:level_vertex_id(), npc:game_vertex_id() } }, group)
 end
 
-local function remove_spy(sec)
+local function remove_companion(sec)
 	local squad = get_story_se_object(sec .. "_squad")
 	if not squad then return end
 	axr_companions.dismiss_special_squad(squad) -- or the companion menu keeps a squad that is gone
 	squad:remove_squad()
 end
 
-local function spy_step()
-	local npc = get_story_object("wotm_spy") or get_story_object("wotm_impostor")
+local function befriend(npc) -- a disguise makes the player an enemy of the Monolith, taking it off one of the army; these know better
+	if npc and npc:relation(db.actor) ~= game_object.friend then npc:force_set_goodwill(1000, db.actor) end
+end
+
+local function join_player(npc)
 	if not npc then return end
-	-- a disguise makes the player an enemy of the Monolith, the spy knows better
-	if npc:relation(db.actor) ~= game_object.friend then npc:force_set_goodwill(1000, db.actor) end
+	befriend(npc)
 	local id, name = npc:id(), npc:name()
 	if se_load_var(id, name, "companion") then return end
 	local squad = get_object_squad(npc)
@@ -715,21 +726,30 @@ local function spy_step()
 	axr_companions.setup_companion_logic(npc, db.storage[id], false, true)
 end
 
+local function with_player(npc)
+	return UNDYING[npc:section()] or npc:section() == "wotm_brother"
+end
+
 -- GAMMA lays companions down at 30% health, heals them by 10% every 10 seconds and lets them up above 20%: 10 to 20 seconds on the ground
-local function spy_hit(npc, power)
+local function undying_hit(npc, power)
 	if npc.health <= 0.3 then return end
 	local health = npc.health - power * 0.1
 	npc:set_health_ex(health > 0.3 and health or 0.05)
 end
 
-local function spy_friend(npc, enemy, flags)
-	if SPIES[npc:section()] and enemy:id() == db.actor:id() then flags.override, flags.result = true, false end
+local function captain_untouched(npc, enemy) -- in the finale he only pretends to fight, and nobody of either side goes for him
+	return has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_report")
+		and (npc:section() == "wotm_impostor" or enemy:section() == "wotm_impostor")
+end
+
+local function no_enemy(npc, enemy, flags)
+	if with_player(npc) and enemy:id() == db.actor:id() or captain_untouched(npc, enemy) then flags.override, flags.result = true, false end
 end
 
 -- a wounded Monolith drops a grenade when somebody from an enemy faction comes near, also a disguised player
 local wounded = xr_wounded.action_wounded.execute
 function xr_wounded.action_wounded:execute()
-	if SPIES[self.object:section()] then self.suicide = true end -- as if he had done so already
+	if with_player(self.object) then self.suicide = true end -- as if he had done so already
 	return wounded(self)
 end
 
@@ -751,22 +771,22 @@ local function become_captain()
 	local npc = get_story_object("wotm_spy")
 	if not npc then return end
 	place_by(npc, "wotm_impostor_squad")
-	remove_spy("wotm_spy")
+	remove_companion("wotm_spy")
 end
 
 local function captain_step()
 	if monolith_only() then
-		for sec in pairs(SPIES) do remove_spy(sec) end
+		for sec in pairs(UNDYING) do remove_companion(sec) end
 		remove_squads({ { "wotm_captain_squad" } })
 		return "fail"
 	end
 	if has_alife_info("wotm_captain_planted") then
 		if get_story_se_object("wotm_impostor_squad") and not db.actor:is_talking() then
-			while_dark(function() remove_spy("wotm_impostor") end)
+			while_dark(function() remove_companion("wotm_impostor") end)
 		end
 		return
 	end
-	spy_step()
+	join_player(get_story_object("wotm_spy") or get_story_object("wotm_impostor"))
 	if has_alife_info("wotm_captain_taken") then
 		if get_story_object("wotm_spy") and not db.actor:is_talking() then while_dark(become_captain) end
 		return
@@ -789,15 +809,21 @@ local function captain_target()
 end
 
 local function needs_kuznetsov()
-	return has_alife_info("wotm_captain_given") and not has_alife_info("wotm_captain_planted") and not has_alife_info("wotm_left_monolith")
+	if has_alife_info("wotm_left_monolith") then return false end
+	return has_alife_info("wotm_captain_given") and not has_alife_info("wotm_captain_planted")
+		or has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_reported") and not has_alife_info("wotm_captain_guide")
+end
+
+local function release_npc(se_obj) -- alife_release does nothing for anybody without a squad, and the dead have none
+	story_objects.unregister(se_obj.id)
+	safe_release_manager.release(se_obj)
 end
 
 local function bring_kuznetsov() -- the player may have killed him long ago, and the game never brings him back
 	local old = get_story_se_object(KUZNETSOV)
 	if old and old:alive() then return end
 	if old then -- his body would take the story_id back when a save is loaded
-		story_objects.unregister(old.id)
-		alife_release(old)
+		release_npc(old)
 	end
 	SIMBOARD:create_squad(SIMBOARD.smarts_by_names.agr_smart_terrain_1_6_near_2, KUZNETSOV .. "_squad")
 end
@@ -815,12 +841,16 @@ local function captain_beside()
 	return captain ~= nil and captain:position():distance_to(db.actor:position()) < SPY_NEAR
 end
 
+local function in_uniform()
+	return character_community(db.actor) == "actor_army"
+end
+
 function captain_with_soldier()
-	return captain_beside() and character_community(db.actor) == "actor_army"
+	return captain_beside() and in_uniform()
 end
 
 function captain_with_guide()
-	return captain_beside() and character_community(db.actor) ~= "actor_army"
+	return captain_beside() and not in_uniform()
 end
 
 function finish_captain()
@@ -862,6 +892,14 @@ local BONUS = { -- a fifth of what the Technical Part needs, one kind at random
 }
 for _, hunt in pairs(HUNTS) do add_mutant_marks(hunt.marks) end
 
+local function prophet_id() -- in the finale he comes along
+	return get_story_object_id("wotm_prophet") or get_story_object_id("wotm_prophet_escort")
+end
+
+local function job_over()
+	return monolith_only() or has_alife_info("wotm_finale_orders")
+end
+
 local function job(task_id)
 	return task_manager.get_task_manager().task_info[task_id]
 end
@@ -878,7 +916,7 @@ local function start_hunt(task_id)
 end
 
 local function hunt_step(tsk, task_id)
-	if monolith_only() then return "fail" end
+	if job_over() then return "fail" end
 	local hunt = HUNTS[task_id]
 	if has_alife_info(task_id .. "_dead") then
 		tsk.stage = 1
@@ -900,7 +938,7 @@ end
 local function hunt_target(task_id)
 	local hunt = HUNTS[task_id]
 	if not has_alife_info(task_id .. "_placed") then return SIMBOARD.smarts_by_names[hunt.smart].id end
-	return get_story_object_id(hunt.marks[1][1]) or get_story_object_id("wotm_prophet") -- both are dead
+	return get_story_object_id(hunt.marks[1][1]) or prophet_id() -- both are dead
 end
 
 function start_dead_drop()
@@ -920,12 +958,12 @@ local function has_documents()
 end
 
 local function dead_drop_step(tsk)
-	if monolith_only() then return "fail" end
+	if job_over() then return "fail" end
 	tsk.stage = has_documents() and 1 or 0
 end
 
 local function dead_drop_target()
-	if has_documents() then return get_story_object_id("wotm_prophet") end
+	if has_documents() then return prophet_id() end
 	return load_var(db.actor, "wotm_dead_drop_stash")
 end
 
@@ -958,6 +996,222 @@ function finish_jobs()
 	for _, id in ipairs(finished_jobs()) do task_manager.get_task_manager():set_task_completed(id) end
 end
 
+-- The finale. The Prophet and four legends come along as companions, through Dark Valley and down the road of Darkscape. The
+-- soldiers wait at their marks, see wotm_finale.ltx; the captain with the last of them is the spy from quest 5
+local DARK_VALLEY, DARKSCAPE = "l04_darkvalley", "k01_darkscape"
+-- X-18, a backdrop: the army storms the entrance, nobody has to win
+local X18_BROTHERS = {
+	{ "wotm_x18_brothers1", 80.6441, 1.4797, -237.7265, 256974, 1430 },
+	{ "wotm_x18_brothers2", 80.9425, 0.1571, -257.7698, 257864, 1564 },
+	{ "wotm_x18_brothers3", 77.8552, -2.8982, -291.2645, 253248, 1465 },
+}
+local X18_ARMY = {
+	{ "wotm_x18_army1", 119.5932, 0.1886, -269.3651, 299630, 1479 },
+	{ "wotm_x18_army2", 121.7085, 0.1522, -244.1370, 301827, 1479 },
+}
+local SOLDIERS = {
+	[DARK_VALLEY] = {
+		{ "wotm_finale_exit_1", -45.5215, 0.4343, -517.3527, 118849, 1473 },
+		{ "wotm_finale_exit_2", -53.2000, 0.4446, -517.3000, 110040, 1473 },
+	},
+	[DARKSCAPE] = {
+		{ "wotm_finale_road1_1", -247.0577, 0.4382, 554.6118, 124165, 1373 },
+		{ "wotm_finale_road1_2", -252.7000, 0.0899, 548.8000, 120621, 1373 },
+		{ "wotm_finale_road2_1", -27.4680, -4.9360, 550.3790, 340088, 1091 },
+		{ "wotm_finale_road2_2", -28.0000, -4.2295, 557.9000, 339288, 1091 },
+		{ "wotm_finale_road3_1", 233.9189, 0.9186, 569.0785, 650157, 1095 },
+		{ "wotm_finale_road3_2", 227.5000, 0.7399, 573.3000, 642944, 1095 },
+		{ "wotm_finale_road4_1", 401.6675, -0.6927, 381.5742, 869905, 1100 },
+		{ "wotm_finale_road4_2", 394.1000, -2.4105, 382.9000, 856681, 1100 },
+		{ "wotm_finale_road5_1", 507.0362, -1.3686, 110.4174, 1006702, 1104 },
+		{ "wotm_finale_road5_2", 500.5000, -1.4299, 105.7000, 1002772, 1104 },
+		{ "wotm_finale_cross1_1", 376.7082, -1.5934, -412.2938, 827129, 1116 },
+		{ "wotm_finale_cross1_2", 348.2512, -3.1112, -456.4532, 784697, 1120 },
+		{ "wotm_finale_cross1_3", 400.2422, -1.5741, -408.7597, 866582, 1116 },
+		{ "wotm_finale_cross1_4", 393.8895, -1.8881, -448.0925, 855824, 1117 },
+	},
+}
+local CROSSING = { unpack(SOLDIERS[DARKSCAPE], 11) }
+local SECOND_WAVE = {
+	{ "wotm_finale_cross2_1", 436.3975, -1.8192, -370.1215, 927738, 1404 },
+	{ "wotm_finale_cross2_2", 435.5654, -1.8447, -356.1783, 927757, 1404 },
+	{ "wotm_finale_cross2_3", 301.2918, -0.0659, -551.0344, 727864, 1120 },
+	{ "wotm_finale_cross2_4", 269.3781, 2.2091, -562.3691, 691241, 1121 },
+}
+local CAPTAIN = { "wotm_impostor_squad", 404.4614, -1.6704, -454.2824, 873880, 1117 }
+local ALERT_RADIUS = 100
+local PALACE = { -3.59, -3.50, 189.80, 98087, 3069 } -- where a new Monolith game starts, near Charon
+local second_wave_at
+
+for _, sec in ipairs({ "wotm_finale_veteran", "wotm_finale_master", "wotm_finale_legend", "wotm_brother", "wotm_impostor" }) do
+	surge_manager_ignore_npc.ignore_npc[sec] = true
+end
+
+local function brothers_join()
+	local squad = get_story_se_object("wotm_brothers_squad")
+	if not squad then return end
+	for k in squad:squad_members() do join_player(level.object_by_id(k.id)) end
+end
+
+local function finale_attacks(_, npc)
+	local name = encounter_of(get_object_squad(npc)) -- none once he is dead
+	return name ~= nil and has_alife_info(name .. "_alarm")
+end
+
+local function place_soldiers()
+	local marks, placed = SOLDIERS[level.name()], "wotm_finale_" .. level.name()
+	if not has_alife_info(placed) then
+		place_squads(marks, 4) -- 2 and 3 are the Prophet and his brothers; one engine group would share its enemies
+		if level.name() == DARKSCAPE then
+			place_squads({ CAPTAIN }, 18)
+		else
+			place_squads(X18_BROTHERS, 20)
+			place_squads(X18_ARMY, 20 + #X18_BROTHERS)
+			for _, m in ipairs(X18_ARMY) do
+				get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
+			end
+		end
+		give_info(placed)
+	end
+	for _, m in ipairs(marks) do
+		local squad = get_story_se_object(m[1])
+		if squad then
+			sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
+			if db.actor:position():distance_to(vector():set(m[2], m[3], m[4])) < ALERT_RADIUS then give_info(encounter_of(squad) .. "_alarm") end
+		end
+	end
+end
+
+local function crossing_step()
+	if has_alife_info("wotm_finale_cross2") then
+		if count_alive(CROSSING) + count_alive(SECOND_WAVE) == 0 then give_info("wotm_finale_won") end
+		return
+	end
+	if count_alive(CROSSING) > STRAGGLERS then return end
+	second_wave_at = second_wave_at or time_global() + PAUSE
+	if time_global() < second_wave_at then return end
+	place_squads(SECOND_WAVE, 20)
+	give_info("wotm_finale_cross2")
+	raid_message("st_wotm_finale_cross2")
+end
+
+local function remove_companions()
+	for sec in pairs(UNDYING) do remove_companion(sec) end
+	remove_companion("wotm_brothers")
+end
+
+local function remove_finale_army()
+	remove_squads(X18_BROTHERS)
+	remove_squads(X18_ARMY)
+	for _, marks in pairs(SOLDIERS) do remove_squads(marks) end
+	remove_squads(SECOND_WAVE)
+end
+
+local function prophet_joins()
+	local npc = get_story_object("wotm_prophet")
+	if not npc then return end
+	place_by(npc, "wotm_prophet_escort_squad")
+	place_by(db.actor, "wotm_brothers_squad", 3) -- not by the Prophet: one of them would stand in him
+	release_npc(alife_object(npc:id()))
+end
+
+local function player_dies() -- not for real: under Ironman that would delete the save
+	local x, y, z, lvid, gvid = unpack(PALACE)
+	ChangeLevel(vector():set(x, y, z), lvid, gvid, vector():set(0, 0, 0)) -- nothing after this line runs
+end
+
+local function finale_step()
+	if monolith_only() then
+		remove_companions()
+		remove_finale_army()
+		return "fail"
+	end
+	befriend(get_story_object("wotm_impostor"))
+	local on_the_way = level.name() == DARK_VALLEY or level.name() == DARKSCAPE
+	if on_the_way and not has_alife_info("wotm_finale_reported") then forgive_army() end -- those left on the road may still come
+	local talking = db.actor:is_talking()
+	if has_alife_info("wotm_finale_reported") then
+		if get_story_object("wotm_impostor") and not talking then while_dark(function() remove_companion("wotm_impostor") end) end
+	elseif has_alife_info("wotm_finale_report") then
+		join_player(get_story_object("wotm_impostor"))
+	elseif has_alife_info("wotm_finale_killed") then
+		if level.name() ~= DARKSCAPE then
+			if has_alife_info("wotm_finale_woken") then return end
+			actor_menu.set_msg(1, game.translate_string("st_wotm_finale_fulfilled"), 10)
+			remove_companion("wotm_impostor") -- not before the jump: it would save him before he is gone
+			give_info("wotm_finale_woken")
+		elseif not talking and not fading then
+			head_hit()
+			while_dark(player_dies)
+		end
+	elseif has_alife_info("wotm_finale_alone") then
+		return
+	elseif has_alife_info("wotm_finale_orders") then
+		if talking or fading then return end
+		axr_companions.dismiss_special_squad(get_story_se_object("wotm_brothers_squad"))
+		xr_effects.kill_squad(db.actor, nil, { "wotm_brothers_squad" })
+		while_dark(function()
+			remove_companion("wotm_prophet_escort")
+			give_info("wotm_finale_alone")
+		end)
+	elseif get_story_object("wotm_prophet") then
+		if not talking then while_dark(prophet_joins) end
+	else
+		join_player(get_story_object("wotm_prophet_escort"))
+		brothers_join()
+		if not on_the_way or has_alife_info("wotm_finale_won") then return end
+		place_soldiers()
+		if level.name() == DARK_VALLEY then return end
+		crossing_step()
+	end
+end
+
+local function last_soldier() -- at the crossing, so that nobody has to search for them
+	local id, near = nil, math.huge
+	for _, marks in ipairs({ CROSSING, SECOND_WAVE }) do
+		each_alive(marks, function(soldier)
+			local dist = soldier.position:distance_to(db.actor:position())
+			if dist < near then id, near = soldier.id, dist end
+		end)
+	end
+	return id
+end
+
+local function finale_target()
+	if has_alife_info("wotm_finale_reported") or has_alife_info("wotm_finale_killed") then return get_story_object_id("lider_monolith_haron") end
+	if has_alife_info("wotm_finale_report") and in_uniform() then return get_story_object_id(KUZNETSOV) end
+	if has_alife_info("wotm_finale_alone") then return get_story_object_id("wotm_impostor") end
+	if has_alife_info("wotm_finale_won") then return get_story_object_id("wotm_prophet_escort") end
+	if level.name() ~= DARKSCAPE then return SIMBOARD.smarts_by_names.val_smart_terrain_7_11.id end -- near the exit to Darkscape
+	return has_alife_info("wotm_finale_cross1_alarm") and last_soldier() or get_story_object_id("wotm_impostor")
+end
+
+function start_finale()
+	give_info("wotm_finale_given")
+	bring_kuznetsov()
+	task_manager.get_task_manager():give_task("wotm_finale_quest", get_story_object_id("lider_monolith_haron")) -- the Prophet will be gone
+end
+
+function finish_report()
+	reward(20000, { "medkit_army", "medkit_army" })
+	game_relations.change_factions_community_num("army", db.actor:id(), 200)
+	dialogs_mlr.show_goodwill_change_message("army", nil, nil, true)
+	give_info("wotm_finale_reported")
+end
+
+function finish_finale()
+	reward(50000, {})
+	thanks(200)
+	remove_finale_army()
+	for _, hunt in pairs(HUNTS) do remove_squads({ hunt.marks[1] }) end -- of hunts nobody pays for any more
+	disable_info("wotm_marked")
+	give_info("wotm_finale_done")
+	SendScriptCallback("actor_on_achievement_earned", "wotm_will", "st_wotm_achievement_will")
+	if has_alife_info("wotm_captain_guide") then return end
+	SendScriptCallback("actor_on_achievement_earned", "wotm_odds", "st_wotm_achievement_odds")
+	actor_menu.set_msg(1, game.translate_string("st_wotm_finale_exceeded"), 10)
+end
+
 -- Kuznetsov's storyline ends with the army's attack on the CNPP
 function not_story_monolith()
 	return not is_story_monolith()
@@ -968,14 +1222,19 @@ local function no_mutants(smart, flags)
 	if smart:name():find("^x162_") and lab_open() then flags.disabled = true end
 end
 
+local function fight_on()
+	return raid_on() or level.name() == DARKSCAPE and has_alife_info("wotm_finale_given")
+		and not has_alife_info("wotm_finale_won") and not has_alife_info("wotm_left_monolith")
+end
+
 local function no_surge(flags)
-	if raid_on() then flags.allow = false end
+	if fight_on() then flags.allow = false end
 end
 
 -- GAMMA's psi storms don't ask on_before_psi_storm
 local start_psi_storm = psi_storm_manager.CPsiStormManager.start
 function psi_storm_manager.CPsiStormManager:start(manual)
-	if not raid_on() then return start_psi_storm(self, manual) end
+	if not fight_on() then return start_psi_storm(self, manual) end
 	self.game_time_factor = level.get_time_factor() -- skipping sets it back to this
 	self:skip_psi_storm()
 end
@@ -1004,6 +1263,9 @@ local function keep_dropped(item)
 end
 
 function on_game_start()
+	for _, id in ipairs({ "wotm_will", "wotm_odds" }) do -- the game loads only those it knows
+		game_statistics.actor_achievements[id] = { unlocked = false }
+	end
 	task_status_functor.wotm_monolith_only = monolith_only
 	task_status_functor.wotm_plans_step = plans_step
 	task_functor.wotm_plans_target = plans_target
@@ -1021,6 +1283,10 @@ function on_game_start()
 	task_functor.wotm_hunt_target = hunt_target
 	task_status_functor.wotm_dead_drop_step = dead_drop_step
 	task_functor.wotm_dead_drop_target = dead_drop_target
+	task_status_functor.wotm_finale_step = finale_step
+	task_functor.wotm_finale_target = finale_target
+	xr_conditions.wotm_finale_attacks = finale_attacks
+	xr_conditions.wotm_in_uniform = in_uniform
 	xr_conditions.wotm_has_documents = has_documents
 	xr_conditions.wotm_keeps_post = keeps_post
 	xr_conditions.wotm_hunts_player = hunts_player
@@ -1043,7 +1309,7 @@ function on_game_start()
 		RegisterScriptCallback("actor_on_item_take", case_taken)
 	end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
-	RegisterScriptCallback("on_enemy_eval", spy_friend)
+	RegisterScriptCallback("on_enemy_eval", no_enemy)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
 		local home, near
@@ -1058,8 +1324,8 @@ function on_game_start()
 	local before_hit = _G.CAI_Stalker__BeforeHitCallback
 	function _G.CAI_Stalker__BeforeHitCallback(npc, hit, bone)
 		local sec = npc:section()
-		if SPIES[sec] then
-			spy_hit(npc, hit.power)
+		if UNDYING[sec] then
+			undying_hit(npc, hit.power)
 			return false
 		end
 		if sec == KUZNETSOV and needs_kuznetsov() then return false end

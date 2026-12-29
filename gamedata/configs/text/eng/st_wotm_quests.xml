@@ -157,7 +157,7 @@
 		<text>Kuznetsov believes he is the captain.</text>
 	</string>
 	<string id="st_wotm_prophet_captain_planted_1">
-		<text>Now we have ears in the headquarters. Take this money. We wait until he sends word. (Placeholder: quest 5 is complete, quest 6 is not built yet.)</text>
+		<text>Now we have ears in the headquarters. Take this money. We wait until he sends word. (Placeholder.)</text>
 	</string>
 	<string id="st_wotm_spy_captain_0">
 		<text>They are all dead. It is time to take his place.</text>
@@ -347,5 +347,83 @@
 	</string>
 	<string id="st_wotm_dead_drop_none">
 		<text>The informants have found no free stash. Ask the Prophet again later.</text>
+	</string>
+	<string id="st_wotm_prophet_finale_0">
+		<text>Is there anything left to do?</text>
+	</string>
+	<string id="st_wotm_prophet_finale_1">
+		<text>The last thing. The army believes there is something of ours in X-18, and in this moment our brothers let them bleed for it. Under cover of that fight I leave the Zone. Bring me through Dark Valley and down the road of Darkscape. Four brothers come with us. None of them will return. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_finale_quest_name">
+		<text>The Will of the Monolith</text>
+	</string>
+	<string id="st_wotm_finale_quest_escort">
+		<text>Quest 6, step 1 of 5 (placeholder text). Bring the Prophet through Dark Valley and down the road of Darkscape to the crossing at the bottom. The battle for X-18 is only a distraction. The army has sent reinforcements: whoever you pass by comes after you. Kill all soldiers at the crossing, only the captain there is one of us. The Prophet can go down but never dies; the four brothers can.</text>
+	</string>
+	<string id="st_wotm_finale_quest_orders">
+		<text>Quest 6, step 2 of 5 (placeholder text). The soldiers are dead. Talk to the Prophet.</text>
+	</string>
+	<string id="st_wotm_finale_quest_captain">
+		<text>Quest 6, step 3 of 5 (placeholder text). The Prophet is gone. Take from the dead what you want, then talk to the captain.</text>
+	</string>
+	<string id="st_wotm_finale_quest_uniform">
+		<text>Quest 6, step 4 of 5 (placeholder text). Put on an army uniform. Take the time you need to find one; the captain comes with you.</text>
+	</string>
+	<string id="st_wotm_finale_quest_kuznetsov">
+		<text>Quest 6, step 4 of 5 (placeholder text). Report to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom, in your army uniform and with the captain beside you.</text>
+	</string>
+	<string id="st_wotm_finale_quest_return">
+		<text>Quest 6, last step (placeholder text). Report to Charon, in the basement of the Palace of Culture. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_finale_cross2">
+		<text>The army sends its last men. Hold the crossing.</text>
+	</string>
+	<string id="st_wotm_prophet_orders_0">
+		<text>They are all dead. The way is free.</text>
+	</string>
+	<string id="st_wotm_prophet_orders_1">
+		<text>Then I was never here. Cover my tracks. Brothers, the Monolith calls you: give it your lives, so that nobody can tell. You stay. The captain has a word for you. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_captain_ending_0">
+		<text>What happens now?</text>
+	</string>
+	<string id="st_wotm_captain_ending_guide_1">
+		<text>Kuznetsov has seen you, a guide without a uniform. A witness who comes back from this alone is one question too many. The Monolith asks for your life. Do you give it? (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_captain_ending_soldier_1">
+		<text>To Kuznetsov you are the last man of my escort, so stay that man. Put on an army uniform, and we both report to him as the only two who came back. I come with you. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_captain_ending_soldier_2">
+		<text>I will wear the uniform.</text>
+	</string>
+	<string id="st_wotm_finale_fulfilled">
+		<text>The will of the Monolith has been fulfilled</text>
+	</string>
+	<string id="st_wotm_finale_exceeded">
+		<text>The will of the Monolith has been exceeded</text>
+	</string>
+	<string id="st_wotm_kuznetsov_report_0">
+		<text>Comrade Colonel, only the two of us came back.</text>
+	</string>
+	<string id="st_wotm_kuznetsov_report_1">
+		<text>All of them? And X-18 empty... You held out to the end, soldier. Take this, you have earned it. The captain stays with me. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_charon_fulfilled_0">
+		<text>I was dead. I am here.</text>
+	</string>
+	<string id="st_wotm_charon_fulfilled_1">
+		<text>The Zone gave you back. Your debt is paid, and your mark is gone. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_charon_exceeded_0">
+		<text>The Prophet is out of the Zone, and the army thanks me for it.</text>
+	</string>
+	<string id="st_wotm_charon_exceeded_1">
+		<text>Nobody expected you to return. Your debt is paid, and your mark is gone. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_achievement_will">
+		<text>Achievement: The Will of the Monolith</text>
+	</string>
+	<string id="st_wotm_achievement_odds">
+		<text>Achievement: Against All Odds</text>
 	</string>
 </string_table>

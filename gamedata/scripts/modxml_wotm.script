@@ -1,6 +1,6 @@
 local INSERTS = { -- file, character, dialogs
-	{ "character_desc_pripyat.xml", "lider_monolith_haron", { "wotm_charon_seek" } },
-	{ "character_desc_agroprom.xml", "agr_smart_terrain_1_6_near_2_military_colonel_kovalski", { "wotm_kuznetsov_soldier", "wotm_kuznetsov_guide" } },
+	{ "character_desc_pripyat.xml", "lider_monolith_haron", { "wotm_charon_seek", "wotm_charon_fulfilled", "wotm_charon_exceeded" } },
+	{ "character_desc_agroprom.xml", "agr_smart_terrain_1_6_near_2_military_colonel_kovalski", { "wotm_kuznetsov_soldier", "wotm_kuznetsov_guide", "wotm_kuznetsov_report" } },
 }
 
 function on_xml_read()

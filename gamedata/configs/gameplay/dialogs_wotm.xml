@@ -306,7 +306,7 @@
 			<phrase id="3">
 				<text>st_wotm_kuznetsov_captain_3</text>
 				<give_info>wotm_captain_planted</give_info>
-				<!-- for quest 7: as a guide the player is a witness and dies at the end, as a soldier they live -->
+				<!-- for the finale: as a guide the player is a witness and dies at the end, as a soldier they live -->
 				<give_info>wotm_captain_guide</give_info>
 			</phrase>
 		</phrase_list>
@@ -316,6 +316,7 @@
 		<precondition>wotm_quests.is_story_monolith</precondition>
 		<precondition>wotm_quests.has_jobs</precondition>
 		<has_info>wotm_plans_done</has_info>
+		<dont_has_info>wotm_finale_given</dont_has_info>
 		<phrase_list>
 			<phrase id="0">
 				<text>st_wotm_prophet_jobs_0</text>
@@ -402,6 +403,137 @@
 			<phrase id="1">
 				<text>st_wotm_prophet_jobs_done_1</text>
 				<action>wotm_quests.finish_jobs</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_finale">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_captain_done</has_info>
+		<dont_has_info>wotm_finale_given</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_finale_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_finale_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
+				<action>wotm_quests.start_finale</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_orders">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_finale_won</has_info>
+		<dont_has_info>wotm_finale_orders</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_orders_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_orders_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
+				<give_info>wotm_finale_orders</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_captain_ending_guide">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_finale_alone</has_info>
+		<has_info>wotm_captain_guide</has_info>
+		<dont_has_info>wotm_finale_killed</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_captain_ending_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_captain_ending_guide_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_accept</text>
+				<give_info>wotm_finale_killed</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<!-- until the report: he repeats what he needs -->
+	<dialog id="wotm_captain_ending_soldier">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_finale_alone</has_info>
+		<dont_has_info>wotm_captain_guide</dont_has_info>
+		<dont_has_info>wotm_finale_reported</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_captain_ending_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_captain_ending_soldier_1</text>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_captain_ending_soldier_2</text>
+				<give_info>wotm_finale_report</give_info>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_kuznetsov_report">
+		<precondition>wotm_quests.captain_with_soldier</precondition>
+		<has_info>wotm_finale_report</has_info>
+		<dont_has_info>wotm_finale_reported</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_kuznetsov_report_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_kuznetsov_report_1</text>
+				<action>wotm_quests.finish_report</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_charon_fulfilled">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_finale_woken</has_info>
+		<dont_has_info>wotm_finale_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_charon_fulfilled_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_charon_fulfilled_1</text>
+				<action>wotm_quests.finish_finale</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_charon_exceeded">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<has_info>wotm_finale_reported</has_info>
+		<dont_has_info>wotm_finale_done</dont_has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_charon_exceeded_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_charon_exceeded_1</text>
+				<action>wotm_quests.finish_finale</action>
 			</phrase>
 		</phrase_list>
 	</dialog>
