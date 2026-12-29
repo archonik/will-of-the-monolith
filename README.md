@@ -189,7 +189,7 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 
 | Where | Army |
 |---|---|
-| Dark Valley, X-18: a battle for show, 8 Monolith against 12 soldiers | begins when the player is within 150 m; nobody has to win it |
+| Dark Valley, X-18: a battle for show, 12 Monolith masters against 12 soldiers | begins when the player is within 150 m; nobody has to win it |
 | Dark Valley, before the exit to Darkscape | 2 squads of 1 master, 3 veterans |
 | Darkscape, road 1 and 2 | 2 squads of 1 master, 3 veterans each |
 | Darkscape, road 3 and 4 | 1 master, 3 veterans and 1 legend, 3 masters each |
