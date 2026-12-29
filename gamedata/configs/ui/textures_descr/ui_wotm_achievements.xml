@@ -1,0 +1,6 @@
+<w>
+	<file name="ui\ui_wotm_achievements">
+		<texture id="encyclopedia_achievements_wotm_will_image" x="0" y="0" width="121" height="121"/>
+		<texture id="encyclopedia_achievements_wotm_odds_image" x="128" y="0" width="121" height="121"/>
+	</file>
+</w>
