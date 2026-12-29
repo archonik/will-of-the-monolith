@@ -340,14 +340,11 @@
 			<phrase id="11">
 				<text>st_wotm_hunt_chimera_about</text>
 				<next>12</next>
-				<next>13</next>
+				<next>2</next>
 			</phrase>
 			<phrase id="12">
 				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_hunt_chimera</action>
-			</phrase>
-			<phrase id="13">
-				<text>st_wotm_prophet_jobs_2</text>
 			</phrase>
 			<phrase id="20">
 				<precondition>wotm_quests.can_hunt_burer</precondition>
@@ -357,14 +354,11 @@
 			<phrase id="21">
 				<text>st_wotm_hunt_burer_about</text>
 				<next>22</next>
-				<next>23</next>
+				<next>2</next>
 			</phrase>
 			<phrase id="22">
 				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_hunt_burer</action>
-			</phrase>
-			<phrase id="23">
-				<text>st_wotm_prophet_jobs_2</text>
 			</phrase>
 			<phrase id="30">
 				<precondition>wotm_quests.can_hunt_bloodsucker</precondition>
@@ -374,14 +368,11 @@
 			<phrase id="31">
 				<text>st_wotm_hunt_bloodsucker_about</text>
 				<next>32</next>
-				<next>33</next>
+				<next>2</next>
 			</phrase>
 			<phrase id="32">
 				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_hunt_bloodsucker</action>
-			</phrase>
-			<phrase id="33">
-				<text>st_wotm_prophet_jobs_2</text>
 			</phrase>
 			<phrase id="40">
 				<precondition>wotm_quests.can_dead_drop</precondition>
@@ -391,14 +382,11 @@
 			<phrase id="41">
 				<text>st_wotm_dead_drop_about</text>
 				<next>42</next>
-				<next>43</next>
+				<next>2</next>
 			</phrase>
 			<phrase id="42">
 				<text>st_wotm_accept</text>
 				<action>wotm_quests.start_dead_drop</action>
-			</phrase>
-			<phrase id="43">
-				<text>st_wotm_prophet_jobs_2</text>
 			</phrase>
 		</phrase_list>
 	</dialog>

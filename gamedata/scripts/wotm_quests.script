@@ -877,7 +877,7 @@ end
 local function hunt_target(task_id)
 	if has_alife_info(task_id .. "_dead") then return get_story_object_id("wotm_prophet") end
 	local hunt = HUNTS[task_id]
-	return has_alife_info(task_id .. "_placed") and get_story_object_id(hunt.mark[1]) or SIMBOARD.smarts_by_names[hunt.smart].id
+	return get_story_object_id(hunt.mark[1]) or SIMBOARD.smarts_by_names[hunt.smart].id
 end
 
 function start_dead_drop()

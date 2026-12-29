@@ -1196,27 +1196,26 @@ assert(#choices("wotm_prophet_jobs", 1) == 5 and not offered("wotm_prophet_jobs_
 for _, d in ipairs({"jobs", "jobs_done"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 
 local function hours(id, n)
-  quest = assert(task:match("%[" .. id .. "%]([^%[]+)"), id .. " exists")
+  quest = assert(task:match("%[" .. id .. "%]([^%[]+)"), id .. " exists") .. (id:find("hunt") and task:match("%[wotm_hunt%]([^%[]+)") or "")
   has_text(quest:match("\ntitle = ([%w_]+)"))
   assert(quest:find("\nrepeat_timeout = " .. n * 3600 .. "\n"), id .. " can be repeated after " .. n .. " hours")
   assert(quest:find("=reward_random_money%(%d+:%d+%)") and quest:find("=wotm_job_goodwill", 1, true), id .. " pays")
 end
-for n, hunt in ipairs({{"chimera", "l12_stancia_2", "chimera"}, {"burer", "zaton", "burer"}, {"bloodsucker", "pripyat", "bloodsucker"}}) do
+for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"bloodsucker", "pripyat"}}) do
   local id, sec = "wotm_hunt_" .. hunt[1], "wotm_" .. hunt[1] .. "s"
   hours(id, 8)
   local function hunt_on() return env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")](running[id], id) end
   local function marker() return env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")](id) end
-  local function text_of() for _, i in ipairs({"_dead"}) do if info[id .. i] then return "st_" .. id .. "_return" end end return "st_" .. id .. "_go" end
   accept(n * 10)
   assert(running[id] and not choices("wotm_prophet_jobs", 1)[tostring(n * 10)], "one hunt of a kind at a time")
   level_name = "l11_pripyat"; hunt_on()
   assert(not squads[sec] and marker(), "nothing on another level, but a marker leads there")
   level_name = hunt[2]; hunt_on(); hunt_on()
-  assert(squads[sec].npcs == 2 and field(sec, "npc"):find("^" .. hunt[3] .. "[%w_]*, " .. hunt[3]) and field(sec, "faction") == "monster", "2 of them, once")
-  assert(marker() == sec and running[id].stage == 0 and text() == text_of(), "the marker follows them")
+  assert(squads[sec].npcs == 2 and field(sec, "npc"):find("^" .. hunt[1] .. "[%w_]*, " .. hunt[1]) and field(sec, "faction") == "monster", "2 of them, once")
+  assert(marker() == sec and running[id].stage == 0 and text() == "st_" .. id .. "_go", "the marker follows them")
   assert(#bodies == (hunt[1] == "bloodsucker" and 1 or 0), "a body lies with the bloodsuckers only")
   squads[sec] = nil; hunt_on(); hunt_on()
-  assert(running[id].stage == 1 and marker() == "wotm_prophet" and text() == text_of(), "report to the Prophet")
+  assert(running[id].stage == 1 and marker() == "wotm_prophet" and text() == "st_" .. id .. "_return", "report to the Prophet")
   talk("wotm_prophet_jobs_done")
   assert(forced[id], "he pays"); forced = {}
   running[id].stage = 255 -- as the task manager leaves it until the cooldown is over
