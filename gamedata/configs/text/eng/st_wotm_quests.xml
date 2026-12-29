@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
 	<string id="st_wotm_prophet_name">
-		<text>Prophet</text>
+		<text>Vessel</text>
 	</string>
 	<string id="st_wotm_prophet_bio">
 		<text>No information is available.</text>
@@ -13,22 +13,22 @@
 		<text>No information is available.</text>
 	</string>
 	<string id="st_wotm_seek_the_prophet_name">
-		<text>Seek the Prophet</text>
+		<text>Seek the Vessel</text>
 	</string>
 	<string id="st_wotm_seek_the_prophet_text">
-		<text>Quest 0 (placeholder text). Go to the Prophet: Palace of Culture, one floor above Charon, at the fire. Complete when you have talked to him.</text>
+		<text>Charon has passed you on to somebody else. Go to the Vessel in the Palace of Culture in Pripyat, one floor above Charon, at the fire, and talk to him.</text>
 	</string>
 	<string id="st_wotm_charon_seek_0">
 		<text>Do you have orders for me, Charon?</text>
 	</string>
 	<string id="st_wotm_charon_seek_1">
-		<text>There is a person I want you to see immediately. Treat him as you would an envoy of the Monolith. He is one floor above us, at the fire.</text>
+		<text>I had already struck you off the count, together with the ones from the Brain Scorcher. The count was wrong by one. It is not for me to correct that. Go up one floor, to the fire, immediately. The Vessel is there. When he speaks, stand as you would before an envoy of the Monolith.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_0">
 		<text>Charon sent me to you.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_1">
-		<text>I am the Prophet, and I know who you are. You failed your last mission, and the Monolith does not forget. It has chosen you all the same: this is your chance to redeem yourself. (Placeholder: accept to complete quest 0, then ask what the Monolith wants from you to start quest 1.)</text>
+		<text>I know who you are. When the infidels came to the Brain Scorcher, you ran. Your brothers stayed, and they died there. The Monolith does not forgive. It collects. The life you withheld will be spent where it is useful, and that is your punishment. Do not mistake it for an honour. You have been chosen as one of many to secure the future of the Monolith. Others will stand here after you.</text>
 	</string>
 	<string id="st_wotm_accept">
 		<text>For the Monolith!</text>
@@ -40,130 +40,130 @@
 		<text>The Regenerator Plans</text>
 	</string>
 	<string id="st_wotm_plans_quest_search">
-		<text>Quest 1, part 1, step 1 of 3 (placeholder text). Find both halves of the Regenerator plans in the Jupiter factory: one in the control center, one in the development area. Ecologists guard the way in. Complete when you have picked up both.</text>
+		<text>What you owe is paid in work. Find both halves of the Regenerator plans in the Jupiter factory: one is in the control center, the other in the development area. Ecologists guard the way in. Pick up both.</text>
 	</string>
 	<string id="st_wotm_plans_quest_read">
-		<text>Quest 1, part 1, step 2 of 3 (placeholder text). Read both plans. UNISG is blocking the way out of the factory. Complete when you have read both.</text>
+		<text>Paper is easily lost. What you know is lost only with you. Read both halves of the plans.</text>
 	</string>
 	<string id="st_wotm_plans_quest_return">
-		<text>Quest 1, part 1, step 3 of 3 (placeholder text). Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+		<text>The plans are in your head now, and that is what you are worth. Return to the Vessel in the Palace of Culture and talk to him.</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_name">
 		<text>The Regenerator</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_craft">
-		<text>Quest 1, part 2, step 1 of 2 (placeholder text). Read the assembly plans, then craft the Technical Part, the Artifact Part and the Regenerator Prototype in a workshop (Devices tab, Advanced Tools). The Artifact Part needs a Battery, which is made with the melter. Charon has jobs that lead to the ingredients. Complete when you carry the prototype.</text>
+		<text>A plan heals nobody. Read the assembly plans. In the Devices tab of a workshop, craft the Technical Part with Advanced Tools and the Artefact Part with the Artefacts Melter, then join them into the Regenerator Prototype with Advanced Tools. The Artefact Part needs a Battery, which the melter makes too. Charon has jobs that lead to the ingredients.</text>
 	</string>
 	<string id="st_wotm_regenerator_quest_deliver">
-		<text>Quest 1, part 2, step 2 of 2 (placeholder text). Bring the Regenerator Prototype to the Prophet in the Palace of Culture. Complete when you have handed it over.</text>
+		<text>You have built it. It was never yours. Bring the Regenerator Prototype to the Vessel in the Palace of Culture and hand it over.</text>
 	</string>
 	<string id="st_wotm_prophet_plans_0">
 		<text>What does the Monolith want from me?</text>
 	</string>
 	<string id="st_wotm_prophet_plans_1">
-		<text>A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. Find them, read them, and come back to me. If you accept, you make a pact with the Monolith, and the Zone puts its mark on you. You carry it until the last task is done. Whoever turns away from the Monolith with the mark on them, the Zone kills.</text>
+		<text>The Regenerator. A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. They who drew them still speak of them. Find both, read them, and come back to me. If you accept, you make a pact with the Monolith, and the Zone puts its mark on you. You carry it until the last task is done. Whoever turns away with the mark, the Zone kills. You ran once. You will not run twice.</text>
 	</string>
 	<string id="st_wotm_prophet_plans_read_0">
 		<text>I have read the plans.</text>
 	</string>
 	<string id="st_wotm_prophet_plans_read_1">
-		<text>Then you can build it. Take this money, this melter and these assembly plans; you will need a Battery. (Placeholder: part 1 is complete, part 2 starts.)</text>
+		<text>Then you can build it. Take this melter and these assembly plans. I wrote them down for whoever would come back. The core needs a Battery, and the melter will make you one. Do not come to me with half a machine.</text>
 	</string>
 	<string id="st_wotm_prophet_deliver_0">
 		<text>The Regenerator is finished.</text>
 	</string>
 	<string id="st_wotm_prophet_deliver_1">
-		<text>The Monolith is pleased. Take this money and this helmet. (Placeholder: quest 1 is complete. Ask for the next task to start quest 2.)</text>
+		<text>So your hands are of more use than your legs were. The faithful will be mended by this, and sent back to where they are needed. The Monolith is pleased. What lies here is yours, so that you last a little longer. When you are ready to serve again, ask me for the next task.</text>
 	</string>
 	<string id="st_wotm_raid_quest_name">
 		<text>The Raid</text>
 	</string>
 	<string id="st_wotm_raid_quest_go">
-		<text>Quest 2, step 1 of 3 (placeholder text). The army is about to attack the main entrance of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, being more than 200 m away for 30 seconds means death.</text>
+		<text>The army is coming for the power plant, and you will be standing in its way. Go to the main entrance of the CNPP; the attack starts one minute after you arrive. Bring ammunition and medicine. Once it has started, being more than 200 m away for 30 seconds means death.</text>
 	</string>
 	<string id="st_wotm_raid_quest_defend">
-		<text>Quest 2, step 2 of 3 (placeholder text). Hold the main entrance of the CNPP against 4 waves of 16 soldiers. Do not go more than 200 m away. The Regenerator inside heals you while you stand near it and nobody has hurt you for 5 seconds, but it is hard on your head. The marker shows the nearest soldier. Complete when all of them are dead.</text>
+		<text>This is your post, and you do not leave it. Hold the main entrance of the CNPP against 4 waves of soldiers, until all of them are dead. Stay within 200 m. The Regenerator inside heals you while you stand near it and nobody has hurt you for 5 seconds, but it is hard on your head. The marker shows the nearest soldier.</text>
 	</string>
 	<string id="st_wotm_raid_quest_return">
-		<text>Quest 2, step 3 of 3 (placeholder text). The raid is beaten. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+		<text>The raid is beaten. The Vessel already knows, but you will report to him all the same: Palace of Culture, one floor above Charon, at the fire.</text>
 	</string>
 	<string id="st_wotm_raid_coming">
-		<text>The army is on its way to the entrance. One minute.</text>
+		<text>Army scouts spotted, prepare brothers, attack is imminent!</text>
 	</string>
 	<string id="st_wotm_raid_wave_1">
-		<text>First wave: 16 soldiers, experienced.</text>
+		<text>First wave: experienced soldiers. They are here to count your guns.</text>
 	</string>
 	<string id="st_wotm_raid_wave_2">
-		<text>Second wave: 16 soldiers, veterans.</text>
+		<text>Second wave: veterans. They step over the first.</text>
 	</string>
 	<string id="st_wotm_raid_wave_3">
-		<text>Third wave: 16 soldiers, veterans and masters.</text>
+		<text>Third wave: veterans and masters. The last time, you ran before this.</text>
 	</string>
 	<string id="st_wotm_raid_wave_4">
-		<text>Last wave: 16 soldiers, masters and legends.</text>
+		<text>Last wave: masters and legends. Nothing stands behind you but the Monolith.</text>
 	</string>
 	<string id="st_wotm_raid_won">
-		<text>The entrance is held. Return to the Prophet.</text>
+		<text>The last soldier is down. The entrance is held. Return to the Vessel.</text>
 	</string>
 	<string id="st_wotm_raid_leaving">
-		<text>You are leaving the entrance. Go back within 30 seconds, or the Monolith takes your life.</text>
+		<text>Return to the entrance within 30 seconds, or the Monolith takes your life.</text>
 	</string>
 	<string id="st_wotm_raid_deserted">
-		<text>You have no will of your own.</text>
+		<text>You have no will of your own and the debt is now paid.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_0">
-		<text>What is the next task?</text>
+		<text>Where am I sent next?</text>
 	</string>
 	<string id="st_wotm_prophet_raid_1">
-		<text>The army is marching on the power plant. Hold the main entrance with your brothers. Whoever leaves it dies.</text>
+		<text>The army is marching on the power plant. You will hold the main entrance. Not because you are good at it, but because you can be spared. Your brothers stand beside you, as they did at the Brain Scorcher. Those are still there. This time the road back is closed: whoever leaves the entrance dies.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_won_0">
-		<text>The entrance is held.</text>
+		<text>The entrance is held. I did not leave it.</text>
 	</string>
 	<string id="st_wotm_prophet_raid_won_1">
-		<text>The Monolith has seen it. Take this money, this rifle and ammunition for it. (Placeholder: quest 2 is complete.)</text>
+		<text>They came in waves. None went back. The Monolith was prepared to lose you there, and that has not changed. Take what is given to you. What you once withheld is not yet repaid.</text>
 	</string>
 	<string id="st_wotm_prophet_lab_0">
-		<text>What is the next task?</text>
+		<text>What does the Monolith need next?</text>
 	</string>
 	<string id="st_wotm_prophet_lab_1">
-		<text>The Regenerator hurts those it heals. Ecologists in Laboratory X-16 have the data to calibrate it, and mercenaries guard them. Bring me the case. The way down is hard, so take this morphine. (Placeholder: quest 3.)</text>
+		<text>This time you did not run. It was noticed. You have felt what the Regenerator does: it closes the flesh and hurts the mind. They who built it still recite the numbers that would correct it, but they no longer agree. The right ones are in Laboratory X-16. Ecologists hold them, and mercenaries guard the ecologists. Bring me the case. The way down is hard. Take this morphine. I would rather not send another after you.</text>
 	</string>
 	<string id="st_wotm_prophet_lab_data_0">
-		<text>I have the calibration data.</text>
+		<text>I have the case from X-16.</text>
 	</string>
 	<string id="st_wotm_prophet_lab_data_1">
-		<text>The Monolith sees clearly now. Take this money and this kit. It fits the rifle you were given. (Placeholder: quest 3 is complete.)</text>
+		<text>Listen. No, you would not hear it. They have stopped correcting me. The numbers are right. The machine will mend our brothers now and leave their minds to the Monolith. I had the next one waiting here at the fire, in case you did not come back. I have sent them away. Take this. A tool should have all its parts.</text>
 	</string>
 	<string id="st_wotm_prophet_convoy_0">
-		<text>What is the next task?</text>
+		<text>Where am I needed?</text>
 	</string>
 	<string id="st_wotm_prophet_convoy_1">
-		<text>Our brothers caught a wounded soldier. He carried orders from Kyiv: a captain is on his way to the headquarters in Agroprom, and a transport with uniforms and armour went ahead of him. It broke down in Garbage, just short of the exit to Agroprom. One of us will take the captain's place, and he has to look the part. Bring me both cases from the truck. (Placeholder: quest 4.)</text>
+		<text>Our brothers caught a wounded soldier. He carried orders from Kyiv. I knew the words before they were read to me. A captain is on his way to the headquarters in Agroprom, and a transport with new uniforms for the soldiers there broke down in Garbage. One of us will take the captain's place, and he has to look the part. Bring me two cases. This job requires a delicate touch. Think before you shoot, and try not to start a full-scale war.</text>
 	</string>
 	<string id="st_wotm_prophet_convoy_cases_0">
 		<text>I have both cases from the transport.</text>
 	</string>
 	<string id="st_wotm_prophet_convoy_cases_1">
-		<text>Good. It will fit him before the captain arrives. Take this money. (Placeholder: quest 4 is complete.)</text>
+		<text>Good. Somewhere on the road the captain has just turned up his collar. He feels a draught and does not know where it comes from. Before he arrives, all of this will fit our brother. Take this, and stay where I can find you. What comes next, I will not give to a stranger.</text>
 	</string>
 	<string id="st_wotm_prophet_captain_0">
-		<text>What is the next task?</text>
+		<text>What comes next?</text>
 	</string>
 	<string id="st_wotm_prophet_captain_1">
-		<text>This is the one who will take the captain&apos;s place. The captain and his escort patrol the southern road of Darkscape. Take our brother there and kill them all, then talk to him, and he will do the rest. Then bring him to Colonel Kuznetsov at the headquarters in Agroprom. He cannot die, so do not fear for him. Lend him whatever you like, but take it back before he becomes the captain: what he carries then is gone. (Placeholder: quest 5.)</text>
+		<text>Our brother here will take the captain's place. I do not lend him lightly. The captain and his escort patrol the southern road of Darkscape. Go there together and kill them all, then talk to him; he knows the rest. Lend him what you like, but take it back before he becomes the captain. What he carries then is gone. After that, bring him to Colonel Kuznetsov, at the headquarters in Agroprom. Decide on the way who you are. Kuznetsov will remember it.</text>
 	</string>
 	<string id="st_wotm_prophet_captain_planted_0">
-		<text>Kuznetsov believes he is the captain.</text>
+		<text>Kuznetsov took him for the captain. He suspects nothing.</text>
 	</string>
 	<string id="st_wotm_prophet_captain_planted_1">
-		<text>Now we have ears in the headquarters. Take this money. We wait until he sends word. (Placeholder.)</text>
+		<text>Then the headquarters has ears, and they are ours. He will eat at their table and salute their flag, and nobody there will miss the man he replaced. They used to ask me about you. They have stopped. Take this. Until he sends word, we wait.</text>
 	</string>
 	<string id="st_wotm_spy_captain_0">
-		<text>They are all dead. It is time to take his place.</text>
+		<text>The captain is dead, and so is his escort. It is time to take his place.</text>
 	</string>
 	<string id="st_wotm_spy_captain_1">
-		<text>I am ready. Take back what you lent me first, I can&apos;t bring it along. Shall I begin?</text>
+		<text>Thank you. I have nothing of my own to put away, so it will not take long. First what he knew, then the voice, then the face. Only the things you lent me are in the way. Please take them back now, or they are gone. Afterwards, call me Captain. Shall I begin?</text>
 	</string>
 	<string id="st_wotm_spy_captain_2">
 		<text>Begin.</text>
@@ -178,190 +178,190 @@
 		<text>No information is available.</text>
 	</string>
 	<string id="st_wotm_kuznetsov_soldier_0">
-		<text>Colonel, the captain from Kyiv is here. We were ambushed on the way. I am the only one left of his escort.</text>
+		<text>Colonel, the captain from Kyiv is here. We were ambushed on the way. I'm all that is left of his escort.</text>
 	</string>
 	<string id="st_wotm_kuznetsov_soldier_1">
-		<text>The whole escort? Captain, what happened out there?</text>
+		<text>The whole escort? Damn it. At ease, soldier. Captain, what happened out there?</text>
 	</string>
 	<string id="st_wotm_kuznetsov_guide_0">
-		<text>Colonel, I bring you a captain from Kyiv. I found him on the road and guided him here.</text>
+		<text>Colonel, this is a captain from Kyiv. I found him on the road and guided him here.</text>
 	</string>
 	<string id="st_wotm_kuznetsov_guide_1">
-		<text>We were expecting him with an escort. Captain, what happened out there?</text>
+		<text>Finally. We were expecting him with an escort. Captain, what happened out there?</text>
 	</string>
 	<string id="st_wotm_kuznetsov_captain_2">
-		<text>(The captain steps forward.) An ambush, Colonel. They knew our route. My orders are in my head, and I would rather discuss them in private.</text>
+		<text>(The captain steps forward.) An ambush, Colonel. They knew our route, and they were waiting for us. My men did what they could. As for my orders, they're in my head, and I'd rather discuss them in private.</text>
 	</string>
 	<string id="st_wotm_kuznetsov_captain_3">
-		<text>Of course, Captain. My staff will find you a room. And you: the army is in your debt. You can go. (Placeholder: report to the Prophet.)</text>
+		<text>Of course, Captain. My staff will find you a room, and then we'll talk. And you: good work. The army is in your debt. That's all, you can go.</text>
 	</string>
 	<string id="st_wotm_no_disguise">
-		<text>The Monolith's voice is too strong here. You cannot hide what you are.</text>
+		<text>Your disguise is gone. The Monolith does not let its own hide here.</text>
 	</string>
 	<string id="st_wotm_lab_quest_name">
 		<text>Calibration</text>
 	</string>
 	<string id="st_wotm_lab_quest_search">
-		<text>Quest 3, step 1 of 2 (placeholder text). Go to Laboratory X-16 under Yantar and take the case with the calibration data from the control center. Mercenaries and ecologists hold every floor; you do not have to kill them all. Once you have the case, more of them wait at both ways out.</text>
+		<text>You have learned to stay. Now learn to go down. Go to Laboratory X-16 under Yantar and take the case with the calibration data from the control center. Mercenaries and ecologists hold every floor. Once you have the case, more of them wait at both ways out.</text>
 	</string>
 	<string id="st_wotm_lab_quest_return">
-		<text>Quest 3, step 2 of 2 (placeholder text). Bring the case to the Prophet. Complete when you have talked to him.</text>
+		<text>The case matters now, and so does the one who carries it. Bring it to the Vessel in the Palace of Culture in Pripyat.</text>
 	</string>
 	<string id="st_wotm_convoy_quest_name">
 		<text>Broken Convoy</text>
 	</string>
 	<string id="st_wotm_convoy_quest_search">
-		<text>Quest 4, step 1 of 2 (placeholder text). Go to the broken-down army truck in Garbage, near the southern exit to Agroprom, and take both cases, one with uniforms and one with armour. You do not have to kill the guards: in an army disguise you can walk up and take them. Anyone else who touches a case is found out. If too many of them die, the headquarters in Agroprom sends help.</text>
+		<text>The truck carries new uniforms and armour for all the soldiers in Agroprom. We take only a small part, so that nobody grows suspicious. Go to the broken-down army truck in Garbage, near the southern exit to Agroprom, and take two cases: one with uniforms, one with armour. Among soldiers, nobody looks twice at a soldier.</text>
 	</string>
 	<string id="st_wotm_convoy_quest_return">
-		<text>Quest 4, step 2 of 2 (placeholder text). Bring both cases to the Prophet. Complete when you have talked to him.</text>
+		<text>The truck can rust where it stands. Bring both cases to the Vessel in the Palace of Culture in Pripyat.</text>
 	</string>
 	<string id="st_wotm_captain_quest_name">
 		<text>The Captain</text>
 	</string>
 	<string id="st_wotm_captain_quest_hunt">
-		<text>Quest 5, step 1 of 4 (placeholder text). Kill the captain and his whole escort; they patrol the southern road of Darkscape, and the marker shows where they are. The spy comes with you: he can go down but he never dies, and in a disguise he attacks nobody until you do. Once they are all dead, talk to him.</text>
+		<text>The captain is of use only when he is dead. Kill him and his whole escort. They patrol the southern road of Darkscape, and the marker shows where they are. The spy fights at your side, but do not leave the work to him. While you are in disguise, he attacks nobody until you do. Once they are all dead, talk to him.</text>
 	</string>
 	<string id="st_wotm_captain_quest_swap">
-		<text>Quest 5, step 2 of 4 (placeholder text). Talk to the spy when it is safe, and he takes the captain&apos;s place. Take back what you lent him first: whatever he carries then is lost.</text>
+		<text>The dead man has no more use for his face. Talk to the spy when it is safe, and he takes the captain's place. Take back what you lent him first: whatever he carries then is lost.</text>
 	</string>
 	<string id="st_wotm_captain_quest_deliver">
-		<text>Quest 5, step 3 of 4 (placeholder text). Take the captain to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom. Disguise yourself as army, Duty or an ecologist, keep your outfit in good shape and your hands empty, and don&apos;t linger near the soldiers. The captain has to stand beside you when you talk to Kuznetsov. If you are found out, leave and try again.</text>
+		<text>The army is waiting for its captain. Bring him to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom. The guards let in the army, Duty and ecologists. Kuznetsov will want to know who walks beside the captain: one of his men, or a stranger who showed him the way. Choose with care. Keep your outfit in good shape and your hands empty, and do not linger near the soldiers. If you are found out, leave and try again.</text>
 	</string>
 	<string id="st_wotm_captain_quest_return">
-		<text>Quest 5, step 4 of 4 (placeholder text). Report to the Prophet. Complete when you have talked to him.</text>
+		<text>The captain is in his place, and you have no more business there. Report to the Vessel in the Palace of Culture.</text>
 	</string>
 	<string id="st_wotm_defend_name">
 		<text>Defend CNPP Entrance</text>
 	</string>
 	<string id="st_taskboard_details_lider_monolith_haron_task_3">
-		<text>Location: CNPP, main entrance\nDefend it against three waves\nRewards: 40,000 RU, 2 army medkits, Ibuprofen</text>
+		<text>Location: CNPP, main entrance\nDefend it against three waves</text>
 	</string>
 	<string id="st_wotm_defend_about">
-		<text>Another attack on the main entrance of the CNPP is coming. Hold it with your brothers: three waves, and none of them recruits. We will not take your life if you run, but the Monolith will remember it.</text>
+		<text>Another attack on the main entrance of the CNPP is coming. Three waves, and no recruits among them. I have counted the brothers who hold it, and I am one rifle short. Go and be that rifle. If you run, we will not take your life. The Monolith will remember it.</text>
 	</string>
 	<string id="st_wotm_defend_go">
-		<text>Repeat raid, step 1 of 3 (placeholder text). Somebody is about to attack the main entrance of the CNPP. Go there; the attack starts one minute after you arrive. Bring ammunition and medicine: once it has started, being more than 200 m away for 30 seconds loses the raid and 200 goodwill with the Monolith.</text>
+		<text>Charon is one rifle short at the main entrance of the CNPP, and an attack is about to begin. Go there; it starts one minute after you arrive. Bring ammunition and medicine. Once it has started, being more than 200 m away for 30 seconds loses the raid and 200 goodwill with the Monolith.</text>
 	</string>
 	<string id="st_wotm_defend_defend">
-		<text>Repeat raid, step 2 of 3 (placeholder text). Hold the main entrance of the CNPP against 3 waves of 16. Do not go more than 200 m away. The marker shows the nearest attacker. Complete when all of them are dead.</text>
+		<text>Others held this post before you, and others will hold it after you. Now it is yours. Hold the main entrance of the CNPP against 3 waves, until all of them are dead. Do not go more than 200 m away. The Regenerator inside still heals you while you stand near it. The marker shows the nearest attacker.</text>
 	</string>
 	<string id="st_wotm_defend_return">
-		<text>Repeat raid, step 3 of 3 (placeholder text). The attack is beaten. Return to Charon. Complete when you have talked to him.</text>
+		<text>The attack is beaten. The dead can lie where they are. Return to Charon in the basement of the Palace of Culture.</text>
 	</string>
 	<string id="st_wotm_defend_finish">
-		<text>The entrance is ours. The Monolith has seen it. Take this, and be ready: they will come again.</text>
+		<text>None of them left? Good. The gaps in the line are already filled. Yours would have been filled as quickly. Here is your share. Be ready: they will come again.</text>
 	</string>
 	<string id="st_wotm_defend_coming">
-		<text>On their way to the entrance: %s. One minute.</text>
+		<text>Scouts spotted: %s. Prepare brothers, attack is imminent!</text>
 	</string>
 	<string id="st_wotm_defend_wave_1">
-		<text>First wave: 16 attackers, veterans and masters.</text>
+		<text>First wave: veterans and masters. They have done this before.</text>
 	</string>
 	<string id="st_wotm_defend_wave_2">
-		<text>Second wave: 16 attackers, masters and legends.</text>
+		<text>Second wave: masters and legends. They do not hurry.</text>
 	</string>
 	<string id="st_wotm_defend_wave_3">
-		<text>Last wave: 16 attackers, all legends.</text>
+		<text>Last wave: legends, all of them. They have outlived everyone like you.</text>
 	</string>
 	<string id="st_wotm_defend_won">
-		<text>The entrance is held. Return to Charon.</text>
+		<text>All attackers are dead. The entrance is held. Return to Charon.</text>
 	</string>
 	<string id="st_wotm_defend_leaving">
-		<text>You are leaving the entrance. Go back within 30 seconds, or the raid is lost.</text>
+		<text>Return to the entrance within 30 seconds, or the raid is lost.</text>
 	</string>
 	<string id="st_wotm_defend_deserted">
-		<text>The raid is lost. The Monolith will remember it.</text>
+		<text>The raid is lost. You left, and the Monolith will remember it.</text>
 	</string>
 	<string id="st_wotm_job_finish">
-		<text>The Monolith has seen it. Take this. (Placeholder.)</text>
+		<text>The Monolith maintains what still works. Take this.</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_name">
 		<text>Hunt: Chimeras</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_about">
-		<text>Chimeras have been seen in CNPP North. Nobody who counted them has come back. Leave none alive, then report to me. What you cut out of them is yours: the Regenerator takes such parts.</text>
+		<text>The Zone made chimeras to kill. The Monolith keeps you for the same purpose. Go to CNPP North, leave none of them alive and report to me. Keep the parts you cut out of them. The Regenerator takes them.</text>
 	</string>
 	<string id="st_taskboard_details_lider_monolith_haron_task_hunt_chimera">
-		<text>Species: Chimera\nLocation: CNPP North\nKill all of them\nRewards: money, goodwill, their parts</text>
+		<text>Species: Chimera\nLocation: CNPP North\nKill all of them</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the chimeras in CNPP North. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+		<text>CNPP North does not belong to beasts. Kill all the chimeras there. The marker shows where they are. Loot the bodies: the Artefact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). The chimeras are dead. Return to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
+		<text>The chimeras are dead, and you are not. Report to Charon in the basement of the Palace of Culture in Pripyat.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_name">
 		<text>Hunt: Burers</text>
 	</string>
 	<string id="st_wotm_hunt_burer_about">
-		<text>Burers have been seen in Zaton. Nobody who counted them has come back. Leave none alive, then report to me. What you cut out of them is yours: the Regenerator takes such parts.</text>
+		<text>Burers, in Zaton. They are small and slow, and men laugh at them once. You will not laugh. You will kill them all and report to me. Their parts are yours, for the Regenerator.</text>
 	</string>
 	<string id="st_taskboard_details_lider_monolith_haron_task_hunt_burer">
-		<text>Species: Burer\nLocation: Zaton\nKill all of them\nRewards: money, goodwill, their parts</text>
+		<text>Species: Burer\nLocation: Zaton\nKill all of them</text>
 	</string>
 	<string id="st_wotm_hunt_burer_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the burers in Zaton. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+		<text>Burers bend what is around them. The will of the Monolith does not bend. Go to Zaton and kill all of them. The marker shows where they are. Loot them for parts: the Artefact Part of the Regenerator takes them.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). The burers are dead. Return to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
+		<text>The burers are dead, and what they held in the air has fallen. Return to Charon in the basement of the Palace of Culture in Pripyat.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_name">
 		<text>Hunt: Bloodsuckers</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_about">
-		<text>Bloodsuckers have been seen in a building in Outskirts. Nobody who counted them has come back. Leave none alive, then report to me. What you cut out of them is yours: the Regenerator takes such parts.</text>
+		<text>Bloodsuckers have taken a spot in Outskirts. Nobody who went there to count them has come back. I do not need the number. I need them dead, all of them, and then your report. The parts you cut out of them are yours. The Regenerator takes them.</text>
 	</string>
 	<string id="st_taskboard_details_lider_monolith_haron_task_hunt_bloodsucker">
-		<text>Species: Bloodsucker\nLocation: Outskirts, inside a building\nKill all of them\nRewards: money, goodwill, their parts</text>
+		<text>Species: Bloodsucker\nLocation: Outskirts\nKill all of them</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+		<text>You will not see them first. That does not change the order. Go to the spot in Outskirts that the marker shows and kill all the bloodsuckers there. Loot them: the Artefact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). The bloodsuckers are dead. Return to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
+		<text>The bloodsuckers are dead. They can be seen now. Go back to Charon in the basement of the Palace of Culture in Pripyat and report.</text>
 	</string>
 	<string id="st_wotm_dead_drop_name">
 		<text>Dead Drop</text>
 	</string>
 	<string id="st_wotm_dead_drop_about">
-		<text>The Prophet's informants leave their documents in a stash. Bring them to me and to nobody else. If you find parts for the Regenerator next to them, keep them.</text>
+		<text>The Vessel's informants do not show themselves. They leave their documents in a stash. Bring them to me and to nobody else. What is written there does not concern you. If parts for the Regenerator lie beside them, keep those.</text>
 	</string>
 	<string id="st_taskboard_details_lider_monolith_haron_task_dead_drop">
-		<text>Location: a stash on this or a nearby level\nBring back the documents\nRewards: money, goodwill, parts in the stash</text>
+		<text>Location: a stash on this or a nearby level\nBring back the documents</text>
 	</string>
 	<string id="st_wotm_dead_drop_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). The Prophet's informants have left documents in a stash. The marker shows it.</text>
+		<text>The Vessel's informants listen. You carry. Their documents lie in a stash, and the marker shows it. Take the documents, and any parts for the Regenerator beside them.</text>
 	</string>
 	<string id="st_wotm_dead_drop_return">
-		<text>Repeatable, step 2 of 2 (placeholder text). Bring the documents to Charon in the basement of the Palace of Culture. Complete when you have talked to him.</text>
+		<text>You have the documents. Bring them to Charon in the basement of the Palace of Culture in Pripyat, and to nobody else.</text>
 	</string>
 	<string id="st_wotm_prophet_finale_0">
-		<text>Is there anything left to do?</text>
+		<text>What is left to do?</text>
 	</string>
 	<string id="st_wotm_prophet_finale_1">
-		<text>The last thing. The army believes there is something of ours in X-18, and in this moment our brothers let them bleed for it. Under cover of that fight I leave the Zone. Bring me through Dark Valley and down the road of Darkscape. Four brothers come with us. None of them will return. (Placeholder.)</text>
+		<text>The last thing. The army believes there is something of ours in X-18. There is nothing. Our brothers fight there to lure it out, so that it bleeds and nobody watches me leave the Zone. Its reinforcements are coming up the road of Darkscape. Bring me through Dark Valley and down that road, and break them on the way. An army broken here cannot hold the Zone. Four brothers come with us. None of them will return. They know it. I asked for you.</text>
 	</string>
 	<string id="st_wotm_finale_quest_name">
 		<text>The Will of the Monolith</text>
 	</string>
 	<string id="st_wotm_finale_quest_escort">
-		<text>Quest 6, step 1 of 5 (placeholder text). Bring the Prophet through Dark Valley and down the road of Darkscape to the crossing at the bottom. The battle for X-18 is only a distraction. The army has sent reinforcements: whoever you pass by comes after you. The marker moves on to the next squad once one is dead. Kill all soldiers at the crossing, only the captain there is one of us. The Prophet can go down but never dies; the four brothers can.</text>
+		<text>Bring the Vessel out of the Zone, and leave the army too weak to hold it. The battle for X-18 only lures the soldiers out. Go through Dark Valley and down the road of Darkscape to the crossing at the bottom, and break the reinforcements on the way: whoever you pass by comes after you. The marker moves on once a squad is dead. At the crossing kill every soldier but the captain, who is one of us.</text>
 	</string>
 	<string id="st_wotm_finale_quest_orders">
-		<text>Quest 6, step 2 of 5 (placeholder text). The soldiers are dead. Talk to the Prophet.</text>
+		<text>The crossing is silent. The soldiers are dead. Talk to the Vessel.</text>
 	</string>
 	<string id="st_wotm_finale_quest_captain">
-		<text>Quest 6, step 3 of 5 (placeholder text). The Prophet is gone. Take from the dead what you want, then talk to the captain.</text>
+		<text>The Vessel is gone, and nobody saw him go. Take what you want from the dead first, then talk to the captain.</text>
 	</string>
 	<string id="st_wotm_finale_quest_uniform">
-		<text>Quest 6, step 4 of 5 (placeholder text). Put on an army uniform. Take the time you need to find one; the captain comes with you.</text>
+		<text>A soldier came back from Darkscape. Look like one: put on an army uniform. Take the time you need to find one; the captain comes with you.</text>
 	</string>
 	<string id="st_wotm_finale_quest_kuznetsov">
-		<text>Quest 6, step 4 of 5 (placeholder text). Report to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom, in your army uniform and with the captain beside you.</text>
+		<text>Two came back, and the army will hear it from both. Report to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom, in your army uniform and with the captain beside you.</text>
 	</string>
 	<string id="st_wotm_finale_quest_return">
-		<text>Quest 6, last step (placeholder text). Report to Charon, in the basement of the Palace of Culture. Complete when you have talked to him.</text>
+		<text>Only the report is left. Go to Charon, in the basement of the Palace of Culture in Pripyat, and talk to him.</text>
 	</string>
 	<string id="st_wotm_finale_cross2">
 		<text>The army sends its last men. Hold the crossing.</text>
@@ -370,16 +370,16 @@
 		<text>They are all dead. The way is free.</text>
 	</string>
 	<string id="st_wotm_prophet_orders_1">
-		<text>Then I was never here. Cover my tracks. Brothers, the Monolith calls you: give it your lives, so that nobody can tell. You stay. The captain has a word for you. (Placeholder.)</text>
+		<text>Then the army is broken, and I was never here. Cover my tracks. The dead say nothing, but the living can be asked. Brothers, whoever of you still stands: the Monolith calls you. Give it your lives, here, now. Not you, brother. This time you stay. The captain has a word for you.</text>
 	</string>
 	<string id="st_wotm_captain_ending_0">
 		<text>What happens now?</text>
 	</string>
 	<string id="st_wotm_captain_ending_guide_1">
-		<text>Kuznetsov has seen you, a guide without a uniform. A witness who comes back from this alone is one question too many. The Monolith asks for your life. Do you give it? (Placeholder.)</text>
+		<text>Kuznetsov remembers you: the stranger who showed me the way. A stranger who comes back from this as well is one question too many, and he would ask it. So I go back alone. Your life was wanted once before, and you ran with it. Now the Monolith asks for it again. Do you give it?</text>
 	</string>
 	<string id="st_wotm_captain_ending_soldier_1">
-		<text>To Kuznetsov you are the last man of my escort, so stay that man. Put on an army uniform, and we both report to him as the only two who came back. I come with you. (Placeholder.)</text>
+		<text>Kuznetsov remembers you: the last of my escort. So stay that soldier. Put on an army uniform. It is not hard: one puts it on, and the others see what they expect. Then we both report to him, as the only two who came back. I come with you. The rest stay where they lie, and they will not contradict us.</text>
 	</string>
 	<string id="st_wotm_captain_ending_soldier_2">
 		<text>I will wear the uniform.</text>
@@ -391,22 +391,22 @@
 		<text>The will of the Monolith has been exceeded</text>
 	</string>
 	<string id="st_wotm_kuznetsov_report_0">
-		<text>Comrade Colonel, only the two of us came back.</text>
+		<text>Colonel, only the two of us came back.</text>
 	</string>
 	<string id="st_wotm_kuznetsov_report_1">
-		<text>All of them? And X-18 empty... You held out to the end, soldier. Take this, you have earned it. The captain stays with me. (Placeholder.)</text>
+		<text>All of them? And X-18 empty... I sent everything I had, for an empty cellar. You held out to the end, soldier. Others would have run. Here, you have earned it. There is hardly an army left in this place. Next time, let Kyiv send somebody else. The captain stays with me.</text>
 	</string>
 	<string id="st_wotm_charon_fulfilled_0">
 		<text>I was dead. I am here.</text>
 	</string>
 	<string id="st_wotm_charon_fulfilled_1">
-		<text>The Zone gave you back. Your debt is paid, and your mark is gone. (Placeholder.)</text>
+		<text>I know. I had struck you from the list. The brothers from the Brain Scorcher are on the same page, and for a while you were worth as much as they are. Then the Zone gave you back. It does not tell me why. Your debt is paid, and your mark is gone. Take this. If you walk away now, nothing will kill you for it. We will see if you walk.</text>
 	</string>
 	<string id="st_wotm_charon_exceeded_0">
-		<text>The Prophet is out of the Zone, and the army thanks me for it.</text>
+		<text>The Vessel is out of the Zone, and the army thanks me for it.</text>
 	</string>
 	<string id="st_wotm_charon_exceeded_1">
-		<text>Nobody expected you to return. Your debt is paid, and your mark is gone. (Placeholder.)</text>
+		<text>Nobody expected you to return. The army broke on that road, the brothers stayed on it, and you walked away. I have said that of you once before. Then it was a charge. Today it is a report. Your debt is paid, and your mark is gone. Take this. There will be other work.</text>
 	</string>
 	<string id="st_wotm_achievement_will">
 		<text>Achievement: The Will of the Monolith</text>
@@ -418,7 +418,7 @@
 		<text>The Will of the Monolith</text>
 	</string>
 	<string id="st_wotm_achievement_will_descr">
-		<text>You brought the Prophet out of the Zone, and the army will never know. The will of the Monolith has been fulfilled. (Placeholder.)</text>
+		<text>You brought the Vessel out of the Zone and broke the army on the way, and nobody is left who could tell. The will of the Monolith has been fulfilled.</text>
 	</string>
 	<string id="st_wotm_achievement_will_hint">
 		<text>The AK-12 Custom drops from Monolith soldiers. Better relations with the Monolith and Sin.</text>
@@ -427,7 +427,7 @@
 		<text>Against All Odds</text>
 	</string>
 	<string id="st_wotm_achievement_odds_descr">
-		<text>Nobody expected you to come back from Darkscape. You did, and the army thanked you for it. The will of the Monolith has been exceeded. (Placeholder.)</text>
+		<text>Nobody expected you to come back from Darkscape. You did, and the army thanked you for it. The will of the Monolith has been exceeded.</text>
 	</string>
 	<string id="st_wotm_achievement_odds_hint">
 		<text>The AK-12 Monolith's Light drops from high-ranked Monolith soldiers. Better relations with the army.</text>

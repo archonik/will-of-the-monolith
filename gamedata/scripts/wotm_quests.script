@@ -12,7 +12,7 @@ end
 
 local function left_monolith() -- for good; a disguise is not leaving
 	if get_actor_true_community() == "monolith" then return false end
-	-- the mark of the pact, from the Prophet's first quest until the report to Charon after the finale
+	-- the mark of the pact, from the Vessel's first quest until the report to Charon after the finale
 	if has_alife_info("wotm_marked") and not has_alife_info("wotm_left_monolith") then
 		if db.actor:is_talking() then db.actor:stop_talk() end
 		actor_menu.set_msg(1, game.translate_string("st_wotm_pact_broken"), 10)
@@ -861,7 +861,7 @@ function finish_captain()
 	give_info("wotm_captain_done")
 end
 
--- Charon's repeatable jobs besides the raids, from the assembly plans on: three hunts for the Artifact Part, a dead drop for the
+-- Charon's repeatable jobs besides the raids, from the assembly plans on: three hunts for the Artefact Part, a dead drop for the
 -- Technical Part. GAMMA offers them and takes them back by the names of their tasks, see tm_wotm.ltx.
 local HUNTS = { -- one of the marks at random
 	lider_monolith_haron_task_hunt_chimera = { level = "l12_stancia_2", smart = "aes2_monsters2",
@@ -963,7 +963,7 @@ local function dead_drop_target()
 	return load_var(db.actor, "wotm_dead_drop_stash")
 end
 
--- The finale. The Prophet and four legends come along as companions, through Dark Valley and down the road of Darkscape. The
+-- The finale. The Vessel and four legends come along as companions, through Dark Valley and down the road of Darkscape. The
 -- soldiers wait at their marks, see wotm_finale.ltx; the captain with the last of them is the spy from quest 5
 local DARK_VALLEY, DARKSCAPE = "l04_darkvalley", "k01_darkscape"
 -- X-18, a backdrop: the army storms the entrance, nobody has to win
@@ -1060,7 +1060,7 @@ end
 local function place_soldiers()
 	local marks, placed = SOLDIERS[level.name()], "wotm_finale_" .. level.name()
 	if not has_alife_info(placed) then
-		place_squads(marks, 4) -- 2 and 3 are the Prophet and his brothers; one engine group would share its enemies
+		place_squads(marks, 4) -- 2 and 3 are the Vessel and his brothers; one engine group would share its enemies
 		if level.name() == DARKSCAPE then place_squads({ CAPTAIN }, 18) end
 		give_info(placed)
 	end
@@ -1102,7 +1102,7 @@ local function prophet_joins()
 	local npc = get_story_object("wotm_prophet")
 	if not npc then return end
 	place_by(npc, "wotm_prophet_escort_squad")
-	place_by(db.actor, "wotm_brothers_squad", 3) -- not by the Prophet: one of them would stand in him
+	place_by(db.actor, "wotm_brothers_squad", 3) -- not by the Vessel: one of them would stand in him
 	release_npc(alife_object(npc:id()))
 end
 
@@ -1182,7 +1182,7 @@ end
 function start_finale()
 	give_info("wotm_finale_given")
 	bring_kuznetsov()
-	task_manager.get_task_manager():give_task("wotm_finale_quest", get_story_object_id("lider_monolith_haron")) -- the Prophet will be gone
+	task_manager.get_task_manager():give_task("wotm_finale_quest", get_story_object_id("lider_monolith_haron")) -- the Vessel will be gone
 end
 
 function finish_report()

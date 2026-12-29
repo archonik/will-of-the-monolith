@@ -1,6 +1,6 @@
 -- Usage: luajit test/quests.lua (from the repo root)
--- Plays quests 0 to 5, the finale, the repeat raids and Charon's other jobs against a stubbed game: Charon calls the Prophet once, for a story-mode Monolith only, and
--- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Prophet a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck; in quest 5 a spy takes the place of an army captain. The game skips a misspelled name silently, so every name is followed to its file.
+-- Plays quests 0 to 5, the finale, the repeat raids and Charon's other jobs against a stubbed game: Charon calls the Vessel once, for a story-mode Monolith only, and
+-- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Vessel a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck; in quest 5 a spy takes the place of an army captain. The game skips a misspelled name silently, so every name is followed to its file.
 local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
 local psi_storm_started
@@ -28,6 +28,8 @@ env.on_game_start()
 
 local dialogs, texts = read("configs/gameplay/dialogs_wotm.xml"), read("configs/text/eng/st_wotm_quests.xml") .. read("configs/text/eng/st_wotm_items.xml")
 local function has_text(key) assert(texts:match('id="' .. key .. '">%s*<text>[^<]'), key .. " has a text") end
+assert(not texts:lower():find("placeholder"), "the player reads the story, not our notes")
+for text in texts:gmatch("<text>(.-)</text>") do assert(not text:find("Prophet"), "he has one name, the Vessel: " .. text) end
 local function offered(id)
   local d = assert(dialogs:match('<dialog id="' .. id .. '">(.-)</dialog>'), id .. " exists")
   for i in d:gmatch("<has_info>([%w_]+)") do if not info[i] then return false end end
@@ -51,16 +53,16 @@ assert(not offered("wotm_charon_seek"), "story mode only")
 story, faction = true, "stalker"
 assert(not offered("wotm_charon_seek"), "Monolith only")
 faction = "monolith"
-assert(not offered("wotm_prophet_meet"), "the Prophet waits until Charon has sent the player")
+assert(not offered("wotm_prophet_meet"), "the Vessel waits until Charon has sent the player")
 
 talk("wotm_charon_seek")
-assert(#spawned == 1 and spawned[1] == "wotm_prophet@-17.2063,0.1437,203.5494", "the Prophet stands in the Palace of Culture")
+assert(#spawned == 1 and spawned[1] == "wotm_prophet@-17.2063,0.1437,203.5494", "the Vessel stands in the Palace of Culture")
 assert(tasks[1] == "wotm_seek_the_prophet<lider_monolith_haron", "Charon gives the quest")
-assert(not offered("wotm_charon_seek"), "a second talk would spawn a second Prophet")
+assert(not offered("wotm_charon_seek"), "a second talk would spawn a second Vessel")
 
 local task = read("configs/misc/task/tm_wotm.ltx")
 assert(task:match("%[wotm_seek_the_prophet%]([^%[]+)"):find("\nstoryline = true\n"), "a yellow story quest")
-assert(task:find("\ntarget = wotm_prophet\n"), "the marker leads to the Prophet")
+assert(task:find("\ntarget = wotm_prophet\n"), "the marker leads to the Vessel")
 has_text(task:match("\ntitle = ([%w_]+)"))
 has_text(task:match("\ndescr = ([%w_]+)"))
 local done = task:match("\ncondlist_0 = {%+([%w_]+)} complete")
@@ -88,7 +90,7 @@ assert(logic:find("pos:-17.2063,0.1437,203.5494 ", 1, true), "he stays where he 
 local profile, char = read("configs/gameplay/npc_profile_wotm.xml"), read("configs/gameplay/character_desc_wotm.xml")
 assert(npc:find("\ncharacter_profile = wotm_prophet\n") and profile:find('<character id="wotm_prophet">', 1, true), "profile")
 assert(profile:find("<specific_character>wotm_prophet<", 1, true) and char:find('<specific_character id="wotm_prophet"', 1, true), "character")
-assert(char:find("<actor_dialog>wotm_prophet_meet<", 1, true), "the Prophet has his dialogue")
+assert(char:find("<actor_dialog>wotm_prophet_meet<", 1, true), "the Vessel has his dialogue")
 assert(char:find("<actor_dialog>actor_break_dialog<", 1, true), "the player can end the conversation")
 has_text(char:match("<name>([%w_]+)"))
 has_text(char:match("<bio>([%w_]+)"))
@@ -163,16 +165,16 @@ setfenv(chunk, env)()
 env.on_game_start()
 
 faction = "stalker"
-assert(not offered("wotm_prophet_plans"), "the Prophet has work for the Monolith only")
+assert(not offered("wotm_prophet_plans"), "the Vessel has work for the Monolith only")
 faction, info.wotm_prophet_met = "monolith", nil
 assert(not offered("wotm_prophet_plans"), "quest 0 comes first")
 info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_deliver"), "nothing to hand over yet")
-assert(not info.wotm_marked, "meeting the Prophet binds nobody yet")
+assert(not info.wotm_marked, "meeting the Vessel binds nobody yet")
 talk("wotm_prophet_plans")
 assert(info.wotm_marked, "accepting his first quest makes the pact")
 assert(info.wotm_regenerator_active, "the recipes are switched on")
-assert(tasks[2] == "wotm_plans_quest<wotm_prophet" and next(item_at) == nil and #given == 0, "the Prophet gives the quest and no items")
+assert(tasks[2] == "wotm_plans_quest<wotm_prophet" and next(item_at) == nil and #given == 0, "the Vessel gives the quest and no items")
 assert(not offered("wotm_prophet_plans"), "once")
 
 local quest, quest_done
@@ -254,7 +256,7 @@ assert(not offered("wotm_prophet_plans_read"), "picking them up is not enough")
 inv.wotm_plans_artifact, info.wotm_plans_artifact, info.wotm_plans_technical = nil, true, nil
 assert(not offered("wotm_prophet_plans_read") and text() == "st_wotm_plans_quest_read", "nor is reading either one alone")
 info.wotm_plans_technical = true
-assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Prophet")
+assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel")
 inv.wotm_regenerator = item("wotm_regenerator")
 assert(not offered("wotm_prophet_deliver"), "part 1 closes before the prototype is accepted")
 inv.wotm_regenerator = nil
@@ -272,7 +274,7 @@ assert(pick("target") == nil and text() == "st_wotm_regenerator_quest_craft", "n
 assert(not offered("wotm_prophet_deliver"), "nothing to hand over yet")
 
 inv.wotm_regenerator, inv.wotm_regenerator_technical, inv.bread = item("wotm_regenerator"), item("wotm_regenerator_technical"), item("bread")
-assert(pick("target") == "wotm_prophet" and text() == "st_wotm_regenerator_quest_deliver", "back to the Prophet")
+assert(pick("target") == "wotm_prophet" and text() == "st_wotm_regenerator_quest_deliver", "back to the Vessel")
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_deliver")
 assert(info[quest_done] and not info.wotm_regenerator_active, "the quest ends and the recipes go")
@@ -317,7 +319,7 @@ assert(not offered("wotm_prophet_raid"), "quest 1 comes first")
 local factory = squads
 info.wotm_regenerator_done, squads = true, {}
 talk("wotm_prophet_raid")
-assert(tasks[4] == "wotm_raid_quest<wotm_prophet" and not offered("wotm_prophet_raid"), "the Prophet sends the player once")
+assert(tasks[4] == "wotm_raid_quest<wotm_prophet" and not offered("wotm_prophet_raid"), "the Vessel sends the player once")
 open("wotm_raid_quest")
 local raid_functor, raid_task = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the raid runs"), {}
 local function raid() return raid_functor(raid_task) end
@@ -418,7 +420,7 @@ raid()
 for _, s in pairs(squads) do for _, m in ipairs(s.npcs) do m.object.dead = true end end
 raid()
 assert(info.wotm_raid_won and army == -500 and surge(), "the raid is beaten, its kills cost nothing with the army, emissions are back")
-assert(target() == "wotm_prophet" and text() == "st_wotm_raid_quest_return" and not info[quest_done], "back to the Prophet")
+assert(target() == "wotm_prophet" and text() == "st_wotm_raid_quest_return" and not info[quest_done], "back to the Vessel")
 level_name, actor_pos, now = "pripyat", vec(0, 0, 0), now + 100000
 assert(raid() == nil and raid() == nil and health == 1, "the player may leave now")
 money, given = 0, {}
@@ -439,7 +441,7 @@ for sec, s in pairs(squads) do s.scripted_target = nil; s.section_name = functio
 local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}; callbacks.squad_on_update(other)
 assert(not other.scripted_target, "GAMMA's squads are left alone")
 for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
-for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"
 assert(raid() == "fail" and health == 0 and hud == "st_wotm_pact_broken", "leaving the Monolith fails the raid too, and breaks the pact")
 health = 1
@@ -594,7 +596,7 @@ info.wotm_raid_done, squads, given = true, {}, {}
 goodwill.monolith, goodwill.greh, told, money = 0, 0, 0, 0
 env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(gain == (goodwill[c] >= 0), "the message says whether it went up or down"); told = told + 1 end
 talk("wotm_prophet_lab")
-assert(tasks[#tasks] == "wotm_lab_quest<wotm_prophet" and not offered("wotm_prophet_lab"), "the Prophet sends the player once")
+assert(tasks[#tasks] == "wotm_lab_quest<wotm_prophet" and not offered("wotm_prophet_lab"), "the Vessel sends the player once")
 assert(table.concat(given, " ") == "morphine morphine", "with two morphine for the way down")
 for _, trigger in ipairs({"yan_test_info", "x16_zasada_2", "x16_zasada_3", "x16_zasada_4", "yan_controller_respawn_01", "brain_snork_respawn_01"}) do
   assert(info[trigger], trigger .. " spawns no more mutants")
@@ -692,7 +694,7 @@ assert(not offered("wotm_prophet_lab_data"), "nothing to hand over yet")
 inv.wotm_lab_data = item("wotm_lab_data")
 lab() lab()
 holds("exit1", "legend master master master") holds("exit2", "master veteran veteran veteran")
-assert(count("^wotm_lab_") == placed and target() == "wotm_prophet" and text() == "st_wotm_lab_quest_return", "both ways out are held, and the marker leads to the Prophet")
+assert(count("^wotm_lab_") == placed and target() == "wotm_prophet" and text() == "st_wotm_lab_quest_return", "both ways out are held, and the marker leads to the Vessel")
 inv.wotm_lab_data = nil
 lab()
 assert(count("^wotm_lab_") == placed and target() == "wotm_lab_data", "a dropped case is marked again and brings nobody new")
@@ -712,7 +714,7 @@ for _, rifle in ipairs({"wpn_wotm_ak12", "wpn_wotm_ak12_acog", "wpn_wotm_ak12_mo
 end
 inv.rifle, inv.wotm_lab_data = nil, nil
 assert(not offered("wotm_prophet_lab_data"), "paid once")
-for _, d in ipairs({"lab", "lab_data"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+for _, d in ipairs({"lab", "lab_data"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 info.wotm_lab_done, info.wotm_left_monolith = nil, true
 assert(respawns("x162_st_burer"), "leaving the Monolith frees X-16 too")
 faction = "stalker"
@@ -725,7 +727,7 @@ assert(not offered("wotm_prophet_convoy"), "quest 3 comes first")
 info.wotm_lab_done, squads, given, released, item_at = true, {}, {}, {}, {}
 goodwill.monolith, goodwill.greh, told, money, army, enemy = 0, 0, 0, 0, -500, "army"
 talk("wotm_prophet_convoy")
-assert(tasks[#tasks] == "wotm_convoy_quest<wotm_prophet" and not offered("wotm_prophet_convoy") and #given == 0, "the Prophet sends the player once")
+assert(tasks[#tasks] == "wotm_convoy_quest<wotm_prophet" and not offered("wotm_prophet_convoy") and #given == 0, "the Vessel sends the player once")
 open("wotm_convoy_quest")
 local convoy = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
@@ -837,7 +839,7 @@ assert(not offered("wotm_prophet_convoy_cases"), "nothing to hand over yet")
 inv.wotm_convoy_uniform = item("wotm_convoy_uniform")
 assert(target() == "wotm_convoy_armor" and text() == "st_wotm_convoy_quest_search" and not offered("wotm_prophet_convoy_cases"), "one case is not enough")
 inv.wotm_convoy_armor = item("wotm_convoy_armor")
-assert(target() == "wotm_prophet" and text() == "st_wotm_convoy_quest_return", "the marker leads to the Prophet")
+assert(target() == "wotm_prophet" and text() == "st_wotm_convoy_quest_return", "the marker leads to the Vessel")
 level_name = "pripyat"
 assert(not info[quest_done], "still open")
 talk("wotm_prophet_convoy_cases")
@@ -847,7 +849,7 @@ assert(count("^wotm_convoy_") == 0 and released.wotm_convoy_truck, "the survivor
 assert(not offered("wotm_prophet_convoy_cases"), "paid once")
 assert(info.wotm_convoy_alarm, "quest 5 still sees that it came to a fight")
 inv.wotm_convoy_uniform, inv.wotm_convoy_armor = nil, nil
-for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+for _, d in ipairs({"convoy", "convoy_cases"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 info.wotm_convoy_done, info.wotm_left_monolith, faction = nil, true, "stalker"
 released = {}
 assert(convoy() == "fail" and released.wotm_convoy_truck, "leaving the Monolith fails the quest, the truck goes too")
@@ -950,7 +952,7 @@ colonel = nil; escort(nil)
 assert(brought_back == 2, "also when his body is gone")
 colonel = {id = 9, alive = function() return true end}
 
-assert(tasks[#tasks] == "wotm_captain_quest<wotm_prophet" and not offered("wotm_prophet_captain"), "the Prophet sends the player once")
+assert(tasks[#tasks] == "wotm_captain_quest<wotm_prophet" and not offered("wotm_prophet_captain"), "the Vessel sends the player once")
 open("wotm_captain_quest")
 captain_step = assert(env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")], "the steps run")
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
@@ -1039,7 +1041,7 @@ assert(info.wotm_captain_guide, "Kuznetsov remembers a guide, who can't live to 
 info.wotm_captain_planted, info.wotm_captain_guide, looks = nil, nil, "army"
 talk("wotm_kuznetsov_soldier")
 assert(info.wotm_captain_planted and not info.wotm_captain_guide, "a soldier can")
-assert(target() == "wotm_prophet" and text() == "st_wotm_captain_quest_return", "the marker leads to the Prophet")
+assert(target() == "wotm_prophet" and text() == "st_wotm_captain_quest_return", "the marker leads to the Vessel")
 talking = true
 captain_step()
 assert(not dark, "the player can read to the end")
@@ -1052,7 +1054,7 @@ assert(not info[quest_done], "still open")
 talk("wotm_prophet_captain_planted")
 assert(info[quest_done] and money == 30000 and #given == 0 and liked(1), "30,000 RU, 150 goodwill with the Monolith and with Sin")
 assert(not offered("wotm_prophet_captain_planted"), "paid once")
-for _, d in ipairs({"captain", "captain_planted"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+for _, d in ipairs({"captain", "captain_planted"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 for _, who in ipairs({"wotm_spy", "wotm_captain"}) do
   local c = assert(char:match('<specific_character id="' .. who .. '"(.-)</specific_character>'), who .. " exists")
   has_text(c:match("<name>([%w_]+)")); has_text(c:match("<bio>([%w_]+)"))
@@ -1072,7 +1074,7 @@ info.wotm_left_monolith, faction, online = nil, "monolith", {}
 assert(captain_step() == nil, "the test goes on")
 squads = factory
 
--- The finale: the Prophet leaves the Zone. Quest 5 ended with a guide or a soldier, and that alone decides how this one ends
+-- The finale: the Vessel leaves the Zone. Quest 5 ended with a guide or a soldier, and that alone decides how this one ends
 do
 local FULL = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_marked = true, wotm_plans_done = true, wotm_captain_given = true, wotm_captain_planted = true}
 local achieved, prophet, dead_bodies, travelled = {}, nil, {}, nil
@@ -1096,7 +1098,7 @@ env.xr_effects.kill_squad = function(actor, _, p) assert(actor == env.db.actor);
 env.level.add_pp_effector = function(name) if name == "fade_in_out.ppe" then dark = true else jolts = jolts + 1 end end
 goodwill.army = 0
 local step, target
-local function members() -- the game knows only those near the player; the Prophet and the captain have their own objects
+local function members() -- the game knows only those near the player; the Vessel and the captain have their own objects
   env.level.object_by_id = function(id)
     for _, s in pairs(squads) do for _, m in ipairs(s.npcs) do
       if m.id == id then
@@ -1108,7 +1110,7 @@ local function members() -- the game knows only those near the player; the Proph
     end end
   end
 end
-local function set_out(guide) -- to the moment the Prophet and his brothers are with the player
+local function set_out(guide) -- to the moment the Vessel and his brothers are with the player
   info = {}; for i in pairs(FULL) do info[i] = true end
   info.wotm_captain_guide = guide
   squads, online, dark, talking, level_name, looks, army, enemy = {}, {}, nil, false, "l11_pripyat", "monolith", 100, "army"
@@ -1134,14 +1136,14 @@ local function set_out(guide) -- to the moment the Prophet and his brothers are 
   env.safe_release_manager.release = function(o) assert(o.id == 3); prophet, online.wotm_prophet = nil, nil end -- alife_release does nothing for him, he has no squad
   assert(events[1]() == true, "in the dark")
   env.alife_object = by_squad
-  assert(not prophet and forgotten == 3 and squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "one Prophet, now with a squad")
-  for _, v in ipairs(squads.wotm_brothers_squad.at) do assert(v ~= squads.wotm_prophet_escort_squad.at[1], "nobody stands in the Prophet") end
+  assert(not prophet and forgotten == 3 and squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "one Vessel, now with a squad")
+  for _, v in ipairs(squads.wotm_brothers_squad.at) do assert(v ~= squads.wotm_prophet_escort_squad.at[1], "nobody stands in the Vessel") end
   comes_online("wotm_prophet_escort", 5)
 end
 set_out(true)
-assert(tasks[#tasks] == "wotm_finale_quest<lider_monolith_haron", "Charon gives it: the Prophet will be gone, and with him his tasks")
+assert(tasks[#tasks] == "wotm_finale_quest<lider_monolith_haron", "Charon gives it: the Vessel will be gone, and with him his tasks")
 captain_step = step; goes_with_player(online.wotm_prophet_escort, 4)
-assert(field("wotm_prophet_escort", "character_profile") == "wotm_prophet", "the same Prophet")
+assert(field("wotm_prophet_escort", "character_profile") == "wotm_prophet", "the same Vessel")
 local brothers = squads.wotm_brothers_squad
 assert(#brothers.npcs == 4 and companions[brothers.id] == brothers, "four brothers come along")
 for _, m in ipairs(brothers.npcs) do
@@ -1277,7 +1279,7 @@ end
 
 -- his last commands
 table.remove(brothers.npcs, 1) -- as the game does with a dead one
-assert(target() == "wotm_prophet_escort" and text() == "st_wotm_finale_quest_orders", "the Prophet first")
+assert(target() == "wotm_prophet_escort" and text() == "st_wotm_finale_quest_orders", "the Vessel first")
 assert(not offered("wotm_captain_ending_guide"), "the captain after him")
 talk("wotm_prophet_orders")
 assert(not offered("wotm_prophet_orders"), "said once")
@@ -1287,7 +1289,7 @@ talking = false; step()
 assert(#dead_bodies == 3 and dark and squads.wotm_prophet_escort_squad and not companions[brothers.id], "those left alive die before the player's eyes")
 dark = nil; step()
 assert(#dead_bodies == 3 and not dark, "once")
-assert(events[1]() == true and not squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "then the Prophet is gone, and their bodies stay")
+assert(events[1]() == true and not squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "then the Vessel is gone, and their bodies stay")
 online.wotm_prophet_escort = nil; step()
 assert(target() == "wotm_impostor" and text() == "st_wotm_finale_quest_captain", "now the captain")
 impostor.liking, before = 2, army; army = before - 40; step()
@@ -1411,7 +1413,7 @@ assert(not info.wotm_regenerator_active and released.wotm_plans_artifact, "no re
 faction, info.wotm_prophet_called, info.wotm_prophet_met = "monolith", nil, nil
 assert(not offered("wotm_charon_seek"), "no second chance from Charon")
 info.wotm_prophet_called = true
-assert(not offered("wotm_prophet_meet"), "nor from the Prophet")
+assert(not offered("wotm_prophet_meet"), "nor from the Vessel")
 info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_plans"), "nor for quest 1")
 callbacks.on_game_load()
@@ -1446,7 +1448,7 @@ for sec, beh in pairs({wotm_ecolog_squad = "ecolog", wotm_unisg_squad = "unisg"}
   assert(path:find("\npt2 = 15000,guard | pos:" .. squads[sec].pos.x, 1, true), beh .. " spawns at the corner, its second stop")
   assert(path:find("\npt1 = ") and path:find("\npt3 = "), beh .. " walks an L")
 end
-for _, d in ipairs({"plans", "plans_read", "deliver"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
+for _, d in ipairs({"plans", "plans_read", "deliver"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 
 -- Charon and Kuznetsov are GAMMA's characters: their files are patched while they load, and no other file is touched.
 local hook, added
@@ -1519,7 +1521,7 @@ assert(#on_board() == 0, "not before the plans are read: nobody knows the ingred
 info.wotm_plans_done = true
 assert(#on_board() == 4, "all four jobs")
 for _, i in ipairs({"wotm_finale_given", "wotm_finale_orders", "wotm_finale_done"}) do info[i] = true end
-assert(#on_board() == 4, "Charon stays when the Prophet leaves the Zone, so his jobs go on")
+assert(#on_board() == 4, "Charon stays when the Vessel leaves the Zone, so his jobs go on")
 info.wotm_left_monolith = true; assert(#on_board() == 0, "Monolith only"); info.wotm_left_monolith = nil
 for _, id in ipairs(on_board()) do
   quest = own(id)
@@ -1529,12 +1531,12 @@ for _, id in ipairs(on_board()) do
 end
 for _, id in ipairs({CHARON .. "_task_3", HUNT .. "chimera", HUNT .. "burer", HUNT .. "bloodsucker", DROP}) do -- the lines below the title on the board
   local card = assert(texts:match('"st_taskboard_details_' .. id .. '">%s*<text>([^<]+)'), id .. " has a card")
-  assert(card:find("Location: ", 1, true) and card:find("Rewards: ", 1, true), id .. " says where and what for")
+  assert(card:find("Location: ", 1, true) and not card:find("Reward"), id .. " says where, and no text names the pay")
   assert(not id:find("hunt") or card:find("Species: " .. id:match("hunt_(.)"):upper() .. id:match("hunt_.(.+)"), 1, true), "and what to hunt")
   -- the board finds the place anywhere in the text, and pays 7 times its usual star bonus for the plant
   assert(not card:find("Chernobyl NPP") and not card:find("Monolith"), id .. " gets the board's usual bonus")
   for _, part in ipairs(id:find("hunt") and {"_about", "_go", "_return"} or {}) do
-    local said = (card .. " " .. texts:match('"st_wotm_' .. id:match("_task_(.+)") .. part .. '">%s*<text>([^<]+)')):lower():gsub("step %d of %d", "")
+    local said = (card .. " " .. texts:match('"st_wotm_' .. id:match("_task_(.+)") .. part .. '">%s*<text>([^<]+)')):lower()
     for word in said:gmatch("%w+") do assert(not word:find("^%d") and not ({one = 1, two = 1, three = 1, both = 1})[word], id .. " tells how many there are: " .. word) end
   end
 end

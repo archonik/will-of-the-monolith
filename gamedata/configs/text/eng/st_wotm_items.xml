@@ -4,13 +4,13 @@
 		<text>Regenerator: Technical Part</text>
 	</string>
 	<string id="st_wotm_regenerator_technical_descr">
-		<text>The housing: capacitor banks and copper windings in a scrap metal frame, fed by two military battery units. It hums, but the chamber in the middle is empty.</text>
+		<text>The housing: capacitor banks and copper windings in a frame of scrap metal, fed by two military battery units. It already hums, although the chamber in the middle is empty.</text>
 	</string>
 	<string id="st_wotm_regenerator_artifact">
-		<text>Regenerator: Artifact Part</text>
+		<text>Regenerator: Artefact Part</text>
 	</string>
 	<string id="st_wotm_regenerator_artifact_descr">
-		<text>The core: a Battery artifact wired into living tissue, sealed in a glass tube that glows yellow. Seven hearts beat around it in one rhythm, and what is left of three burers' brains keeps them in time.</text>
+		<text>The core: a Battery artefact wired into living tissue, sealed in a glass tube that glows yellow. Seven hearts beat around it in one rhythm, and what is left of three burers' brains keeps them in time.</text>
 	</string>
 	<string id="st_wotm_regenerator">
 		<text>Regenerator Prototype</text>
@@ -25,22 +25,22 @@
 		<text>One half of the plans. Circuit diagrams and parts lists for a device that heals; whoever drew them left the power source blank.</text>
 	</string>
 	<string id="st_wotm_plans_artifact">
-		<text>Regenerator Plans: Artifact Half</text>
+		<text>Regenerator Plans: Artefact Half</text>
 	</string>
 	<string id="st_wotm_plans_artifact_descr">
-		<text>The other half of the plans. Anatomical sketches of mutants, an artifact drawn where the heart should be, and a warning not to let it stop beating.</text>
+		<text>The other half of the plans. Anatomical sketches of mutants, an artefact drawn where the heart should be, and a warning not to let it stop beating.</text>
 	</string>
 	<string id="st_wotm_plans_assembly">
 		<text>Regenerator Plans: Assembly</text>
 	</string>
 	<string id="st_wotm_plans_assembly_descr">
-		<text>The Prophet's own hand. A few pages on seating the core in the housing and waking the machine without stopping either heart.</text>
+		<text>The hand is the Vessel's, the words are not. A few pages on seating the core in the housing and waking the machine without letting the hearts stop.</text>
 	</string>
 	<string id="st_wotm_lab_data">
 		<text>Psi-Calibration Data</text>
 	</string>
 	<string id="st_wotm_lab_data_descr">
-		<text>A locked, fireproof case from the control center of Laboratory X-16. Inside are the measurements that tell a machine how loud the Monolith may speak.</text>
+		<text>A locked, fireproof case from the control center of Laboratory X-16. Inside are the measurements that tell a machine how loudly the Monolith can speak before a mind gives way.</text>
 	</string>
 	<string id="st_wotm_convoy_uniform">
 		<text>Case with Uniform Parts</text>
@@ -52,15 +52,15 @@
 		<text>Case with Armour Parts</text>
 	</string>
 	<string id="st_wotm_convoy_armor_descr">
-		<text>A locked, heavy case from the army's transport. Plates, straps and padding for an officer's body armour.</text>
+		<text>A locked, heavy case from the army's transport. Plates, straps and padding for an officer's body armour. Nothing on them says which officer.</text>
 	</string>
 	<string id="st_wotm_plans_read">
-		<text>You study the plans until you know them by heart. New recipes are available in the workshop.</text>
+		<text>You read the plans until they feel like something you have always known. New recipes are available in the workshop.</text>
 	</string>
 	<string id="st_wotm_documents">
 		<text>Informants' Documents</text>
 	</string>
 	<string id="st_wotm_documents_descr">
-		<text>A notebook full of encrypted lines. Only the Prophet can read it.</text>
+		<text>A notebook full of encrypted lines. To you they say nothing. Only the Vessel can read them.</text>
 	</string>
 </string_table>
