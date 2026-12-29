@@ -8,6 +8,7 @@ local info, story, faction, spawned, tasks = {}, true, "monolith", {}, {}
 local env = setmetatable({
   IsStoryMode = function() return story end,
   get_actor_true_community = function() return faction end,
+  set_actor_true_community = function(new) faction = new end,
   give_info = function(i) info[i] = true end,
   vector = function() return {set = function(_, x, y, z) return x .. "," .. y .. "," .. z end} end,
   alife_create = function(sec, pos) table.insert(spawned, sec .. "@" .. pos) end,
@@ -438,9 +439,15 @@ for _, post in ipairs({"outside1", "outside2", "inside"}) do
 end
 assert(read("configs/scripts/wotm_raid_army.ltx"):find("\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "the soldiers come for the player")
 for wave = 1, 4 do for _, o in ipairs(soldiers(wave)) do assert(field(o.section, "custom_data") == "scripts\\wotm_raid_army.ltx", o.section .. " knows it") end end
-for sec, s in pairs(squads) do s.scripted_target = nil; s.section_name = function() return sec end; callbacks.squad_on_update(s) end -- an emission ended
-local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}; callbacks.squad_on_update(other)
-assert(not other.scripted_target, "GAMMA's squads are left alone")
+local other = {id = 5, section_name = function() return "army_sim_squad_veteran" end}
+squads.other, env.SIMBOARD.squads = other, {}
+for sec, s in pairs(squads) do s.scripted_target, env.SIMBOARD.squads[s.id] = nil, true end
+squads.wotm_raid_guards_inside.scripted_target = "7"
+callbacks.actor_on_interaction("anomalies", nil, "psi_storm_end"); assert(not events.wotm_keep_targets, "nothing clears them then")
+callbacks.actor_on_interaction("anomalies", nil, "emission_end")
+assert(events.wotm_keep_targets() == true, "once per emission")
+assert(not other.scripted_target and squads.wotm_raid_guards_inside.scripted_target == "7", "GAMMA's squads are left alone, and those with a target")
+squads.other, squads.wotm_raid_guards_inside.scripted_target = nil, tostring(squads.wotm_raid_guards_inside.id)
 for sec, s in pairs(squads) do assert(s.scripted_target == tostring(s.id) and field(sec, "story_id") == sec, sec .. " stays in the raid") end
 for _, d in ipairs({"raid", "raid_won"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Vessel says " .. d) end
 info.wotm_raid_won, faction = nil, "stalker"
@@ -565,7 +572,10 @@ local body = assert(read("configs/items/items/items_wotm.ltx"):match("%[" .. dev
 assert(body:find("placeable\\light_altar.ogf", 1, true) and not body:find("item_section") and not body:find("ui_on"), "nobody can take or switch it")
 local function stay(seconds) for _ = 1, seconds do now = now + 1000; callbacks.actor_on_update() end end
 local function near(x) return math.abs(x) < 1e-6 end
+level_name = "pripyat"; callbacks.actor_on_first_update()
+assert(not callbacks.actor_on_update, "nothing runs every frame outside the CNPP")
 level_name, actor_pos = "l12_stancia", vec(device.pos.x + 11, device.pos.y, device.pos.z)
+callbacks.actor_on_first_update(); callbacks.actor_on_item_take = nil
 healed, jolts, psy = 0, 0, 1
 stay(100)
 assert(healed == 0 and jolts == 0, "nothing 11 m away")
@@ -589,7 +599,6 @@ assert(healed == 0, "no healing within 5 seconds of a hit")
 stay(1); assert(healed > 0, "then it goes on")
 env.db.actor.bleeding, healed = 0.1, 0; stay(20); assert(healed == 0, "bleeding is damage too")
 env.db.actor.bleeding = 0
-local on = level_name; level_name = "pripyat"; stay(20); assert(healed == 0, "only at the CNPP"); level_name = on
 
 -- Quest 3: Calibration
 info.wotm_raid_done, info.wotm_left_monolith = nil, nil
@@ -622,9 +631,11 @@ local zone, gone = { -- what an earlier visit left behind: id, kind, level
 for id, o in pairs(zone) do o.id = id; o.community = function() return o.comm end end
 local squad_object, release = env.alife_object, env.alife_release
 env.alife_object = function(id) return zone[id] end
-env.alife_release = function(o) if o.group_id then gone[o.id] = true end return o.group_id ~= nil end -- like GAMMA's
+env.alife_release = function(o) assert(not walking, "a release breaks the engine's walk"); if o.group_id then gone[o.id] = true end return o.group_id ~= nil end -- like GAMMA's
 local sim = env.alife
-env.alife = function() return {release = function(_, o, now) assert(now and not o.group_id, "a squad member leaves through his squad"); gone[o.id] = true end} end
+zone[0] = {id = 0, comm = "zombied", m_game_vertex_id = "l08u_brainlab", community = function(o) return o.comm end} -- the player, in the worst case
+local walking
+env.alife = function() return {iterate_objects = function(_, f) walking = true; for _, o in pairs(zone) do f(o) end walking = false end, release = function(_, o, now) assert(now and not o.group_id, "a squad member leaves through his squad"); gone[o.id] = true end} end
 env.IsMonster = function(o) return o.monster end
 env.IsStalker = function(o) return o.comm ~= nil end
 
@@ -635,7 +646,7 @@ assert(looks == "killer", "a disguise is good for the way to X-16")
 level_name = "l08u_brainlab"
 lab() lab() lab()
 assert(looks == "monolith" and hud == "st_wotm_no_disguise", "but not for walking past the guards")
-assert(gone[3] and gone[4] and not gone[5] and not gone[6] and not gone[7], "X-16's mutants and zombies are gone, and nothing else")
+assert(gone[3] and gone[4] and not gone[5] and not gone[6] and not gone[7] and not gone[0], "X-16's mutants and zombies are gone, and nothing else")
 env.alife_object, env.alife_release, env.alife = squad_object, release, sim
 assert(item_at.wotm_lab_data and target() == "wotm_lab_data", "the case lies there")
 local posts, lab_groups, placed = read("configs/scripts/wotm_lab.ltx"), {}, 0
@@ -894,6 +905,7 @@ local function comes_online(sec, id) -- the only member of its squad
     position = function(o) return o.at end, level_vertex_id = function() return 30 end, game_vertex_id = function() return 40 end,
     set_health_ex = function(o, h) o.health = h end}
   online[sec] = npc
+  callbacks.npc_on_net_spawn(npc)
   return npc
 end
 local function goes_with_player(npc, others) -- the spy's whole contract, before and after the swap; others join with him
@@ -960,6 +972,8 @@ captain_step = assert(env.task_status_functor[quest:match("\nstatus_functor = ([
 target = assert(env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")], "the marker follows them")
 captain_step()
 assert(set_up == 0, "nothing to do while the spy is not there")
+callbacks.npc_on_net_spawn(item("sim_default_monolith_3"))
+assert(not callbacks.on_enemy_eval, "without a companion of ours the game has nobody to ask us about")
 goes_with_player(comes_online("wotm_spy", 5))
 assert(hits_kuznetsov() == false, "the quest needs Kuznetsov")
 assert(env.CAI_Stalker__BeforeHitCallback(item("wotm_prophet"), {power = 1}, 0) == "GAMMA's", "nobody else is spared")
@@ -1418,18 +1432,20 @@ info.wotm_prophet_called = true
 assert(not offered("wotm_prophet_meet"), "nor from the Vessel")
 info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_plans"), "nor for quest 1")
-callbacks.on_game_load()
-local watch = events.wotm_watch_faction
-info, faction = {}, "stalker"
-assert(watch() == false and not info.wotm_left_monolith, "the quest line has not begun")
-info, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_marked = true}, "monolith"
-assert(watch() == false and offered("wotm_prophet_plans"), "a Monolith between two quests goes on")
-faction, health = "stalker", nil
-watch()
+local function join(new) -- however it happens, the game changes the faction with this
+  events.wotm_check_faction = nil
+  env.set_actor_true_community(new, true)
+  assert(faction == new and events.wotm_check_faction() == true, "one look per change")
+end
+info = {}; join("stalker")
+assert(not info.wotm_left_monolith, "the quest line has not begun")
+info = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_marked = true}; join("monolith")
+assert(offered("wotm_prophet_plans"), "a Monolith between two quests goes on")
+health = nil; join("stalker")
 faction = "monolith"
 assert(not offered("wotm_prophet_plans") and health == 0, "leaving between two quests counts too")
 info, faction, health = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_done = true}, "stalker", nil
-watch()
+events.wotm_check_faction = nil; callbacks.on_game_load(); events.wotm_check_faction() -- saved within the second after the change
 assert(info.wotm_left_monolith and health == nil, "without the mark, before the pact or after the last quest, nobody dies for it")
 faction = "monolith"
 
