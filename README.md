@@ -189,7 +189,7 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 
 | Where | Army |
 |---|---|
-| Dark Valley, X-18: a battle for show, 8 Monolith against 12 soldiers | nobody has to win it |
+| Dark Valley, X-18: a battle for show, 8 Monolith against 12 soldiers | begins when the player is within 150 m; nobody has to win it |
 | Dark Valley, before the exit to Darkscape | 2 squads of 1 master, 3 veterans |
 | Darkscape, road 1 and 2 | 2 squads of 1 master, 3 veterans each |
 | Darkscape, road 3 and 4 | 1 master, 3 veterans and 1 legend, 3 masters each |
@@ -197,8 +197,8 @@ companion slots, and in a disguise attack nobody until the player does. The Prop
 | Darkscape, the crossing | 2 waves of 4 squads of 1 legend, 2 masters, 1 veteran |
 
 Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then all
-squads of the encounter go after them and never stop. In Darkscape the marker leads from squad to squad, on to the next
-one once a squad is dead, and to the crossing after the last or as soon as the soldiers there attack. Only the crossing has to be won. Its second wave comes 30 seconds after
+squads of the encounter go after them and never stop. The marker leads from squad to squad, on to the next one once a
+squad is dead: in Dark Valley and then to the exit, in Darkscape and then to the crossing, there also as soon as its soldiers attack. Only the crossing has to be won. Its second wave comes 30 seconds after
 two or fewer of the first are left, and attacks right away. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
 Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
 him, and he can't be killed.

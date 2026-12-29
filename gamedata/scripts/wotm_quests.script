@@ -1060,6 +1060,7 @@ local SECOND_WAVE = {
 }
 local CAPTAIN = { "wotm_impostor_squad", 404.4614, -1.6704, -454.2824, 873880, 1117 }
 local ALERT_RADIUS = 100
+local X18_RADIUS = 150
 local PALACE = { -3.59, -3.50, 189.80, 98087, 3069 } -- where a new Monolith game starts, near Charon
 local second_wave_at
 
@@ -1078,26 +1079,33 @@ local function finale_attacks(_, npc)
 	return name ~= nil and has_alife_info(name .. "_alarm")
 end
 
+local function player_near(mark, radius)
+	return db.actor:position():distance_to(vector():set(mark[2], mark[3], mark[4])) < radius
+end
+
+-- not before the player is near: it is over within minutes, and GAMMA removes the bodies far from the player
+local function battle_for_x18()
+	if has_alife_info("wotm_finale_x18") or not player_near(X18_BROTHERS[1], X18_RADIUS) then return end
+	place_squads(X18_BROTHERS, 20)
+	place_squads(X18_ARMY, 20 + #X18_BROTHERS)
+	for _, m in ipairs(X18_ARMY) do
+		get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
+	end
+	give_info("wotm_finale_x18")
+end
+
 local function place_soldiers()
 	local marks, placed = SOLDIERS[level.name()], "wotm_finale_" .. level.name()
 	if not has_alife_info(placed) then
 		place_squads(marks, 4) -- 2 and 3 are the Prophet and his brothers; one engine group would share its enemies
-		if level.name() == DARKSCAPE then
-			place_squads({ CAPTAIN }, 18)
-		else
-			place_squads(X18_BROTHERS, 20)
-			place_squads(X18_ARMY, 20 + #X18_BROTHERS)
-			for _, m in ipairs(X18_ARMY) do
-				get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
-			end
-		end
+		if level.name() == DARKSCAPE then place_squads({ CAPTAIN }, 18) end
 		give_info(placed)
 	end
 	for _, m in ipairs(marks) do
 		local squad = get_story_se_object(m[1])
 		if squad then
 			sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
-			if db.actor:position():distance_to(vector():set(m[2], m[3], m[4])) < ALERT_RADIUS then give_info(encounter_of(squad) .. "_alarm") end
+			if player_near(m, ALERT_RADIUS) then give_info(encounter_of(squad) .. "_alarm") end
 		end
 	end
 end
@@ -1181,8 +1189,7 @@ local function finale_step()
 		brothers_join()
 		if not on_the_way or has_alife_info("wotm_finale_won") then return end
 		place_soldiers()
-		if level.name() == DARK_VALLEY then return end
-		crossing_step()
+		if level.name() == DARK_VALLEY then battle_for_x18() else crossing_step() end
 	end
 end
 
@@ -1197,18 +1204,23 @@ local function last_soldier() -- at the crossing, so that nobody has to search f
 	return id
 end
 
+local function next_squad(marks, last) -- one squad at a time
+	for i = 1, last do
+		local id = get_story_object_id(marks[i][1])
+		if id then return id end
+	end
+end
+
 local function finale_target()
 	if has_alife_info("wotm_finale_reported") or has_alife_info("wotm_finale_killed") then return get_story_object_id("lider_monolith_haron") end
 	if has_alife_info("wotm_finale_report") and in_uniform() then return get_story_object_id(KUZNETSOV) end
 	if has_alife_info("wotm_finale_alone") then return get_story_object_id("wotm_impostor") end
 	if has_alife_info("wotm_finale_won") then return get_story_object_id("wotm_prophet_escort") end
-	if level.name() ~= DARKSCAPE then return SIMBOARD.smarts_by_names.val_smart_terrain_7_11.id end -- near the exit to Darkscape
-	if has_alife_info("wotm_finale_cross1_alarm") then return last_soldier() or get_story_object_id("wotm_impostor") end
-	for i = 1, 10 do -- down the road, one squad at a time
-		local id = get_story_object_id(SOLDIERS[DARKSCAPE][i][1])
-		if id then return id end
+	if level.name() ~= DARKSCAPE then
+		return next_squad(SOLDIERS[DARK_VALLEY], 2) or get_story_object_id("val_space_restrictor_to_darkscape")
 	end
-	return get_story_object_id("wotm_impostor")
+	if has_alife_info("wotm_finale_cross1_alarm") then return last_soldier() or get_story_object_id("wotm_impostor") end
+	return next_squad(SOLDIERS[DARKSCAPE], 10) or get_story_object_id("wotm_impostor") -- the road, then the crossing
 end
 
 function start_finale()
