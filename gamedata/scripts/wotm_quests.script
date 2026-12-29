@@ -1245,6 +1245,20 @@ function finish_report()
 	give_info("wotm_finale_reported")
 end
 
+-- for the PDA's statistics, see mod_system_wotm.ltx
+function earned_will() return game_achievements.has_achievement("wotm_will") end
+function earned_odds() return game_achievements.has_achievement("wotm_odds") end
+
+local function achieve(id)
+	SendScriptCallback("actor_on_achievement_earned", "wotm_" .. id, "st_wotm_achievement_" .. id)
+	-- not unlock_article: Voiced Actor Refined crashes when that is called directly. The guide ignores everything in the first
+	-- seconds after a load, so this tries until the entry is there
+	CreateTimeEvent("wotm_achieve", id, 0, function()
+		ui_pda_encyclopedia_tab.create_interaction("characters", "wotm_" .. id)
+		return ui_pda_encyclopedia_tab.is_unlocked_article("encyclopedia_achievements_wotm_" .. id)
+	end)
+end
+
 function finish_finale()
 	reward(50000, {})
 	thanks(200)
@@ -1252,9 +1266,9 @@ function finish_finale()
 	for _, hunt in pairs(HUNTS) do remove_squads({ hunt.marks[1] }) end -- of hunts nobody pays for any more
 	disable_info("wotm_marked")
 	give_info("wotm_finale_done")
-	SendScriptCallback("actor_on_achievement_earned", "wotm_will", "st_wotm_achievement_will")
+	achieve("will")
 	if has_alife_info("wotm_captain_guide") then return end
-	SendScriptCallback("actor_on_achievement_earned", "wotm_odds", "st_wotm_achievement_odds")
+	achieve("odds")
 	actor_menu.set_msg(1, game.translate_string("st_wotm_finale_exceeded"), 10)
 end
 
