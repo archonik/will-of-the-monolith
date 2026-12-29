@@ -22,5 +22,5 @@ sheet = Image.new("RGBA", (256, 128))
 for x, image in ((0, picture), (128, gold)):
     image.putalpha(mask)
     sheet.paste(image.resize((SIDE, SIDE), Image.LANCZOS), (x, 0))
-subprocess.run(["magick", "-size", "256x128", "-depth", "8", "rgba:-", "-define", "dds:compression=dxt5", "-define", "dds:mipmaps=0", OUT],
+subprocess.run(["magick", "-size", "256x128", "-depth", "8", "rgba:-", "-define", "dds:compression=none", "-define", "dds:mipmaps=0", OUT],
                input=sheet.tobytes(), check=True)
