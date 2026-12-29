@@ -23,7 +23,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).parent))
-from patch import SHIELD, SIZE, lettering, patch
+from patch import SHIELD, SIZE, lettering, patches
 
 mods, out = Path(sys.argv[1]), Path(sys.argv[2])
 WEAPONS = "gamedata/meshes/dynamics/weapons"
@@ -138,7 +138,7 @@ def repainted(meshes, look, body="wpn_mak12_body"):
     return [{**m, TEXTURE: m[TEXTURE].replace(old, new)} for m in meshes]
 
 
-def with_magazine(mesh, names, magazine, *patch_at):  # two of ours for the M1's two, its cartridges stay
+def with_magazine(mesh, names, magazine, *its_patch):  # two of ours for the M1's two, its cartridges stay
     v, f = points(mesh), faces(mesh)
     first, second = names.index("magazin"), names.index("magazin1")
     a, b = v[v["bone"] == first], v[v["bone"] == second]
@@ -157,7 +157,7 @@ def with_magazine(mesh, names, magazine, *patch_at):  # two of ours for the M1's
         good = gap <= np.quantile(gap, .8)
         place += (top.data[to[good]] - near[good]).mean(0)
     print(f"magazine moved {(place * 1000).round(1)} mm, the second one {(shift * 1000).round(1)} mm behind")
-    ours = with_patch(moved(magazine, place, first), *patch_at)
+    ours = with_patch(moved(magazine, place, first), *its_patch)
     return [kept, *ours, *[moved(m, shift, second) for m in ours]]
 
 
@@ -166,7 +166,7 @@ def rail(at, low, high, top):  # height of the rail between two depths
     return np.quantile(near, .995 if top else .005)
 
 
-def with_patch(magazine, depth, wide, lean):  # the Monolith's patch on both sides, as a thin layer cut out of the magazine's own surface
+def with_patch(magazine, colour, depth, wide, lean):  # the Monolith's patch on both sides, as a thin layer cut out of the magazine's own surface
     v, f = points(magazine), faces(magazine)
     middle, scale = (SHIELD.min(0) + SHIELD.max(0)) / 2, wide / np.ptp(SHIELD[:, 0])
     c, s = np.cos(np.radians(lean)), np.sin(np.radians(lean))
@@ -199,7 +199,7 @@ def with_patch(magazine, depth, wide, lean):  # the Monolith's patch on both sid
     layer["uv"], layer["normal"], layer["bone"] = corners[:, :2] / SIZE, corners[:, 5:8], v["bone"][0]
     layer["pos"] = corners[:, 2:5] + np.outer(way * .0002, [1, 0, 0])
     layer["tangent"], layer["binormal"] = np.outer(way, [0, 0, 1]), [0, -1, 0]
-    return [magazine, rebuilt({**magazine, TEXTURE: b"wpn\\wotm_patch\0models\\model\0"}, layer, np.array(triangles))]
+    return [magazine, rebuilt({**magazine, TEXTURE: f"wpn\\wotm_patch_{colour}\0models\\model\0".encode()}, layer, np.array(triangles))]
 
 
 def emblem():  # the crystal in a ring with rays
@@ -327,7 +327,8 @@ def paint(name, look, plain, place, facing, painted):
     write(f"ak12_m1_{name}", Image.fromarray((image.clip(0, 1) * 255).astype("u1")))
 
 
-write("patch", patch())
+for colour, image in patches().items():
+    write(f"patch_{colour}", image)
 rifle, meshes, names = load(M1 / "wpn_ak12_m1_acog_hud.ogf")
 _, light, _ = load(LIGHT)
 _, gripped, _ = load(GRIPPED)
@@ -403,11 +404,11 @@ small_laser = [moved(one(shotgun, "lewd_laser"), to_side, 0, turn), clamp]
 beam = [moved(one(shotgun, "laserbeam_green"), to_side, 0, turn), laser[2]]
 
 hidden_grip = moved(grip, to_rail, names.index("muzzle_gl"))
-light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff"), .127, .036, 14)
+light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff"), "gold", .127, .036, 14)
 save(folder / "wotm_ak12_m1_light_hud.ogf", rifle,
      repainted(rest, "camo") + light_magazine + laser + thermal + at_side + [hidden_grip])
 
-small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"), .134, .034, 17)
+small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"), "blue", .134, .034, 17)
 for scope in ["", *SCOPES]:
     rifle, meshes, its_names = load(M1 / f"wpn_ak12_m1{'_' * bool(scope)}{scope}_hud.ogf")
     assert its_names == names

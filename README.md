@@ -215,7 +215,9 @@ Charon pays 50,000 RU and 200 goodwill with the Monolith and Sin in both, and ta
 leaving the Monolith kills nobody.
 
 Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
-because nobody should know that there are two endings. `tools/achievements.py` draws their pictures from the rifles' patch.
+because nobody should know that there are two endings. `tools/achievements.py` draws their pictures, the patch of the rifles in
+the same colours: blue on the Monolith's AK-12 and for "The Will of the Monolith", gold on the "Monolith's Light" and for "Against
+All Odds". Until then the rifles are the only hint.
 
 The finale was played to both endings on 2026-12-29.
 
@@ -293,7 +295,7 @@ Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with it
 | Canted sights (3DSS) | yes | yes | no, the folded thermal sight stands before them |
 | Flashlight | an item | an item | built in, on the right; it shines only with Universal Tactical Light Framework, which GAMMA lacks |
 | Grenade launcher | yes | no | yes |
-| Look | black | green and black, emblem, name and patch | the camouflage of the Monolith's suits, black furniture, golden emblem, name and patch |
+| Look | black | green and black, emblem, name and a blue patch | the camouflage of the Monolith's suits, black furniture, golden emblem, name and a golden patch |
 
 The second way to aim leans both rifles to the other side than GAMMA's, away from the folded thermal sight; the four scopes with
 a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a canted dot) keep theirs. Models, textures and
