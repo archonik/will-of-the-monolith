@@ -251,7 +251,8 @@ local function waits_at_factory(name)
   end
 end
 for name in pairs(FACTORY) do if name ~= "exit" then waits_at_factory(name) end end
-assert(factory_posts:find("[beh@sniper]:beh@base\ncombat_type = camper\n", 1, true), "the sniper shoots from his post")
+assert(factory_posts:match("%[logic%]\n([^%[]+)"):find("\ncombat_type = {=check_squad_name(wotm_factory_sniper)} camper, nil\n", 1, true), "the sniper shoots from his post, everybody else fights as usual; the game reads this from [logic] only")
+assert(factory_guns:find("\n[wotm_loadout_merc_sniper]\nprimary = wotm_merc_sniper_primary\nsecondary = killer_master_secondary\n", 1, true), "without the list he would come unarmed")
 local rifles = assert(factory_guns:match("%[wotm_merc_sniper_primary%]\n(.+)$"))
 for rifle in rifles:gmatch("[^\n]+") do assert(rifle:find("^wpn_[%w_]+:r:%d:%d+$"), "GAMMA's form: weapon, sight, ammo, weight") end
 assert(factory_posts:find("\n[beh@keeps_post]:beh@base\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "the guards ask before they give chase, also after a hit")

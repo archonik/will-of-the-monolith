@@ -3,6 +3,8 @@
 ; level vertices, as in wotm_lab.ltx
 [logic]
 active = {=check_squad_name(wotm_factory_merc1)} beh@merc1, {=check_squad_name(wotm_factory_merc2)} beh@merc2, {=check_squad_name(wotm_factory_merc3)} beh@merc3, {=check_squad_name(wotm_factory_merc4)} beh@merc4, {=check_squad_name(wotm_factory_eco1)} beh@eco1, {=check_squad_name(wotm_factory_eco2)} beh@eco2, {=check_squad_name(wotm_factory_eco3)} beh@eco3, {=check_squad_name(wotm_factory_eco4)} beh@eco4, {=check_squad_name(wotm_factory_eco5)} beh@eco5, {=check_squad_name(wotm_factory_eco6)} beh@eco6, {=check_squad_name(wotm_factory_sniper)} beh@sniper, beh@exit
+; here and not in his own section, where the game never looks for it
+combat_type = {=check_squad_name(wotm_factory_sniper)} camper, nil
 
 [beh@base]
 target = {!is_squad_commander} commander, waypoint
@@ -43,7 +45,6 @@ pt1 = 1241436,600000,guard | look:329.2872,27.5435,-303.2753
 pt1 = 1290424,600000,guard | look:362.6474,27.5422,-332.3929
 
 [beh@sniper]:beh@base
-combat_type = camper
 pt1 = 1233514,600000,guard | look:322.4661,31.4651,-312.2457
 
 [beh@exit]:beh@base
