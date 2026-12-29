@@ -96,6 +96,7 @@ storyline = false
 repeat_timeout = 28800
 target_functor = wotm_hunt_target
 status_functor = wotm_hunt_step
+on_fail = %=wotm_job_failed%
 
 [wotm_hunt_chimera]:wotm_hunt
 title = st_wotm_hunt_chimera_name
@@ -121,4 +122,4 @@ descr = {=wotm_has_documents} st_wotm_dead_drop_return, st_wotm_dead_drop_go
 target_functor = wotm_dead_drop_target
 status_functor = wotm_dead_drop_step
 on_complete = %=reward_random_money(3000:3500) =wotm_job_goodwill =remove_item(wotm_documents:9)%
-on_fail = %=remove_item(wotm_documents:9)%
+on_fail = %=wotm_job_failed =remove_item(wotm_documents:9)%

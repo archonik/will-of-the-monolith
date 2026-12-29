@@ -181,7 +181,7 @@ local function thanks(goodwill)
 	for _, faction in ipairs({ "monolith", "greh" }) do -- greh is Sin
 		-- not GAMMA's inc_faction_goodwill_to_actor: that also takes goodwill from a random enemy faction
 		game_relations.change_factions_community_num(faction, db.actor:id(), goodwill)
-		dialogs_mlr.show_goodwill_change_message(faction, nil, nil, true)
+		dialogs_mlr.show_goodwill_change_message(faction, nil, nil, goodwill > 0)
 	end
 end
 
@@ -900,6 +900,10 @@ local function job_over()
 	return monolith_only() or has_alife_info("wotm_finale_orders")
 end
 
+local function job_goodwill(n) -- as much as GAMMA's own small jobs
+	thanks(math.floor(n * game_difficulties.get_eco_factor("goodwill")))
+end
+
 local function job(task_id)
 	return task_manager.get_task_manager().task_info[task_id]
 end
@@ -1292,7 +1296,8 @@ function on_game_start()
 	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
-	xr_effects.wotm_job_goodwill = function() thanks(50) end
+	xr_effects.wotm_job_goodwill = function() job_goodwill(50) end
+	xr_effects.wotm_job_failed = function() if not job_over() then job_goodwill(-25) end end
 	RegisterScriptCallback("actor_on_update", regenerator_step)
 	RegisterScriptCallback("actor_on_before_hit", player_hit)
 	RegisterScriptCallback("on_before_surge", no_surge)

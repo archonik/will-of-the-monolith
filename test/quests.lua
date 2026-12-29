@@ -18,7 +18,7 @@ local env = setmetatable({
   surge_manager_ignore_npc = {ignore_npc = {}},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   xr_wounded = {action_wounded = {execute = function(self) return not self.suicide and "grenade" or "down" end}},
-  grok_bo = {invincible_npcs_sections = {}}, game_statistics = {actor_achievements = {}},
+  grok_bo = {invincible_npcs_sections = {}}, game_statistics = {actor_achievements = {}}, game_difficulties = {get_eco_factor = function(what) assert(what == "goodwill"); return 1 end},
 }, {__index = _G})
 env._G = env
 env.CAI_Stalker__BeforeHitCallback = function() return "GAMMA's" end
@@ -592,7 +592,7 @@ info.wotm_raid_done, info.wotm_left_monolith = nil, nil
 assert(not offered("wotm_prophet_lab"), "quest 2 comes first")
 info.wotm_raid_done, squads, given = true, {}, {}
 goodwill.monolith, goodwill.greh, told, money = 0, 0, 0, 0
-env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(goodwill[c] and gain); told = told + 1 end
+env.dialogs_mlr.show_goodwill_change_message = function(c, _, _, gain) assert(gain == (goodwill[c] >= 0), "the message says whether it went up or down"); told = told + 1 end
 talk("wotm_prophet_lab")
 assert(tasks[#tasks] == "wotm_lab_quest<wotm_prophet" and not offered("wotm_prophet_lab"), "the Prophet sends the player once")
 assert(table.concat(given, " ") == "morphine morphine", "with two morphine for the way down")
@@ -1459,6 +1459,12 @@ local function hours(id, n)
   goodwill.monolith, goodwill.greh, told = 0, 0, 0
   env.xr_effects[paid:match("=(wotm_[%w_]+)")]()
   assert(goodwill.monolith == 50 and goodwill.greh == 50, "a small job, a small thank-you")
+  local failed = env.xr_effects[assert(quest:match("\non_fail = %%=(wotm_[%w_]+)"), id .. " costs something when it fails")]
+  goodwill.monolith, goodwill.greh = 0, 0
+  failed()
+  assert(goodwill.monolith == -25 and goodwill.greh == -25, "a cancelled job costs what GAMMA's own do")
+  info.wotm_finale_orders = true; failed(); info.wotm_finale_orders = nil
+  assert(goodwill.monolith == -25, "but not when the Prophet leaves: that is not the player's fault")
   return paid
 end
 for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"bloodsucker", "pripyat"}}) do
@@ -1505,7 +1511,7 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
 end
 
 assert(hours("wotm_dead_drop", 24):find("=remove_item(wotm_documents:9)", 1, true), "he takes the documents")
-assert(quest:find("\non_fail = %=remove_item(wotm_documents:9)%", 1, true), "nobody will take them any more, and they can't be sold")
+assert(quest:find("=remove_item(wotm_documents:9)%", quest:find("\non_fail"), true), "nobody will take them any more, and they can't be sold")
 local function drop(what) return what[quest:match("\n" .. (what == env.task_functor and "target" or "status") .. "_functor = ([%w_]+)")](running.wotm_dead_drop) end
 stash_at = nil; accept(40)
 assert(not running.wotm_dead_drop and hud == "st_wotm_dead_drop_none", "without a free stash the player hears it and gets no job that can't be done")
