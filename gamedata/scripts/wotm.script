@@ -1,0 +1,8 @@
+-- For building quests: the player's own spot, for the log. In the debug menu's Execute box: wotm.mark("burer1")
+function mark(name)
+	local actor = db.actor
+	local p, d = actor:position(), actor:direction()
+	printf("WOTM %s %s pos %s,%s,%s dir %s,%s lv %s gv %s", name, level.name(), p.x, p.y, p.z, d.x, d.z, actor:level_vertex_id(), actor:game_vertex_id())
+	flush()
+	actor_menu.set_msg(1, "Marked " .. tostring(name), 4)
+end
