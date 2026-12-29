@@ -430,7 +430,7 @@
 		<text>You brought the Prophet out of the Zone, and the army will never know. The will of the Monolith has been fulfilled. (Placeholder.)</text>
 	</string>
 	<string id="st_wotm_achievement_will_hint">
-		<text>50,000 RU and better relations with the Monolith and Sin.</text>
+		<text>The AK-12 Custom drops from Monolith soldiers. Better relations with the Monolith and Sin.</text>
 	</string>
 	<string id="st_wotm_achievement_odds_name">
 		<text>Against All Odds</text>
@@ -439,7 +439,7 @@
 		<text>Nobody expected you to come back from Darkscape. You did, and the army thanked you for it. The will of the Monolith has been exceeded. (Placeholder.)</text>
 	</string>
 	<string id="st_wotm_achievement_odds_hint">
-		<text>20,000 RU, two army medkits and better relations with the army.</text>
+		<text>The AK-12 Monolith's Light drops from high-ranked Monolith soldiers. Better relations with the army.</text>
 	</string>
 	<string id="encyclopedia_achievements_wotm_will">
 		<text>THE WILL OF THE MONOLITH</text>
@@ -448,7 +448,8 @@
 		<text>%c[pda_white] • Requirement(s):\n
 		%c[d_cyan] • %c[ui_gray_2]Complete 'The Will of the Monolith' questline.\n
 		%c[pda_white] • Reward(s):\n
-		%c[d_cyan] • %c[ui_gray_2]50,000 RU and better relations with the Monolith and Sin.\n
+		%c[d_cyan] • %c[ui_gray_2]The AK-12 Custom drops from Monolith soldiers.\n
+		%c[d_cyan] • %c[ui_gray_2]Better relations with the Monolith and Sin.\n
 		</text>
 	</string>
 	<string id="encyclopedia_achievements_wotm_odds">
@@ -459,7 +460,8 @@
 		%c[d_cyan] • %c[ui_gray_2]Complete 'The Will of the Monolith' questline.\n
 		%c[d_cyan] • %c[ui_gray_2]Walk away from a place that nobody was meant to leave.\n
 		%c[pda_white] • Reward(s):\n
-		%c[d_cyan] • %c[ui_gray_2]20,000 RU, two army medkits and better relations with the army.\n
+		%c[d_cyan] • %c[ui_gray_2]The AK-12 Monolith's Light drops from high-ranked Monolith soldiers.\n
+		%c[d_cyan] • %c[ui_gray_2]Better relations with the army.\n
 		</text>
 	</string>
 </string_table>
