@@ -3,24 +3,12 @@
 -- the recipes are a quest reward, and a leftover or reordered entry would show in every player's game.
 local function read(path) local f = assert(io.open(path)); local s = f:read("*a"); f:close(); return s end
 
-local info, released, message, parchment, inventory = {}, nil, nil, nil, nil
-local Parchment = {LoadRecipes = function(self) table.insert(self.recipes, {sec = "gamma"}) end}
+local info = {}
 local UI = {}
 function UI:ListRecipes() self.listed = (self.listed or 0) + 1 end
-local load_recipes, list_recipes = Parchment.LoadRecipes, UI.ListRecipes
 
 local env = setmetatable({
   has_alife_info = function(i) return info[i] or false end,
-  give_info = function(i) info[i] = true end,
-  alife_release = function(obj) released = obj end,
-  actor_menu = {set_msg = function(_, s) message = s end},
-  game = {translate_string = function(s) return s end},
-  hide_hud_inventory = function() inventory = "closed" end,
-  item_recipe = {UIRecipe = Parchment, start = function(sec)
-    assert(inventory == "closed", "the inventory closes before the parchment opens")
-    parchment = {recipes = {}, section = sec}
-    Parchment.LoadRecipes(parchment)
-  end},
   ui_workshop = {UIWorkshopCraft = UI},
   -- as in G.A.M.M.A. Arti Recipes Overhaul: only 6, 8 or 10 fields (2 to 4 ingredients), others are dropped silently
   workshop_autoinject = {add_recipe = function(recipes, tab, t, ach, sec)
@@ -33,11 +21,7 @@ local env = setmetatable({
 local chunk = assert(loadfile("gamedata/scripts/wotm_recipes.script"))
 setfenv(chunk, env)
 chunk()
-env.on_game_start() -- without the icon mod
-env.z_item_icon_info = {functor_table_readable = {}}
-Parchment.LoadRecipes, UI.ListRecipes = load_recipes, list_recipes
 env.on_game_start()
-assert(env.z_item_icon_info.functor_table_readable["wotm_recipes.read_plans"], "the plans' icons say unread, like GAMMA's recipes")
 
 local ui = setmetatable({recipes = {{{sec = "a"}, {sec = "b"}, {sec = "c"}}, {{sec = "d"}}}}, {__index = UI})
 local function shown()
@@ -51,25 +35,11 @@ local TECH, ART, REG = "wotm_regenerator_technical", "wotm_regenerator_artifact"
 
 assert(shown() == "a b c", "nothing of ours before the quest")
 assert(ui.listed == 1, "GAMMA's own ListRecipes still runs")
-local function read_item(sec, on_parchment)
-  local obj = {section = function() return sec end}
-  env.read_plans(obj)
-  assert(released == obj and message == "st_wotm_plans_read", "reading uses the plans up and says so")
-  local s = {}
-  for i, r in ipairs(parchment.recipes) do s[i] = r.sec .. " " .. (r[1] and r[1][2] or 0) end
-  assert(table.concat(s, " ") == "gamma 0 " .. on_parchment, "the parchment shows these plans' recipes at the workshop's amounts")
-end
 info.wotm_regenerator_active = true
 assert(shown() == "a b c", "the quest alone teaches nothing")
-read_item("wotm_plans_technical", TECH .. " 10")
-assert(shown() == "a b c " .. TECH, "the technical half: technical part only")
-read_item("wotm_plans_artifact", ART .. " 1")
-assert(shown() == table.concat({"a b c", TECH, ART}, " "), "both halves teach the parts, not how to join them")
-read_item("wotm_plans_assembly", REG .. " 1")
-env.item_recipe.start("recipe_basic_1")
-assert(#parchment.recipes == 1, "GAMMA's own recipe books show nothing of ours")
+info.wotm_plans_done = true
 local all = table.concat({"a b c", TECH, ART, REG}, " ")
-assert(shown() == all, "the third plans unlock the assembly")
+assert(shown() == all, "handing in the plans teaches all three recipes at once")
 assert(shown() == all, "reopening the workshop adds nothing twice")
 
 -- The amounts the design fixes; the achievement that saves one part elsewhere must not change them.
@@ -90,29 +60,24 @@ for _, r in ipairs(ui.recipes[1]) do
 end
 
 info.wotm_regenerator_active = nil
-assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order, though the plans stay read")
+assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order, though the Vessel has the plans")
 
--- Every result, all three plans, the cases of quests 3 and 4 and the dead drop's documents exist as quest items with its texts. With an i_arty kind the Technical
+-- Every result, both plans, the cases of quests 3 and 4 and the dead drop's documents exist as quest items with its texts. With an i_arty kind the Technical
 -- Part would eat its ingredients and give nothing: the workshop creates artefacts only from artefact ingredients.
-want.wotm_plans_technical, want.wotm_plans_artifact, want.wotm_plans_assembly = true, true, true
+want.wotm_plans_technical, want.wotm_plans_artifact = true, true
 want.wotm_lab_data, want.wotm_convoy_uniform, want.wotm_convoy_armor, want.wotm_documents = true, true, true, true
 for sec in pairs(want) do
   local body = (items .. "\n["):match("%[" .. sec .. "%]:tch_quest(\n.-)\n%[")
   assert(body, sec .. " is a tch_quest item")
   assert(not body:find("kind"), sec .. " keeps the i_quest kind")
   assert(body:find("\nquest_item%s*= true"), sec .. " cannot be sold")
-  if sec:find("plans") then
-    for _, line in ipairs({"use1_functor%s*= item_recipe.menu_read", "use1_action_functor%s*= wotm_recipes.read_plans", "use1_allow_db%s*= true"}) do
-      assert((body .. "\n"):find("\n" .. line .. "\n"), sec .. " can be read from the menu and by double-click")
-    end
-  end
+  assert(not body:find("\nuse1_"), sec .. " has no action, it is only carried")
   for _, field in ipairs({"inv_name", "inv_name_short", "description"}) do
     local key = body:match("\n" .. field .. "%s*= (st_wotm[%w_]+)")
     assert(key, sec .. " has its own " .. field)
     assert(texts:match('id="' .. key .. '">%s*<text>[^<]'), key .. " has a text")
   end
 end
-assert(texts:find('id="st_wotm_plans_read"', 1, true), "the message has a text")
 
 -- Every icon of ours lies inside our own sheet.
 local dds = read("gamedata/textures/ui/ui_wotm.dds")

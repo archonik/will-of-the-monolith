@@ -107,14 +107,14 @@ local function remove_squads(marks)
 	end
 end
 
-local function has_plans(sec)
-	return db.actor:object(sec) ~= nil or has_alife_info(sec) -- reading them uses them up
+function has_plans()
+	return db.actor:object(PLANS[1][1]) ~= nil and db.actor:object(PLANS[2][1]) ~= nil
 end
 
 -- a task marks one target only, and the player may come to either plan first
 local function mark_plans(failed)
 	for _, p in ipairs(PLANS) do
-		local item = not has_alife_info(p[1]) and get_story_se_item(p[1])
+		local item = get_story_se_item(p[1])
 		if item then
 			local marked = level.map_has_object_spot(item.id, "storyline_task_location") ~= 0
 			local hide = failed or db.actor:object(p[1]) ~= nil
@@ -141,17 +141,16 @@ local function plans_step()
 		place_squads(MUTANTS)
 		give_info("wotm_mutants_ready")
 	end
-	if not has_alife_info("wotm_plans_found") and has_plans(PLANS[1][1]) and has_plans(PLANS[2][1]) then
+	if not has_alife_info("wotm_plans_found") and has_plans() then
 		place_squads(UNISG)
 		give_info("wotm_plans_found")
 	end
 end
 
 local function plans_target()
-	if has_alife_info(PLANS[1][1]) and has_alife_info(PLANS[2][1]) then return get_story_object_id("wotm_prophet") end
-	if has_alife_info("wotm_plans_found") then return end -- carried, not read yet
+	if has_plans() or has_alife_info("wotm_plans_done") then return get_story_object_id("wotm_prophet") end -- the task closes a moment after he takes them
 	for _, p in ipairs(PLANS) do
-		local item = has_alife_info("wotm_factory_ready") and not has_plans(p[1]) and get_story_se_item(p[1])
+		local item = has_alife_info("wotm_factory_ready") and not db.actor:object(p[1]) and get_story_se_item(p[1])
 		if item then return item.id end
 	end
 	return SIMBOARD.smarts_by_names.jup_b219.id -- the factory
@@ -188,9 +187,11 @@ local function thanks(goodwill)
 end
 
 function finish_plans()
-	reward(30000, { "itm_artefactskit", "wotm_plans_assembly" }) -- the Battery needs the melter, which only ecologists sell
+	take_items()
+	reward(30000, { "itm_artefactskit" }) -- the Battery needs the melter, which only ecologists sell
 	thanks(150)
-	give_info("wotm_plans_done")
+	give_info("wotm_plans_done") -- unlocks the recipes
+	news_manager.send_tip(db.actor, game.translate_string("st_wotm_recipes_known"), 0, nil, 10000)
 	task_manager.get_task_manager():give_task("wotm_regenerator_quest", get_story_object_id("wotm_prophet"))
 end
 
