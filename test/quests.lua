@@ -1226,6 +1226,12 @@ local soldiers = 0
 for sec, s in pairs(squads) do if sec:find("^wotm_finale_") then soldiers = soldiers + #s.npcs end end
 assert(soldiers == 80, "80 soldiers")
 
+local groups = {}
+for sec, s in pairs(squads) do
+  local g = s.npcs[1].object.group
+  if not sec:find("^wotm_x18") and not sec:find("^wotm_finale_exit") then assert(g < 32 and not groups[g], sec .. " would share its enemies with " .. tostring(groups[g])); groups[g] = sec end
+end
+
 -- his last commands
 table.remove(brothers.npcs, 1) -- as the game does with a dead one
 assert(target() == "wotm_prophet_escort" and text() == "st_wotm_finale_quest_orders", "the Prophet first")

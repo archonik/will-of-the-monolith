@@ -697,9 +697,9 @@ local KUZNETSOV = "agr_smart_terrain_1_6_near_2_military_colonel_kovalski"
 local ROAD_START = { 384.3463, -1.5018, -359.2368, 839571, 1115 } -- pt1 in wotm_captain.ltx, far from both ways into Darkscape
 local SPY_NEAR = 10
 
-local function place_by(npc, sec)
+local function place_by(npc, sec, group)
 	local p = npc:position()
-	place_squads({ { sec, p.x, p.y, p.z, npc:level_vertex_id(), npc:game_vertex_id() } })
+	place_squads({ { sec, p.x, p.y, p.z, npc:level_vertex_id(), npc:game_vertex_id() } }, group)
 end
 
 local function remove_companion(sec)
@@ -1033,10 +1033,10 @@ local SOLDIERS = {
 }
 local CROSSING = { unpack(SOLDIERS[DARKSCAPE], 11) }
 local SECOND_WAVE = {
-	{ "wotm_finale_cross2_1", 415.9975, -2.2930, -334.4360, 894971, 1113 },
-	{ "wotm_finale_cross2_2", 428.3799, -1.8091, -365.9774, 916673, 1404 },
-	{ "wotm_finale_cross2_3", 387.8873, -1.5555, -400.3688, 845211, 1116 },
-	{ "wotm_finale_cross2_4", 359.9508, 0.4727, -320.7747, 800767, 1252 },
+	{ "wotm_finale_cross2_1", 436.3975, -1.8192, -370.1215, 927738, 1404 },
+	{ "wotm_finale_cross2_2", 435.5654, -1.8447, -356.1783, 927757, 1404 },
+	{ "wotm_finale_cross2_3", 301.2918, -0.0659, -551.0344, 727864, 1120 },
+	{ "wotm_finale_cross2_4", 269.3781, 2.2091, -562.3691, 691241, 1121 },
 }
 local CAPTAIN = { "wotm_impostor_squad", 404.4614, -1.6704, -454.2824, 873880, 1117 }
 local ALERT_RADIUS = 100
@@ -1061,9 +1061,9 @@ end
 local function place_soldiers()
 	local marks, placed = SOLDIERS[level.name()], "wotm_finale_" .. level.name()
 	if not has_alife_info(placed) then
-		place_squads(marks)
+		place_squads(marks, 4) -- 2 and 3 are the Prophet and his brothers; one engine group would share its enemies
 		if level.name() == DARKSCAPE then
-			place_squads({ CAPTAIN })
+			place_squads({ CAPTAIN }, 18)
 		else
 			place_squads(X18_BROTHERS, 20)
 			place_squads(X18_ARMY, 20 + #X18_BROTHERS)
@@ -1111,7 +1111,7 @@ local function prophet_joins()
 	local npc = get_story_object("wotm_prophet")
 	if not npc then return end
 	place_by(npc, "wotm_prophet_escort_squad")
-	place_by(db.actor, "wotm_brothers_squad") -- not by the Prophet: one of them would stand in him
+	place_by(db.actor, "wotm_brothers_squad", 3) -- not by the Prophet: one of them would stand in him
 	release_npc(alife_object(npc:id()))
 end
 
