@@ -358,7 +358,8 @@ local function raid_step(raid, tsk)
 end
 
 -- The Regenerator heals like the campfire-regen mod, with its options if it is installed, at twice the rate. It is
--- flawed: whoever stays near it gets ringing ears and a jolt to the head now and then, never enough to kill.
+-- flawed until quest 3 brings the calibration data: whoever stays near it gets ringing ears and a jolt to the head now
+-- and then, never enough to kill.
 local DEVICE_POS = vector():set(DEVICE[2], DEVICE[3], DEVICE[4])
 local DEVICE_RADIUS = 10 -- a campfire's
 local HEAL_EVERY, HEAL_DELAY = 800, 5000 -- the delay is after damage
@@ -403,7 +404,7 @@ local function regenerator_step()
 	hit_at = hit_at or now + HIT_EVERY
 	if now >= hit_at then
 		hit_at = now + HIT_EVERY
-		head_hit()
+		if not has_alife_info("wotm_lab_done") then head_hit() end
 	end
 	if now - last_damage >= HEAL_DELAY then heal() end
 end

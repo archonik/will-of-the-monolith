@@ -575,6 +575,7 @@ stay(3); assert(jolts == 1 and near(psy - 0.95), "then a jolt, with a little psi
 stay(30); assert(jolts == 2, "every 30 seconds")
 stay(20); actor_pos = vec(0, 0, 0); stay(20); actor_pos = vec(device.pos.x + 9, device.pos.y, device.pos.z)
 jolts = 0; stay(25); assert(jolts == 0, "stepping away starts the 30 seconds again")
+info.wotm_lab_done, healed = true, 0; stay(60); assert(jolts == 0 and healed > 0, "calibrated with the data from X-16, it only heals"); info.wotm_lab_done = nil
 psy = 0.5; stay(300); assert(psy == 0.5, "it never kills")
 env.cozy_campfire_mcm = {get_config = function(k) return ({health_regen = 0.03, limb_regen = 0.1, psy_regen = 0.01})[k] end}
 healed, psy = 0, 0.2

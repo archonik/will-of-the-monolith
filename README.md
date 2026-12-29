@@ -75,8 +75,9 @@ and the goodwill the army had at its start comes back when it is won. The Vessel
 The Regenerator stands inside the entrance, from the player's first visit on, and stays after the raid. Within 10 m of it the
 player heals at twice the campfire's rate, unless they were hurt in the last 5 seconds: with
 [campfire-regen](https://git.bolicek.cz/stalker/campfire-regen) twice its options (health, limbs, psi; not its permanent
-pre-heal), without it twice GAMMA's health rate. Every 30 seconds near it bring a jolt to the head: ringing ears, a short shake and blur, and a
-little psi damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
+pre-heal), without it twice GAMMA's health rate. Until quest 3 has brought
+the calibration data, every 30 seconds near it bring a jolt to the head: ringing ears, a short shake and blur, and a little psi
+damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
 
 GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
 GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`).
