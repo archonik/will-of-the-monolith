@@ -21,7 +21,6 @@ end
 local LAUNCHER = "wpn_eft_ak74_gl_gp34_diff"
 local common = sections.wotm_ak12_rifle
 for _, name in ipairs({"wotm_ak12_rifle", "wpn_wotm_ak12_mono_kit", "wotm_ak12_light_bare"}) do
-  read("gamedata/meshes/" .. sections[name].visual:gsub("\\", "/"))
   read("gamedata/textures/" .. (sections[name].icons_texture or sections.wotm_ak12_light.icons_texture):gsub("\\", "/") .. ".dds")
 end
 local light = sections.wotm_ak12_light
@@ -30,9 +29,14 @@ for scope in common.scopes:gmatch("[^,%s]+") do table.insert(rifles, "wpn_wotm_a
 assert(#rifles == 21, "the rifle, 19 scopes and the Tactical Kit")
 assert(light.scopes == "specter, leupold")
 for scope in light.scopes:gmatch("[^,%s]+") do table.insert(rifles, "wpn_wotm_ak12_mono_kit_" .. scope) end
+local function on_ground(file) return #read("gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf") end
 for _, name in ipairs(rifles) do
   local kit = name:find("^wpn_wotm_ak12_mono_kit") ~= nil
   local ogf = model(name)
+  -- all versions shared one bare model, so a dropped rifle lost its scope (seen in game 2026-12-29)
+  local file = sections[sections[name].hud].item_visual:match("wotm_ak12_m1([^\\]*)_hud%.ogf$")
+  assert((sections[name].visual or common.visual):find("\\wotm_ak12_m1" .. file .. "_world.ogf", 1, true), name .. " on the ground is another rifle")
+  assert(file == "" or on_ground(file) > on_ground(kit and "_light_bare" or ""), name .. " loses its scope on the ground")
   local function has(texture) return ogf:find(texture, 1, true) ~= nil end
   assert(has("wotm_ak12_m1_" .. (kit and "camo" or "green")) and not has("wpn_mak12_body"), name .. " is painted")
   assert(has("laserbeam") and has("laserdot") and has("foregrip"), name .. " has its laser and foregrip")
