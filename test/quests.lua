@@ -18,10 +18,12 @@ local env = setmetatable({
   surge_manager_ignore_npc = {ignore_npc = {}},
   psi_storm_manager = {CPsiStormManager = {start = function() psi_storm_started() end}},
   xr_wounded = {action_wounded = {execute = function(self) return not self.suicide and "grenade" or "down" end}},
-  grok_bo = {invincible_npcs_sections = {}}, game_statistics = {actor_achievements = {}}, game_difficulties = {get_eco_factor = function(what) assert(what == "goodwill"); return 1 end},
+  grok_bo = {invincible_npcs_sections = {}}, game_statistics = {actor_achievements = {}}, axr_task_manager = {available_tasks = {}}, game_difficulties = {get_eco_factor = function(what) assert(what == "goodwill"); return 1 end},
 }, {__index = _G})
 env._G = env
 env.CAI_Stalker__BeforeHitCallback = function() return "GAMMA's" end
+local function gammas_tasks(npc) env.axr_task_manager.available_tasks[npc:id()] = {"some_task"} end
+env.axr_task_manager.generate_available_tasks = gammas_tasks
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
 setfenv(chunk, env)()
 env.on_game_start()
@@ -159,6 +161,7 @@ env.db = {actor = {
   is_talking = function() return false end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
 }}
+env.axr_task_manager.generate_available_tasks = gammas_tasks -- the game loads it anew as well
 setfenv(chunk, env)()
 env.on_game_start()
 
@@ -1412,7 +1415,12 @@ assert(blocked(), "but for everybody else")
 -- The Prophet's repeatable jobs: without them a player could be stuck, because nobody knows where the mutants are
 local running, forced, stash_at, stash, roll = {}, {}, 4711, nil, 1
 env.task_manager.get_task_manager = function() return {task_info = running,
-  give_task = function(_, id, giver) assert(giver == "wotm_prophet" and not running[id], id); running[id] = {stage = 0} end,
+  give_task = function(_, id, giver) -- like the game: on_init runs whoever gives the task
+    assert(giver == "wotm_prophet" and not running[id], id)
+    local effect, p = task:match("%[" .. id .. "%][^%[]-\non_init = %%=(wotm_[%w_]+)%(?([%w_]*)%)?%%\n")
+    assert(effect, id .. " is prepared")
+    env.xr_effects[effect](nil, nil, {p}); running[id] = {stage = 0}
+  end,
   set_task_completed = function(_, id) forced[id] = true end} end
 env.treasure_manager = {get_random_stash = function(no_spot, _, near, box) assert(not no_spot and near and box, "a marked box nearby"); return stash_at end,
   set_random_stash = function(no_spot, _, content, id) assert(not no_spot); stash = {id = id, content = content}; env.treasure_manager.caches[id] = "content"; return id end, caches = {}}
@@ -1447,6 +1455,19 @@ local function accept(n) -- "For the Monolith!" to the job at phrase n
 end
 assert(not offered("wotm_prophet_jobs"), "not before the plans are read: nobody knows the ingredients yet")
 info.wotm_plans_done = true
+local function on_board(sec) -- what GAMMA's task board in the PDA finds for somebody near the player
+  local found = {n = 0}
+  env.axr_task_manager.generate_available_tasks({id = function() return 3 end, section = function() return sec or "wotm_prophet" end}, false)
+  for _, id in ipairs(env.axr_task_manager.available_tasks[3]) do found[id], found.n = true, found.n + 1 end
+  return found
+end
+assert(on_board().n == 5 and on_board("sim_default_monolith_3").n == 1, "all four jobs, next to what the game finds, and only at the Prophet")
+info.wotm_plans_done = nil; assert(on_board().n == 1, "not before the plans are read"); info.wotm_plans_done = true
+info.wotm_finale_given = true; assert(on_board().n == 1, "his last journey leaves no time for jobs"); info.wotm_finale_given = nil
+faction = "stalker"; assert(on_board().n == 1, "Monolith only"); faction = "monolith"
+for _, id in ipairs({"wotm_hunt_chimera", "wotm_hunt_burer", "wotm_hunt_bloodsucker", "wotm_dead_drop"}) do
+  assert(on_board()[id], id); has_text(assert(task:match("%[" .. id .. "%][^%[]-\njob_descr = ([%w_]+)"), id .. " says what to do on the board, which would crash without it"))
+end
 assert(#choices("wotm_prophet_jobs", 1) == 5 and not offered("wotm_prophet_jobs_done"), "three hunts, the dead drop and no")
 for _, d in ipairs({"jobs", "jobs_done"}) do assert(char:find("<actor_dialog>wotm_prophet_" .. d .. "<", 1, true), "the Prophet says " .. d) end
 
@@ -1473,7 +1494,7 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   local function hunt_on() return env.task_status_functor[quest:match("\nstatus_functor = ([%w_]+)")](running[id], id) end
   local function marker() return env.task_functor[quest:match("\ntarget_functor = ([%w_]+)")](id) end
   accept(n * 10)
-  assert(running[id] and not choices("wotm_prophet_jobs", 1)[tostring(n * 10)], "one hunt of a kind at a time")
+  assert(running[id] and not choices("wotm_prophet_jobs", 1)[tostring(n * 10)] and not on_board()[id], "one hunt of a kind at a time")
   level_name = "l11_pripyat"; hunt_on()
   assert(not squads[sec] and marker(), "nothing on another level, but a marker leads there")
   level_name = hunt[2]; hunt_on(); hunt_on()
@@ -1513,8 +1534,9 @@ end
 assert(hours("wotm_dead_drop", 24):find("=remove_item(wotm_documents:9)", 1, true), "he takes the documents")
 assert(quest:find("=remove_item(wotm_documents:9)%", quest:find("\non_fail"), true), "nobody will take them any more, and they can't be sold")
 local function drop(what) return what[quest:match("\n" .. (what == env.task_functor and "target" or "status") .. "_functor = ([%w_]+)")](running.wotm_dead_drop) end
-stash_at = nil; accept(40)
-assert(not running.wotm_dead_drop and hud == "st_wotm_dead_drop_none", "without a free stash the player hears it and gets no job that can't be done")
+stash_at = nil
+assert(not offered("wotm_prophet_jobs"), "without a free stash there is no job that can't be done")
+assert(not on_board().wotm_dead_drop, "nor on the board")
 stash_at = 4711
 local technical = {} -- a fifth of the recipe, rounded up
 for sec, n in read("scripts/wotm_recipes.script"):match('"wotm_plans_technical",\n%s*craft = { 2, "recipe_advanced_0", ([^}]+)'):gmatch('"([%w_]+)", (%d+)') do technical[sec] = math.ceil(n / 5) end

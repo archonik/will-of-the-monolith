@@ -345,9 +345,6 @@
 	<string id="st_wotm_dead_drop_return">
 		<text>Repeatable, step 2 of 2 (placeholder text). Bring the documents to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
 	</string>
-	<string id="st_wotm_dead_drop_none">
-		<text>The informants have found no free stash. Ask the Prophet again later.</text>
-	</string>
 	<string id="st_wotm_prophet_finale_0">
 		<text>Is there anything left to do?</text>
 	</string>

@@ -912,11 +912,12 @@ local function give_job(task_id)
 	task_manager.get_task_manager():give_task(task_id, get_story_object_id("wotm_prophet"))
 end
 
-local function start_hunt(task_id)
+-- on_init of the jobs, because they can also be accepted on GAMMA's task board in the PDA
+local function start_hunt(_, _, p)
+	local task_id = p[1]
 	remove_squads({ HUNTS[task_id].marks[1] }) -- left from a hunt the player cancelled
 	disable_info(task_id .. "_placed")
 	disable_info(task_id .. "_dead")
-	give_job(task_id)
 end
 
 local function hunt_step(tsk, task_id)
@@ -945,14 +946,16 @@ local function hunt_target(task_id)
 	return get_story_object_id(hunt.marks[1][1]) or prophet_id() -- both are dead
 end
 
-function start_dead_drop()
-	local id = treasure_manager.get_random_stash(nil, nil, true, true)
-	if not id then return raid_message("st_wotm_dead_drop_none") end
+local function free_stash()
+	return treasure_manager.get_random_stash(nil, nil, true, true)
+end
+
+local function fill_dead_drop()
+	local id = free_stash()
 	local content, bonus = { "wotm_documents" }, BONUS[math.random(#BONUS)]
 	for _ = 1, bonus[2] do content[#content + 1] = bonus[1] end
-	treasure_manager.set_random_stash(nil, nil, content, id)
+	treasure_manager.set_random_stash(nil, nil, content, (id))
 	save_var(db.actor, "wotm_dead_drop_stash", id)
-	give_job(DEAD_DROP)
 end
 
 local function has_documents()
@@ -971,17 +974,31 @@ local function dead_drop_target()
 	return load_var(db.actor, "wotm_dead_drop_stash")
 end
 
-function start_hunt_chimera() start_hunt("wotm_hunt_chimera") end
-function start_hunt_burer() start_hunt("wotm_hunt_burer") end
-function start_hunt_bloodsucker() start_hunt("wotm_hunt_bloodsucker") end
+function start_hunt_chimera() give_job("wotm_hunt_chimera") end
+function start_hunt_burer() give_job("wotm_hunt_burer") end
+function start_hunt_bloodsucker() give_job("wotm_hunt_bloodsucker") end
+function start_dead_drop() give_job(DEAD_DROP) end
 
 function can_hunt_chimera() return not job("wotm_hunt_chimera") end
 function can_hunt_burer() return not job("wotm_hunt_burer") end
 function can_hunt_bloodsucker() return not job("wotm_hunt_bloodsucker") end
-function can_dead_drop() return not job(DEAD_DROP) end
+function can_dead_drop() return not job(DEAD_DROP) and free_stash() ~= nil end
 
 function has_jobs()
 	return can_hunt_chimera() or can_hunt_burer() or can_hunt_bloodsucker() or can_dead_drop()
+end
+
+-- The board lists what this finds for everybody near the player, by the name of the task; ours are named otherwise
+local generate_available_tasks = axr_task_manager.generate_available_tasks
+function axr_task_manager.generate_available_tasks(npc, is_sim)
+	generate_available_tasks(npc, is_sim)
+	if npc:section() ~= "wotm_prophet" or not is_story_monolith() then return end
+	if not has_alife_info("wotm_plans_done") or has_alife_info("wotm_finale_given") then return end
+	local tasks = axr_task_manager.available_tasks[npc:id()]
+	for task_id in pairs(HUNTS) do
+		if not job(task_id) then table.insert(tasks, task_id) end
+	end
+	if can_dead_drop() then table.insert(tasks, DEAD_DROP) end
 end
 
 local function finished_jobs()
@@ -1296,6 +1313,8 @@ function on_game_start()
 	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence
 	xr_effects.wotm_lose_defence = lose_defence
+	xr_effects.wotm_start_hunt = start_hunt
+	xr_effects.wotm_fill_dead_drop = fill_dead_drop
 	xr_effects.wotm_job_goodwill = function() job_goodwill(50) end
 	xr_effects.wotm_job_failed = function() if not job_over() then job_goodwill(-25) end end
 	RegisterScriptCallback("actor_on_update", regenerator_step)
