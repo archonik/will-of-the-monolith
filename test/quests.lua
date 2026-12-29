@@ -22,8 +22,6 @@ local env = setmetatable({
 }, {__index = _G})
 env._G = env
 env.CAI_Stalker__BeforeHitCallback = function() return "GAMMA's" end
-local function gammas_tasks(npc) env.axr_task_manager.available_tasks[npc:id()] = {"some_task"} end
-env.axr_task_manager.generate_available_tasks = gammas_tasks
 local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
 setfenv(chunk, env)()
 env.on_game_start()
@@ -161,7 +159,7 @@ env.db = {actor = {
   is_talking = function() return false end,
   iterate_inventory = function(_, f, owner) for _, o in pairs(inv) do f(owner, o) end end,
 }}
-env.axr_task_manager.generate_available_tasks = gammas_tasks -- the game loads it anew as well
+env.axr_task_manager.generate_available_tasks = function(npc) env.axr_task_manager.available_tasks[npc:id()] = {"some_task"} end
 setfenv(chunk, env)()
 env.on_game_start()
 
@@ -1421,7 +1419,7 @@ env.task_manager.get_task_manager = function() return {task_info = running,
     assert(effect, id .. " is prepared")
     env.xr_effects[effect](nil, nil, {p}); running[id] = {stage = 0}
   end,
-  set_task_completed = function(_, id) forced[id] = true end} end
+  set_task_completed = function(_, id) forced[id] = true; running[id].forced_status = "complete" end} end
 env.treasure_manager = {get_random_stash = function(no_spot, _, near, box) assert(not no_spot and near and box, "a marked box nearby"); return stash_at end,
   set_random_stash = function(no_spot, _, content, id) assert(not no_spot); stash = {id = id, content = content}; env.treasure_manager.caches[id] = "content"; return id end, caches = {}}
 local choices_of
@@ -1557,6 +1555,10 @@ released = {}; env.finish_lab()
 assert(not released.wotm_documents, "another quest's payment doesn't take them")
 talk("wotm_prophet_jobs_done")
 assert(forced.wotm_dead_drop, "he pays")
+forced = {}; for _, id in ipairs({"wotm_hunt_burer", "wotm_dead_drop"}) do running[id] = {stage = 1} end
+talk("wotm_prophet_jobs_done"); assert(forced.wotm_hunt_burer and not forced.wotm_dead_drop, "one job at a time, as GAMMA's own")
+talk("wotm_prophet_jobs_done"); assert(forced.wotm_dead_drop, "then the next, also before the first is paid")
+assert(not offered("wotm_prophet_jobs_done"), "and no third"); running.wotm_hunt_burer = nil
 faction, info.wotm_left_monolith = "stalker", true
 assert(drop(env.task_status_functor) == "fail", "it ends with the quest line")
 faction, info.wotm_left_monolith = "monolith", nil

@@ -228,7 +228,8 @@ the Prophet leaves the Zone:
 | Hunt: Bloodsuckers | 2 in Outskirts, at one of three places at random | 8,100 to 9,900 | 8 hours |
 | Dead Drop | documents his informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
 
-The player reports to him after each, once both mutants are dead or with the documents. The mutants appear when the player
+The player reports to him after each, once both mutants are dead, also when others killed them, or with the documents. He
+takes one finished job per talk. The mutants appear when the player
 comes to their level, and drop their parts at GAMMA's chances. Next to the documents lies a fifth of one ingredient of the
 Technical Part, picked at random: 2 capacitors, 1 copper wire, 5 scrap or 1 battery unit. The pay is random within the range,
 times GAMMA's economy setting; each job also brings 50 goodwill with the Monolith and Sin, as GAMMA's own small jobs do for

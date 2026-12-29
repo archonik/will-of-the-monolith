@@ -947,7 +947,7 @@ local function fill_dead_drop()
 	local id = free_stash()
 	local content, bonus = { "wotm_documents" }, BONUS[math.random(#BONUS)]
 	for _ = 1, bonus[2] do content[#content + 1] = bonus[1] end
-	treasure_manager.set_random_stash(nil, nil, content, (id))
+	treasure_manager.set_random_stash(nil, nil, content, id)
 	save_var(db.actor, "wotm_dead_drop_stash", id)
 end
 
@@ -994,20 +994,18 @@ function axr_task_manager.generate_available_tasks(npc, is_sim)
 	if can_dead_drop() then table.insert(tasks, DEAD_DROP) end
 end
 
-local function finished_jobs()
-	local done = {}
+local function finished_job() -- one at a time, as GAMMA's own; the task manager pays a moment later
 	for _, id in ipairs({ "wotm_hunt_chimera", "wotm_hunt_burer", "wotm_hunt_bloodsucker", DEAD_DROP }) do
-		if job(id) and job(id).stage == 1 then done[#done + 1] = id end
+		if job(id) and job(id).stage == 1 and not job(id).forced_status then return id end
 	end
-	return done
 end
 
-function has_finished_jobs()
-	return #finished_jobs() > 0
+function has_finished_job()
+	return finished_job() ~= nil
 end
 
-function finish_jobs()
-	for _, id in ipairs(finished_jobs()) do task_manager.get_task_manager():set_task_completed(id) end
+function finish_job()
+	task_manager.get_task_manager():set_task_completed(finished_job())
 end
 
 -- The finale. The Prophet and four legends come along as companions, through Dark Valley and down the road of Darkscape. The
