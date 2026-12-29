@@ -1221,7 +1221,12 @@ end
 
 local function achieve(id)
 	SendScriptCallback("actor_on_achievement_earned", "wotm_" .. id, "st_wotm_achievement_" .. id)
-	ui_pda_encyclopedia_tab.unlock_article("encyclopedia_achievements_wotm_" .. id)
+	-- not unlock_article: Voiced Actor Refined crashes when that is called directly. The guide ignores everything in the first
+	-- seconds after a load, so this tries until the entry is there
+	CreateTimeEvent("wotm_achieve", id, 0, function()
+		ui_pda_encyclopedia_tab.create_interaction("characters", "wotm_" .. id)
+		return ui_pda_encyclopedia_tab.is_unlocked_article("encyclopedia_achievements_wotm_" .. id)
+	end)
 end
 
 function finish_finale()

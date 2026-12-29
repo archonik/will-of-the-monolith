@@ -1077,8 +1077,14 @@ squads = factory
 do
 local FULL = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_marked = true, wotm_plans_done = true, wotm_captain_given = true, wotm_captain_planted = true}
 local achieved, prophet, dead_bodies, travelled = {}, nil, {}, nil
-local pages = {}
-env.ui_pda_encyclopedia_tab = {unlock_article = function(id) pages[#pages + 1] = id end}
+local pages, guide_ready = {}, true
+env.ui_pda_encyclopedia_tab = {
+  unlock_article = function() error("Voiced Actor Refined crashes when it is called directly") end,
+  create_interaction = function(kind, key)
+    local page = read("configs/plugins/mod_encyclopedia_interactivity_wotm.ltx"):match("%[encyclopedia_interactivity_" .. kind .. "%][^%[]-\n" .. key .. " = ([%w_]+)")
+    if guide_ready then pages[#pages + 1] = page; pages[page] = true end
+  end,
+  is_unlocked_article = function(id) return pages[id] or false end}
 env.SendScriptCallback = function(name, id, message) assert(name == "actor_on_achievement_earned"); has_text(message); achieved[#achieved + 1] = id end
 env.SIMBOARD.smarts_by_names.val_smart_terrain_7_11 = {id = "way to Darkscape"}
 env.get_story_object_id = function(sid)
@@ -1277,6 +1283,8 @@ talk("wotm_charon_fulfilled")
 assert(not squads.wotm_burers, "no mutants stay from a hunt that nobody pays for any more")
 assert(info[quest_done] and money == 50000 and goodwill.monolith == 200 and goodwill.greh == 200, "50,000 RU, 200 goodwill with the Monolith and with Sin")
 assert(#achieved == 1 and achieved[1] == "wotm_will", "the sad ending is one achievement")
+guide_ready = false; assert(not events.will(), "nothing happens right after a load, so it tries again")
+guide_ready = true; assert(events.will() == true and not events.odds, "until the entry is there")
 assert(table.concat(pages, " ") == "encyclopedia_achievements_wotm_will", "its page doesn't show the other one"); pages = {}
 assert(not info.wotm_marked, "the debt is paid, the player may leave the Monolith")
 for sec in pairs(squads) do assert(not sec:find("^wotm_finale") and not sec:find("^wotm_x18"), sec .. " stays behind") end
@@ -1317,7 +1325,7 @@ online.wotm_impostor, hud, money = nil, nil, 0
 assert(not offered("wotm_charon_fulfilled"), "the player never died")
 talk("wotm_charon_exceeded")
 assert(money == 50000 and achieved[1] == "wotm_will" and achieved[2] == "wotm_odds" and hud == "st_wotm_finale_exceeded" and not info.wotm_marked, "both achievements")
-assert(#pages == 2, "both pages")
+assert(events.will() == true and events.odds() == true and #pages == 2, "both pages")
 local guide, pictures = read("configs/plugins/mod_encyclopedia_wotm.ltx"), read("configs/ui/textures_descr/ui_wotm_achievements.xml")
 for _, id in ipairs(pages) do
   assert(guide:find("\n" .. id .. " = story=1\n", 1, true), id .. " is in the guide, and locked until it is earned")
