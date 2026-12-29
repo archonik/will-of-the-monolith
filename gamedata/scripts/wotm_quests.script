@@ -391,13 +391,12 @@ local function heal()
 	end
 end
 
-local function regenerator_step()
+local function regenerator_step() -- runs only at the CNPP
 	local now = time_global()
 	if now < next_heal then return end
 	next_heal = now + HEAL_EVERY
 	if db.actor.bleeding > 0 then last_damage = now end -- bleeding sends no hits
-	if not has_alife_info("wotm_raid_guards_placed") or level.name() ~= CNPP
-		or db.actor:position():distance_to(DEVICE_POS) > DEVICE_RADIUS then
+	if not has_alife_info("wotm_raid_guards_placed") or db.actor:position():distance_to(DEVICE_POS) > DEVICE_RADIUS then
 		hit_at = nil
 		return
 	end
@@ -509,13 +508,15 @@ local function lab_open()
 end
 
 local function clear_mutants() -- from an earlier visit, or wandered in
-	local here = level_of(db.actor:game_vertex_id())
-	for id = 1, 65534 do
-		local obj = alife_object(id)
-		if obj and (IsMonster(obj) or IsStalker(obj) and obj:community() == "zombied")
-			and level_of(obj.m_game_vertex_id) == here and not alife_release(obj) then
-			alife():release(obj, true) -- alife_release does nothing for a mutant without a squad
+	local here, ids = level_of(db.actor:game_vertex_id()), {}
+	alife():iterate_objects(function(obj)
+		if obj.id ~= 0 and (IsMonster(obj) or IsStalker(obj) and obj:community() == "zombied") and level_of(obj.m_game_vertex_id) == here then
+			ids[#ids + 1] = obj.id -- releasing it here would break the walk
 		end
+	end)
+	for _, id in ipairs(ids) do
+		local obj = alife_object(id)
+		if obj and not alife_release(obj) then alife():release(obj, true) end -- alife_release does nothing for a mutant without a squad
 	end
 end
 
@@ -526,11 +527,12 @@ local function encounter_of(squad) -- wotm_finale_road1_2 belongs to wotm_finale
 end
 
 local function squad_hit(squad, by)
-	if not squad then return end
-	hit_at[squad:section_name()] = time_global()
+	local name = squad and squad:section_name()
+	if not name or not name:find("^wotm_") then return end
+	hit_at[name] = time_global()
 	if encounter_of(squad) then give_info(encounter_of(squad) .. "_alarm") end
-	if by == db.actor:id() and squad:section_name():find("^wotm_captain_") then captain_hit = time_global() end
-	if by == db.actor:id() and squad:section_name():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
+	if by == db.actor:id() and name:find("^wotm_captain_") then captain_hit = time_global() end
+	if by == db.actor:id() and name:find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
 
 local function hunts_player()
@@ -741,8 +743,8 @@ local function undying_hit(npc, power)
 end
 
 local function captain_untouched(npc, enemy) -- in the finale he only pretends to fight, and nobody of either side goes for him
-	return has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_report")
-		and (npc:section() == "wotm_impostor" or enemy:section() == "wotm_impostor")
+	return (npc:section() == "wotm_impostor" or enemy:section() == "wotm_impostor")
+		and has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_report")
 end
 
 local function no_enemy(npc, enemy, flags)
@@ -1247,16 +1249,18 @@ function psi_storm_manager.CPsiStormManager:start(manual)
 	self:skip_psi_storm()
 end
 
--- GAMMA's emission_guard_patch clears every numeric target after an emission
+-- GAMMA clears targets in more than one place: emission_guard_patch after an emission, the clash manager when a clash it
+-- sent one of our mutant squads into ends. So this looks at every update, before the squad picks a smart terrain
 local function keep_target(squad)
 	if not squad.scripted_target and squad:section_name():find("^wotm_") then squad.scripted_target = tostring(squad.id) end
 end
 
--- between quests no task is open to notice it
-local function watch_faction()
-	if has_alife_info("wotm_prophet_called") then left_monolith() end
-	ResetTimeEvent(0, "wotm_watch_faction", 1)
-	return false
+-- between quests no task is open to notice it. A second later: the change may come in the middle of a talk, and leaving can kill
+local function check_faction()
+	CreateTimeEvent(0, "wotm_check_faction", 1, function()
+		if has_alife_info("wotm_prophet_called") then left_monolith() end
+		return true
+	end)
 end
 
 -- the game deletes dropped items after some hours, and the plans exist once. A moment later, because the order of the
@@ -1305,7 +1309,6 @@ function on_game_start()
 	xr_effects.wotm_fill_dead_drop = fill_dead_drop
 	xr_effects.wotm_job_goodwill = function() job_goodwill(50) end
 	xr_effects.wotm_job_failed = function() if not monolith_only() then job_goodwill(-25) end end
-	RegisterScriptCallback("actor_on_update", regenerator_step)
 	RegisterScriptCallback("actor_on_before_hit", player_hit)
 	RegisterScriptCallback("on_before_surge", no_surge)
 	RegisterScriptCallback("on_try_respawn", no_mutants)
@@ -1316,12 +1319,15 @@ function on_game_start()
 		squad_hit(squad, killer and killer.id)
 	end)
 	RegisterScriptCallback("squad_on_update", keep_target)
-	RegisterScriptCallback("on_game_load", function() CreateTimeEvent(0, "wotm_watch_faction", 1, watch_faction) end)
+	RegisterScriptCallback("on_game_load", check_faction)
 	RegisterScriptCallback("actor_on_first_update", function() -- not earlier: while a save loads, all the player carries is taken once more
 		RegisterScriptCallback("actor_on_item_take", case_taken)
+		if level.name() == CNPP then RegisterScriptCallback("actor_on_update", regenerator_step) end -- the scripts load anew on every level
 	end)
 	RegisterScriptCallback("actor_on_item_drop", keep_dropped)
-	RegisterScriptCallback("on_enemy_eval", no_enemy)
+	RegisterScriptCallback("npc_on_net_spawn", function(npc) -- the game asks for everyone and all they see, so only once there is somebody to ask about
+		if with_player(npc) then RegisterScriptCallback("on_enemy_eval", no_enemy) end
+	end)
 	RegisterScriptCallback("monster_on_net_spawn", function(npc, se_obj)
 		local squad = se_obj.group_id ~= 65535 and alife_object(se_obj.group_id)
 		local home, near
@@ -1331,6 +1337,12 @@ function on_game_start()
 		end
 		if home then npc:set_home(home, 3, 40, true, 8) end -- idles near its mark, fights within 40 m
 	end)
+
+	local set_community = _G.set_actor_true_community
+	function _G.set_actor_true_community(...)
+		set_community(...)
+		check_faction()
+	end
 
 	-- not npc_on_before_hit: GAMMA's ballistics listen there too and set the health themselves
 	local before_hit = _G.CAI_Stalker__BeforeHitCallback
