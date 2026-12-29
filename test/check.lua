@@ -75,7 +75,7 @@ assert(shown() == all, "reopening the workshop adds nothing twice")
 -- The amounts the design fixes; the achievement that saves one part elsewhere must not change them.
 local want = {
   [TECH] = "prt_i_capacitors 10 prt_i_copper 5 prt_i_scrap 25 batteries_exo 2",
-  [ART] = "af_dummy_battery 1 mutant_part_heart_bloodsucker 1 mutant_part_heart_chimera 1 mutant_part_brain_burer 1",
+  [ART] = "af_dummy_battery 1 mutant_part_heart_bloodsucker 5 mutant_part_heart_chimera 2 mutant_part_brain_burer 3",
   [REG] = TECH .. " 1 " .. ART .. " 1",
 }
 local items, texts = read("gamedata/configs/items/items/items_wotm.ltx"), read("gamedata/configs/text/eng/st_wotm_items.xml")
@@ -95,7 +95,7 @@ assert(shown() == "a b c", "gone when the quest ends, in GAMMA's order, though t
 -- Every result, all three plans and the cases of quests 3 and 4 exist as quest items with its texts. With an i_arty kind the Technical
 -- Part would eat its ingredients and give nothing: the workshop creates artefacts only from artefact ingredients.
 want.wotm_plans_technical, want.wotm_plans_artifact, want.wotm_plans_assembly = true, true, true
-want.wotm_lab_data, want.wotm_convoy_uniform, want.wotm_convoy_armor = true, true, true
+want.wotm_lab_data, want.wotm_convoy_uniform, want.wotm_convoy_armor, want.wotm_documents = true, true, true, true
 for sec in pairs(want) do
   local body = (items .. "\n["):match("%[" .. sec .. "%]:tch_quest(\n.-)\n%[")
   assert(body, sec .. " is a tch_quest item")
