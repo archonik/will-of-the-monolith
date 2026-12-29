@@ -26,8 +26,6 @@
 		<actor_dialog>wotm_prophet_convoy_cases</actor_dialog>
 		<actor_dialog>wotm_prophet_captain</actor_dialog>
 		<actor_dialog>wotm_prophet_captain_planted</actor_dialog>
-		<actor_dialog>wotm_prophet_jobs_done</actor_dialog>
-		<actor_dialog>wotm_prophet_jobs</actor_dialog>
 		<actor_dialog>wotm_prophet_finale</actor_dialog>
 		<actor_dialog>wotm_prophet_orders</actor_dialog>
 		<actor_dialog>dm_is_actor_companion_dialog</actor_dialog>
