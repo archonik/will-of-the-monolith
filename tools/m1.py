@@ -1,5 +1,5 @@
 """Builds the Monolith's two AK-12s from the models of an installed GAMMA: its current AK-12 (the M1, 3DSS version) with a
-laser, a foregrip and an emblem. No part comes from a mod that GAMMA lacks.
+laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks.
 
 The rifle: green and black, 45 rounds, no launcher, one model per scope. Its laser is a small one on the right side, since the
 big one on top stands before the iron sights.
@@ -7,7 +7,7 @@ The Monolith's Light: the camouflage of the Monolith's suits, 60 rounds, the las
 ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS switches the bones mag_on and mag_off), and a model for each other sight it takes. Its foregrip
 hangs on the bone muzzle_gl, which holds nothing else, so that wotm_ak12.script can hide it under a launcher.
 
-nix-shell -p imagemagick 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -I tools/m1.py <GAMMA/mods> <gamedata>'
+nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> <gamedata>'
 """
 import struct
 import subprocess
@@ -20,11 +20,10 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, median_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from scipy.spatial import ConvexHull, cKDTree
+from scipy.spatial import cKDTree
 
-sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from patch import SIZE, lettering, patch, shield
+from patch import SHIELD, SIZE, lettering, patch
 
 mods, out = Path(sys.argv[1]), Path(sys.argv[2])
 WEAPONS = "gamedata/meshes/dynamics/weapons"
@@ -158,8 +157,8 @@ def with_magazine(mesh, names, magazine, *patch_at):  # two of ours for the M1's
         good = gap <= np.quantile(gap, .8)
         place += (top.data[to[good]] - near[good]).mean(0)
     print(f"magazine moved {(place * 1000).round(1)} mm, the second one {(shift * 1000).round(1)} mm behind")
-    first, second = with_patch(moved(magazine, place, first), *patch_at), with_patch(moved(magazine, place, second), *patch_at)
-    return [kept, *first, *[moved(m, shift, names.index("magazin1")) for m in second]]
+    ours = with_patch(moved(magazine, place, first), *patch_at)
+    return [kept, *ours, *[moved(m, shift, second) for m in ours]]
 
 
 def rail(at, low, high, top):  # height of the rail between two depths
@@ -167,20 +166,18 @@ def rail(at, low, high, top):  # height of the rail between two depths
     return np.quantile(near, .995 if top else .005)
 
 
-def with_patch(magazine, height, depth, wide, lean):  # the Monolith's patch on both sides, as a thin layer cut out of the magazine's own surface
+def with_patch(magazine, depth, wide, lean):  # the Monolith's patch on both sides, as a thin layer cut out of the magazine's own surface
     v, f = points(magazine), faces(magazine)
-    outline = shield(1)
-    outline = outline[ConvexHull(outline).vertices]
-    middle, mm = (outline.min(0) + outline.max(0)) / 2, wide / np.ptp(outline[:, 0])
+    middle, scale = (SHIELD.min(0) + SHIELD.max(0)) / 2, wide / np.ptp(SHIELD[:, 0])
     c, s = np.cos(np.radians(lean)), np.sin(np.radians(lean))
     corners, triangles = [], []
     for way in (1, -1):  # read from both sides
-        across, down = (v["pos"][:, 2] - depth) * way, height - v["pos"][:, 1]
-        on = np.c_[across * c - down * s * way, across * s * way + down * c] / mm + middle
+        across, down = (v["pos"][:, 2] - depth) * way, -.048 - v["pos"][:, 1]
+        on = np.c_[across * c - down * s * way, across * s * way + down * c] / scale + middle
         flat = v["normal"][f].mean(1)[:, 0] * way > .8
         for face in f[flat]:
             shape = np.c_[on[face], v["pos"][face], v["normal"][face]]
-            for a, b in zip(outline, np.roll(outline, -1, 0)):  # cut along each edge of the shield
+            for a, b in zip(SHIELD, np.roll(SHIELD, -1, 0)):  # cut along each edge of the shield
                 inside = (b[0] - a[0]) * (shape[:, 1] - a[1]) - (b[1] - a[1]) * (shape[:, 0] - a[0])
                 kept = []
                 for i in range(len(shape)):
@@ -317,8 +314,8 @@ def paint(name, look, plain, place, facing, painted):
         amount = (amount * (1 - .7 * worn) * .92)[..., None]
         image = image * (1 - amount) + np.array(gilt, "f4") * amount
     # the name on the flat strip before the emblem, black with a golden edge
+    word, edge = lettering()
     for way, z, y, wide in ((1, .137, .0375, .052), (-1, .118, .0428, .076)):
-        word, edge = lettering()
         size = wide / word.shape[1]
         x, y = (depth - z) * way / size + word.shape[1] / 2, word.shape[0] / 2 - (height - y) / size
         on = (np.sign(side) == way) & (np.abs(side) > .25) & (x >= 0) & (x < word.shape[1]) & (y >= 0) & (y < word.shape[0])
@@ -406,12 +403,12 @@ small_laser = [moved(one(shotgun, "lewd_laser"), to_side, 0, turn), clamp]
 beam = [moved(one(shotgun, "laserbeam_green"), to_side, 0, turn), laser[2]]
 
 hidden_grip = moved(grip, to_rail, names.index("muzzle_gl"))
-light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff"), -.048, .127, .036, 14)
+light_magazine = with_magazine(magazine, names, one(light, "wpn_mag_60rnd_diff"), .127, .036, 14)
 save(folder / "wotm_ak12_m1_light_hud.ogf", rifle,
      repainted(rest, "camo") + light_magazine + laser + thermal + at_side + [hidden_grip])
 
 meshes_acog = meshes
-small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"), -.048, .134, .034, 17)
+small = with_magazine(magazine, names, one(gripped, "wpn_mag_ak74_45_diff"), .134, .034, 17)
 for scope in ["", *SCOPES]:
     rifle, meshes, its_names = load(M1 / f"wpn_ak12_m1{'_' * bool(scope)}{scope}_hud.ogf")
     assert its_names == names

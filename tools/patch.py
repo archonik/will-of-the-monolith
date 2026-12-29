@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WORD = "МОНОЛИТ"
 FONT = subprocess.run(["fc-match", "-f", "%{file}", "DejaVu Serif:bold"], check=True, capture_output=True, text=True).stdout
+assert FONT.endswith("DejaVuSerif-Bold.ttf"), FONT  # fc-match takes another one when it is missing
 SIZE = 288  # of the picture; every place below is in its pixels
 LARGE = 4096
 S = LARGE / SIZE
@@ -15,10 +16,10 @@ SHIELD = np.array([(145, 13), (185, 16), (228, 25), (262, 41), (263, 75), (259, 
                    (145, 279), (106, 262), (72, 238), (47, 205), (35, 165), (31, 120), (27, 75), (28, 41), (62, 25), (105, 16)], float)
 
 
-def smooth(points, steps=40):  # a closed line through them (Catmull-Rom)
+def smooth(points):  # a closed line through them (Catmull-Rom)
     p = np.asarray(points, float)
     p = np.vstack([p[-1], p, p[:2]])
-    t = np.linspace(0, 1, steps, endpoint=False)[:, None]
+    t = np.linspace(0, 1, 40, endpoint=False)[:, None]
     parts = []
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
         parts.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
