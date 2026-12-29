@@ -49,8 +49,9 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads in
 patrols in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is its own target; GAMMA would
 otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end. Still to check in game: leaving the Monolith and dying for it, "For the Monolith!", and
-finding a dropped plan again after some hours.
+Both parts were played in game on 2026-12-27, to the end. Leaving the Monolith and dying for it was played on 2026-12-29, and
+living on after the report to Charon. Still to check in game: "For the Monolith!", and finding a dropped plan again after some
+hours.
 
 ## Quest 2: The Raid
 
@@ -329,7 +330,8 @@ playthrough. A soldier fights with his rifle and drops it like any gun in GAMMA,
 
 Only GAMMA's ordinary soldiers (`sim_default_monolith_0` to `_4`) carry them, no snipers, traders or men of this mod's quests. The
 unlock is kept in GAMMA's settings (`axr_options.ltx`, section `wotm`), so a new install loses it; a save with the ending brings
-it back. `wotm_drops.script` holds the chances, to be tuned in game. Not yet played.
+it back. `wotm_drops.script` holds the chances, to be tuned in game. Soldiers with both rifles were seen, killed and looted in
+game on 2026-12-29.
 
 ## The older AK-12 and "Monolith's Light"
 
