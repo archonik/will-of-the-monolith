@@ -1,7 +1,7 @@
 """Builds the Monolith's two AK-12s from the models of an installed GAMMA: its current AK-12 (the M1, 3DSS version) with a
 laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks.
 
-The rifle: green and black, 45 rounds, no launcher, one model per scope. Its laser is a small one on the right side, since the
+The rifle: green and black, 45 rounds, no launcher, two models per scope, in hand and on the ground. Its laser is a small one on the right side, since the
 big one on top stands before the iron sights.
 The Monolith's Light: the camouflage of the Monolith's suits, 60 rounds, the laser of the old one (wotm_ak12_hud.ogf, see
 ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS switches the bones mag_on and mag_off), and a model for each other sight it takes. Its foregrip
@@ -419,14 +419,20 @@ for scope in ["", *SCOPES]:
         save(folder / f"wotm_ak12_m1_light_{scope}_hud.ogf", rifle, repainted(its_rest, "camo") + light_magazine + laser + at_side + [hidden_grip])
 
 # on the ground and in other hands
+rifle_parts = {texture(m) for m in load(M1 / "wpn_ak12_m1_hud.ogf")[1]}
+
+
 def scope_parts(scope):  # without glass and reticle
-    shown = [m for m in load(M1 / f"wpn_ak12_m1_{scope}_hud.ogf")[1] if m[TEXTURE].split(b"\0")[1] in (b"models\\model", b"models\\weapons", b"models\\model_alt")]
-    found = [m for m in shown if texture(m) not in rifle_parts and "lens" not in texture(m) and (points(m)["bone"] == names.index("wpn_body")).all()]
+    found = []
+    for m in load(M1 / f"wpn_ak12_m1_{scope}_hud.ogf")[1]:
+        shader = m[TEXTURE].split(b"\0")[1]
+        solid = shader in (b"models\\model", b"models\\weapons", b"models\\model_alt") and "lens" not in texture(m)
+        if solid and texture(m) not in rifle_parts and (points(m)["bone"] == names.index("wpn_body")).all():
+            found.append({**m, TEXTURE: m[TEXTURE].replace(b"model_alt\0", b"model\0")})  # model_alt is lit as if in the hand
     assert found, scope
     return found
 
 
-rifle_parts = {texture(m) for m in load(M1 / "wpn_ak12_m1_hud.ogf")[1]}
 world = at_rest(world, names)
 v, f = points(world_mesh), faces(world_mesh)
 its_magazine = np.zeros(len(f), bool)
