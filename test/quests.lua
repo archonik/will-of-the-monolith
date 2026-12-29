@@ -36,8 +36,10 @@ local function offered(id)
   for f in d:match("^(.-)<phrase_list>"):gmatch("<precondition>wotm_quests%.([%w_]+)") do if not env[f]() then return false end end
   return d
 end
+local before = {} -- what the player had done when they first heard a line
 local function talk(id)
   local d, n = assert(offered(id), id .. " is offered"), "0"
+  if not before[id] then before[id] = {}; for i in pairs(info) do before[id][i] = true end end
   while n do
     local phrase = assert(d:match('<phrase id="' .. n .. '">(.-)</phrase>'), id .. " phrase " .. n)
     has_text(phrase:match("<text>([%w_]+)"))
@@ -1630,5 +1632,36 @@ assert(not released.wotm_documents, "another quest's payment doesn't take them")
 faction, info.wotm_left_monolith = "stalker", true
 assert(drop(env.task_status_functor) == "fail", "it ends with the quest line")
 faction, info.wotm_left_monolith = "monolith", nil
+
+-- wotm.quest(n), to test one quest without playing the ones before it: the Vessel offers that quest and no other, and the
+-- milestones are those the quests played above have left behind, or a test after a jump would show things that can't happen
+local debugging = setmetatable({wotm_quests = env, printf = function() end, flush = function() end, actor_menu = {set_msg = function() end},
+  disable_info = function(i) info[i] = nil end}, {__index = env})
+setfenv(assert(loadfile("gamedata/scripts/wotm.script")), debugging)()
+local QUESTS = { "wotm_prophet_plans", "wotm_prophet_raid", "wotm_prophet_lab", "wotm_prophet_convoy", "wotm_prophet_captain", "wotm_prophet_finale" }
+local HANDED_IN = { [3] = "wotm_prophet_raid_won", [6] = "wotm_prophet_captain_planted" } -- the parts above clear some of these two by hand
+local called, played = 0, {}
+env.call_prophet = function() called = called + 1; info.wotm_prophet_called = true end
+for n in ipairs(QUESTS) do
+  for i in pairs(info) do info[i] = nil end
+  info.wotm_regenerator_active = true -- in the middle of quest 1
+  debugging.quest(n)
+  assert(called == n, "he has to stand there")
+  debugging.quest(n)
+  assert(called == n, "but only once")
+  for _, d in pairs({QUESTS[n], HANDED_IN[n]}) do for i in pairs(before[d]) do played[i] = true end end
+  for i in pairs(info) do assert(played[i], "quest " .. n .. ": nobody has " .. i .. " by then") end
+  for i in pairs(played) do
+    local ending = i:match("^wotm.*_(%a+)$")
+    if ({met = 1, marked = 1, given = 1, won = 1, done = 1, dead = 1, taken = 1, planted = 1})[ending] then assert(info[i], "quest " .. n .. " needs " .. i) end
+  end
+  for d in dialogs:gmatch('<dialog id="(wotm_prophet_[%w_]+)">') do
+    assert(not offered(d) == (d ~= QUESTS[n]), "quest " .. n .. ": " .. d)
+  end
+end
+for i in pairs(info) do info[i] = nil end
+debugging.quest(7); debugging.quest()
+faction = "stalker"; debugging.quest(2)
+assert(not next(info), "the pact's mark would kill a player who isn't in the Monolith")
 
 print("ok")
