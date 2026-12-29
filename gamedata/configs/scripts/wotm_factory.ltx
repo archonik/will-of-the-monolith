@@ -1,19 +1,53 @@
-; The two squads at the Jupiter factory: the leader walks 1-2-3-2-1 over and over, the rest follow. They spawn at pt2, the
-; corner of the L, and head for pt1 first.
+; Quest 1, the Jupiter factory: each squad holds the spot marked for it until it sees somebody, the leader on the spot and the
+; rest around him. The sniper shoots from where he stands. The five at the way out walk 1-2-3-2-1 over and over. The posts are
+; level vertices, as in wotm_lab.ltx
 [logic]
-active = {=npc_community(isg)} beh@unisg, beh@ecolog
+active = {=check_squad_name(wotm_factory_merc1)} beh@merc1, {=check_squad_name(wotm_factory_merc2)} beh@merc2, {=check_squad_name(wotm_factory_merc3)} beh@merc3, {=check_squad_name(wotm_factory_merc4)} beh@merc4, {=check_squad_name(wotm_factory_eco1)} beh@eco1, {=check_squad_name(wotm_factory_eco2)} beh@eco2, {=check_squad_name(wotm_factory_eco3)} beh@eco3, {=check_squad_name(wotm_factory_eco4)} beh@eco4, {=check_squad_name(wotm_factory_eco5)} beh@eco5, {=check_squad_name(wotm_factory_eco6)} beh@eco6, {=check_squad_name(wotm_factory_sniper)} beh@sniper, beh@exit
 
 [beh@base]
 target = {!is_squad_commander} commander, waypoint
 walk_dist = 500
+
+[beh@keeps_post]:beh@base
+combat_ignore_cond = {=wotm_keeps_post} true, false
+combat_ignore_keep_when_attacked = true
+
+[beh@merc1]:beh@keeps_post
+pt1 = 1338826,600000,guard | look:396.8209,27.6641,-384.1551
+
+[beh@merc2]:beh@keeps_post
+pt1 = 1366631,600000,guard | look:413.3005,27.5433,-369.1266
+
+[beh@merc3]:beh@keeps_post
+pt1 = 1380319,600000,guard | look:419.6475,31.1857,-360.5360
+
+[beh@merc4]:beh@keeps_post
+pt1 = 1324026,600000,guard | look:383.7136,27.5410,-358.1216
+
+[beh@eco1]:beh@keeps_post
+pt1 = 1259051,600000,guard | look:339.6939,27.5418,-379.6419
+
+[beh@eco2]:beh@keeps_post
+pt1 = 1264297,600000,guard | look:342.7101,27.5416,-363.2861
+
+[beh@eco3]:beh@keeps_post
+pt1 = 1209928,600000,guard | look:304.7623,27.5421,-353.3689
+
+[beh@eco4]:beh@keeps_post
+pt1 = 1209030,600000,guard | look:304.7294,27.5418,-307.2631
+
+[beh@eco5]:beh@keeps_post
+pt1 = 1241436,600000,guard | look:329.2872,27.5435,-303.2753
+
+[beh@eco6]:beh@keeps_post
+pt1 = 1290424,600000,guard | look:362.6474,27.5422,-332.3929
+
+[beh@sniper]:beh@base
+combat_type = camper
+pt1 = 1233514,600000,guard | look:322.4661,31.4651,-312.2457
+
+[beh@exit]:beh@base
 path_end = reverse
-
-[beh@ecolog]:beh@base
-pt1 = 15000,guard | pos:329.5446,26.8703,-253.6079 look:330.2920,26.8703,-252.9434
-pt2 = 15000,guard | pos:443.4160,26.4853,-256.3259 look:443.5425,26.4853,-257.3179
-pt3 = 15000,guard | pos:446.4576,26.3294,-300.6326 look:445.4790,26.3294,-300.4270
-
-[beh@unisg]:beh@base
-pt1 = 15000,guard | pos:445.7143,26.5971,-286.5009 look:445.5802,26.5971,-285.5100
-pt2 = 15000,guard | pos:436.0767,26.4299,-256.8824 look:435.1173,26.4299,-256.6004
-pt3 = 15000,guard | pos:384.7646,26.9093,-253.0880 look:384.0070,26.9093,-252.4352
+pt1 = 1374990,15000,guard | look:416.1914,26.8737,-255.2897
+pt2 = 1331897,15000,guard | look:389.4549,26.8943,-254.6748
+pt3 = 1281733,15000,guard | look:354.3699,26.8710,-254.1669
