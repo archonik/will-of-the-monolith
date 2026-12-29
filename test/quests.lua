@@ -168,7 +168,9 @@ faction, info.wotm_prophet_met = "monolith", nil
 assert(not offered("wotm_prophet_plans"), "quest 0 comes first")
 info.wotm_prophet_met = true
 assert(not offered("wotm_prophet_deliver"), "nothing to hand over yet")
+assert(not info.wotm_marked, "meeting the Prophet binds nobody yet")
 talk("wotm_prophet_plans")
+assert(info.wotm_marked, "accepting his first quest makes the pact")
 assert(info.wotm_regenerator_active, "the recipes are switched on")
 assert(tasks[2] == "wotm_plans_quest<wotm_prophet" and next(item_at) == nil and #given == 0, "the Prophet gives the quest and no items")
 assert(not offered("wotm_prophet_plans"), "once")
@@ -1076,7 +1078,7 @@ open("wotm_regenerator_quest")
 local first = env.task_status_functor[task:match("%[wotm_seek_the_prophet%][^%[]-\nstatus_functor = ([%w_]+)")]
 assert(step() == nil and first() == nil, "a Monolith keeps his quests")
 assert(quest:match("\nstatus_functor = ([%w_]+)") == "wotm_monolith_only", "part 2 fails the same way")
-info, released, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_active = true}, {}, "stalker"
+info, released, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_active = true, wotm_marked = true}, {}, "stalker"
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 health, hud, talking, hung_up = nil, nil, true, nil
 assert(first() == "fail", "quest 0 fails")
@@ -1099,15 +1101,15 @@ callbacks.on_game_load()
 local watch = events.wotm_watch_faction
 info, faction = {}, "stalker"
 assert(watch() == false and not info.wotm_left_monolith, "the quest line has not begun")
-info, faction = {wotm_prophet_called = true, wotm_prophet_met = true}, "monolith"
+info, faction = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_marked = true}, "monolith"
 assert(watch() == false and offered("wotm_prophet_plans"), "a Monolith between two quests goes on")
 faction, health = "stalker", nil
 watch()
 faction = "monolith"
 assert(not offered("wotm_prophet_plans") and health == 0, "leaving between two quests counts too")
-info, faction, health = {wotm_prophet_called = true}, "stalker", nil
+info, faction, health = {wotm_prophet_called = true, wotm_prophet_met = true, wotm_regenerator_done = true}, "stalker", nil
 watch()
-assert(info.wotm_left_monolith and health == nil, "no pact before the Prophet has been met, so nobody dies for it")
+assert(info.wotm_left_monolith and health == nil, "without the mark, before the pact or after the last quest, nobody dies for it")
 faction = "monolith"
 
 for sec, s in pairs(squads) do

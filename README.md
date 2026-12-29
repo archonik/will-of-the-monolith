@@ -10,12 +10,14 @@ supported yet either.
 ## Quest 0: Seek the Prophet
 
 Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
-quest. It places the Prophet one floor above him, at the fire, and gives the task. Accepting the Prophet's pact ends
-it, without a reward. He stays there for the later quests.
+quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
+without a reward. He stays there for the later quests.
 
-The player failed their last mission, and this is their chance to redeem themselves: they make a pact with the Monolith.
-From then on whoever leaves the Monolith dies within a second, and it is why deserting quest 2's raid kills. A player
-accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own words.
+The player failed their last mission, and this is their chance to redeem themselves: accepting quest 1, the Prophet's
+first, makes a pact with the Monolith, and the Zone marks them (info portion `wotm_marked`). Whoever leaves the Monolith with
+the mark dies within a second, and the pact is why deserting quest 2's raid kills. The end of the last quest will take the mark
+off. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeat raids are taken in GAMMA's own
+words.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the

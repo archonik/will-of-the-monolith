@@ -16,7 +16,7 @@
 		<text>Seek the Prophet</text>
 	</string>
 	<string id="st_wotm_seek_the_prophet_text">
-		<text>Quest 0 (placeholder text). Go to the Prophet: Palace of Culture, one floor above Charon, at the fire. Complete when you have accepted his pact.</text>
+		<text>Quest 0 (placeholder text). Go to the Prophet: Palace of Culture, one floor above Charon, at the fire. Complete when you have talked to him.</text>
 	</string>
 	<string id="st_wotm_charon_seek_0">
 		<text>Do you have orders for me, Charon?</text>
@@ -28,7 +28,7 @@
 		<text>Charon sent me to you.</text>
 	</string>
 	<string id="st_wotm_prophet_meet_1">
-		<text>I am the Prophet, and I know who you are. You failed your last mission, and the Monolith does not forget. It has chosen you all the same: this is your chance to redeem yourself. Make a pact with it. From then on you do its will until its will is done, and whoever disobeys an order or turns away from the Monolith dies. (Placeholder: accept to complete quest 0, then ask what the Monolith wants from you to start quest 1.)</text>
+		<text>I am the Prophet, and I know who you are. You failed your last mission, and the Monolith does not forget. It has chosen you all the same: this is your chance to redeem yourself. (Placeholder: accept to complete quest 0, then ask what the Monolith wants from you to start quest 1.)</text>
 	</string>
 	<string id="st_wotm_accept">
 		<text>For the Monolith!</text>
@@ -61,7 +61,7 @@
 		<text>What does the Monolith want from me?</text>
 	</string>
 	<string id="st_wotm_prophet_plans_1">
-		<text>A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. Find them, read them, and come back to me.</text>
+		<text>A machine that heals the faithful. Its plans lie in the Jupiter factory, in two halves. Find them, read them, and come back to me. If you accept, you make a pact with the Monolith, and the Zone puts its mark on you. You carry it until the last task is done. Whoever turns away from the Monolith with the mark on them, the Zone kills.</text>
 	</string>
 	<string id="st_wotm_prophet_plans_read_0">
 		<text>I have read the plans.</text>
