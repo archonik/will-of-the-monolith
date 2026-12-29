@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+	<moduleName>The Will of the Monolith</moduleName>
+	<requiredInstallFiles>
+		<folder source="00 - Base\gamedata" destination="gamedata" priority="0" />
+	</requiredInstallFiles>
+	<installSteps order="Explicit">
+		<installStep name="Patches">
+			<optionalFileGroups order="Explicit">
+				<group name="Compatibility" type="SelectAny">
+					<plugins order="Explicit">
+						<plugin name="GOAT Patch">
+							<description>Tick this if you use GAMMA Overhaul for Attachable Tacticoolness (GOAT, BETA 3.2 or newer), and only then. The Monolith's AK-12 gets GOAT's rails.
+
+If you add or remove GOAT later, install this mod again.</description>
+							<files>
+								<folder source="01 - GOAT Patch\gamedata" destination="gamedata" priority="1" />
+							</files>
+							<typeDescriptor>
+								<dependencyType>
+									<defaultType name="Optional" />
+									<patterns>
+										<!-- MO2 looks for the file only with its setting use_any_file; without it the box starts unticked -->
+										<pattern>
+											<dependencies>
+												<fileDependency file="gamedata\scripts\owc_keys.script" state="Active" />
+											</dependencies>
+											<type name="Recommended" />
+										</pattern>
+									</patterns>
+								</dependencyType>
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+			</optionalFileGroups>
+		</installStep>
+	</installSteps>
+</config>

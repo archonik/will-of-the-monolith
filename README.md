@@ -305,7 +305,7 @@ a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a cante
 scripts need no mod outside GAMMA.
 
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
-`mod_system_wotm_ak12_m1.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
+`mod_system_wotm_ak12_m1.ltx`, the versions with a scope in `mod_system_wotm_ak12_m1_sights.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
 `tools/m1_icons.py` draws the inventory pictures from them. `tools/patch.py` draws the lettering on the receiver and
 the patch on the magazines. The patch is a thin layer of its own, because the magazine textures are mirrored: painted there,
 its word would read backwards on one side. Hiding the foregrip is `wotm_ak12.script`: no bone can be added to
@@ -320,6 +320,19 @@ not known.
 alife_create_item("wpn_wotm_ak12", db.actor)
 alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
 ```
+
+### With GOAT
+
+GAMMA Overhaul for Attachable Tacticoolness (written for its BETA 3.2) removes the versions of GAMMA's AK-12 with a scope, which
+these rifles are made from, and puts rails on it instead. `goat-patch` adapts the two rifles:
+
+- The Monolith's AK-12 has the rails of GOAT's AK-12 (`owc_family`) and takes what fits there. The Tactical Kit is one of GOAT's
+  weapon kits. Its two models have GOAT's bones; `tools/m1.py` builds them when it gets GOAT's folder too.
+- The "Monolith's Light" keeps its ACOG and thermal sight, like GOAT's other rifles made by a kit; the SpecterDR and the Leupold do
+  not go on it. Its flashlight shines, since GOAT brings Universal Tactical Light Framework.
+
+With GOAT but without the patch, or the other way round, the game stops when a game is started or loaded and says what to install.
+Not yet tried in game.
 
 ### Dropped by Monolith soldiers
 
@@ -361,8 +374,13 @@ alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
 
 ## Install
 
-Copy `gamedata` into `GAMMA/mods/The Will of the Monolith` (or install the release zip in MO2) and enable it. It
-replaces no file of GAMMA, so its place in the list does not matter.
+Install the release zip in MO2 and enable it. The installer asks about the GOAT Patch: tick it if you use GOAT, and only then. MO2
+ticks it by itself only when its setting `use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is not by default. After
+adding or removing GOAT, install the mod again.
+
+By hand: copy `gamedata` into `GAMMA/mods/The Will of the Monolith`, and with GOAT `goat-patch/gamedata` over it.
+
+The mod replaces no file of GAMMA or GOAT, so its place in the list does not matter.
 
 ## Try it in game
 
