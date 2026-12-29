@@ -292,10 +292,10 @@
 		<text>I will hunt chimeras.</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_about">
-		<text>Two chimeras have been seen in CNPP North. Kill both and come back to me. What you cut out of them is yours: the machine needs it.</text>
+		<text>Two chimeras have been seen in CNPP North. Kill both and come back to me. What you cut out of them is yours.</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two chimeras in CNPP North. The marker shows where they are. Loot them: their parts go into the Artifact Part of the Regenerator.</text>
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two chimeras in CNPP North. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_chimera_return">
 		<text>Repeatable, step 2 of 2 (placeholder text). Both chimeras are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
@@ -307,10 +307,10 @@
 		<text>I will hunt burers.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_about">
-		<text>Two burers have been seen in Zaton. Kill both and come back to me. What you cut out of them is yours: the machine needs it.</text>
+		<text>Two burers have been seen in Zaton. Kill both and come back to me. What you cut out of them is yours.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two burers in Zaton. The marker shows where they are. Loot them: their parts go into the Artifact Part of the Regenerator.</text>
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two burers in Zaton. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_burer_return">
 		<text>Repeatable, step 2 of 2 (placeholder text). Both burers are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
@@ -322,10 +322,10 @@
 		<text>I will hunt bloodsuckers.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_about">
-		<text>Two bloodsuckers have been seen in a building in Outskirts. They have already killed there. Kill both and come back to me. What you cut out of them is yours: the machine needs it.</text>
+		<text>Two bloodsuckers have been seen in a building in Outskirts. They have already killed there. Kill both and come back to me. What you cut out of them is yours.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_go">
-		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: their parts go into the Artifact Part of the Regenerator.</text>
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
 	</string>
 	<string id="st_wotm_hunt_bloodsucker_return">
 		<text>Repeatable, step 2 of 2 (placeholder text). Both bloodsuckers are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>

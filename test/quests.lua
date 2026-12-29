@@ -190,9 +190,9 @@ local function pick(key) -- the first entry of the condlist whose conditions hol
     local conds, value = entry:match("^{(.-)}%s*([%w_]+)$")
     local ok = true
     for c in (conds or ""):gmatch("%S+") do
-      local info_name, item_name = c:match("^%+([%w_]+)$"), c:match("^=actor_has_item%(([%w_]+)%)$")
-      assert(info_name or item_name, "unknown condition " .. c)
-      ok = ok and (info_name and info[info_name] or item_name and inv[item_name])
+      local info_name, item_name, ours = c:match("^%+([%w_]+)$"), c:match("^=actor_has_item%(([%w_]+)%)$"), c:match("^=(wotm_[%w_]+)$")
+      assert(info_name or item_name or ours, "unknown condition " .. c)
+      ok = ok and (info_name and info[info_name] or item_name and inv[item_name] or ours and env.xr_conditions[ours]())
     end
     if ok then return value or entry end
   end
@@ -1161,7 +1161,7 @@ env.task_manager.get_task_manager = function() return {task_info = running,
   give_task = function(_, id, giver) assert(giver == "wotm_prophet" and not running[id], id); running[id] = {stage = 0} end,
   set_task_completed = function(_, id) forced[id] = true end} end
 env.treasure_manager = {get_random_stash = function(no_spot, _, near, box) assert(not no_spot and near and box, "a marked box nearby"); return stash_at end,
-  set_random_stash = function(no_spot, _, content, id) assert(not no_spot); stash = {id = id, content = content}; return id end}
+  set_random_stash = function(no_spot, _, content, id) assert(not no_spot); stash = {id = id, content = content}; env.treasure_manager.caches[id] = "content"; return id end, caches = {}}
 env.math = setmetatable({random = function(n) return math.min(roll, n) end}, {__index = math})
 env.sim_offline_combat = {task_squads = {}}
 env.SIMBOARD.smarts_by_names = setmetatable({}, {__index = function(_, name) return {id = name} end})
@@ -1199,7 +1199,12 @@ local function hours(id, n)
   quest = assert(task:match("%[" .. id .. "%]([^%[]+)"), id .. " exists") .. (id:find("hunt") and task:match("%[wotm_hunt%]([^%[]+)") or "")
   has_text(quest:match("\ntitle = ([%w_]+)"))
   assert(quest:find("\nrepeat_timeout = " .. n * 3600 .. "\n"), id .. " can be repeated after " .. n .. " hours")
-  assert(quest:find("=reward_random_money%(%d+:%d+%)") and quest:find("=wotm_job_goodwill", 1, true), id .. " pays")
+  local paid = quest:match("\non_complete = %%([^\n]+)%%")
+  assert(paid:find("=reward_random_money%(%d+:%d+%)"), id .. " pays")
+  goodwill.monolith, goodwill.greh, told = 0, 0, 0
+  env.xr_effects[paid:match("=(wotm_[%w_]+)")]()
+  assert(goodwill.monolith == 50 and goodwill.greh == 50, "a small job, a small thank-you")
+  return paid
 end
 for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"bloodsucker", "pripyat"}}) do
   local id, sec = "wotm_hunt_" .. hunt[1], "wotm_" .. hunt[1] .. "s"
@@ -1214,7 +1219,12 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   assert(squads[sec].npcs == 2 and field(sec, "npc"):find("^" .. hunt[1] .. "[%w_]*, " .. hunt[1]) and field(sec, "faction") == "monster", "2 of them, once")
   assert(marker() == sec and running[id].stage == 0 and text() == "st_" .. id .. "_go", "the marker follows them")
   assert(#bodies == (hunt[1] == "bloodsucker" and 1 or 0), "a body lies with the bloodsuckers only")
-  squads[sec] = nil; hunt_on(); hunt_on()
+  assert(env.sim_offline_combat.task_squads[sec], "nobody else kills them while the player is away")
+  local home
+  callbacks.monster_on_net_spawn({set_home = function(_, v) home = v end}, {group_id = sec})
+  assert(home == squads[sec].lvid, "they stay around their mark")
+  squads[sec] = nil
+  assert(marker() == "wotm_prophet", "the marker doesn't go anywhere else first"); hunt_on(); hunt_on()
   assert(running[id].stage == 1 and marker() == "wotm_prophet" and text() == "st_" .. id .. "_return", "report to the Prophet")
   talk("wotm_prophet_jobs_done")
   assert(forced[id], "he pays"); forced = {}
@@ -1224,14 +1234,16 @@ for n, hunt in ipairs({{"chimera", "l12_stancia_2"}, {"burer", "zaton"}, {"blood
   accept(n * 10); hunt_on()
   assert(squads[sec].npcs == 2 and running[id].stage == 0, "a second hunt brings new ones")
   running[id] = nil; accept(n * 10)
-  assert(not squads[sec], "a cancelled hunt leaves nobody behind")
+  assert(not squads[sec], "nobody is left from a cancelled hunt")
+  squads[sec] = {id = sec} -- the game removes them a moment later
+  assert(marker() ~= sec, "the marker doesn't lead to them"); squads[sec] = nil
   faction = "stalker"; info.wotm_left_monolith = true
   assert(hunt_on() == "fail", "it ends with the quest line")
   faction, info.wotm_left_monolith = "monolith", nil
 end
 
-hours("wotm_dead_drop", 24)
-assert(quest:find("\non_fail = %=remove_item(wotm_documents)%", 1, true), "a cancelled job leaves no documents that would finish the next one at once")
+assert(hours("wotm_dead_drop", 24):find("=remove_item(wotm_documents:9)", 1, true), "he takes the documents")
+assert(quest:find("\non_fail = %=remove_item(wotm_documents:9)%", 1, true), "nobody will take them any more, and they can't be sold")
 local function drop(what) return what[quest:match("\n" .. (what == env.task_functor and "target" or "status") .. "_functor = ([%w_]+)")](running.wotm_dead_drop) end
 stash_at = nil; accept(40)
 assert(not running.wotm_dead_drop and hud == "st_wotm_dead_drop_none", "without a free stash the player hears it and gets no job that can't be done")
@@ -1248,16 +1260,18 @@ for i = 1, 4 do
   for n = 2, #stash.content do assert(stash.content[n] == part, "of one kind") end
 end
 assert(seen == 4 and not next(technical), "any of the four")
-inv.wotm_documents, running.wotm_dead_drop, released = item("wotm_documents"), nil, {}
-accept(40)
-assert(released.wotm_documents, "nor do documents from the stash of a cancelled job"); inv.wotm_documents = nil
-drop(env.task_status_functor)
+inv.wotm_documents = item("wotm_documents"); drop(env.task_status_functor)
+assert(running.wotm_dead_drop.stage == 0 and drop(env.task_functor) == 4711 and text() == "st_wotm_dead_drop_go", "documents from the stash of a cancelled job don't count")
+inv.wotm_documents = nil; env.treasure_manager.caches[4711] = true; drop(env.task_status_functor) -- opened, but nothing taken yet
 assert(running.wotm_dead_drop.stage == 0 and drop(env.task_functor) == 4711 and text() == "st_wotm_dead_drop_go", "the marker leads to the stash")
 inv.wotm_documents = item("wotm_documents"); drop(env.task_status_functor)
 assert(drop(env.task_functor) == "wotm_prophet" and text() == "st_wotm_dead_drop_return", "bring them to the Prophet")
 released = {}; env.finish_lab()
 assert(not released.wotm_documents, "another quest's payment doesn't take them")
 talk("wotm_prophet_jobs_done")
-assert(forced.wotm_dead_drop and quest:find("=remove_item(wotm_documents)", 1, true), "he takes them")
+assert(forced.wotm_dead_drop, "he pays")
+faction, info.wotm_left_monolith = "stalker", true
+assert(drop(env.task_status_functor) == "fail", "it ends with the quest line")
+faction, info.wotm_left_monolith = "monolith", nil
 
 print("ok")

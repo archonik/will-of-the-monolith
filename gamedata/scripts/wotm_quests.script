@@ -875,16 +875,14 @@ local function hunt_step(tsk, task_id)
 end
 
 local function hunt_target(task_id)
-	if has_alife_info(task_id .. "_dead") then return get_story_object_id("wotm_prophet") end
 	local hunt = HUNTS[task_id]
-	return get_story_object_id(hunt.mark[1]) or SIMBOARD.smarts_by_names[hunt.smart].id
+	if not has_alife_info(task_id .. "_placed") then return SIMBOARD.smarts_by_names[hunt.smart].id end
+	return get_story_object_id(hunt.mark[1]) or get_story_object_id("wotm_prophet") -- both are dead
 end
 
 function start_dead_drop()
 	local id = treasure_manager.get_random_stash(nil, nil, true, true)
 	if not id then return raid_message("st_wotm_dead_drop_none") end
-	local old = db.actor:object("wotm_documents") -- from the stash of a cancelled job: they would finish this one at once
-	if old then alife_release(old) end
 	local content, bonus = { "wotm_documents" }, BONUS[math.random(#BONUS)]
 	for _ = 1, bonus[2] do content[#content + 1] = bonus[1] end
 	treasure_manager.set_random_stash(nil, nil, content, id)
@@ -892,13 +890,19 @@ function start_dead_drop()
 	give_job(DEAD_DROP)
 end
 
+local function has_documents()
+	local content = treasure_manager.caches[load_var(db.actor, "wotm_dead_drop_stash")]
+	-- a string until the stash is opened: documents from the stash of a cancelled job don't count
+	return type(content) ~= "string" and db.actor:object("wotm_documents") ~= nil
+end
+
 local function dead_drop_step(tsk)
 	if monolith_only() then return "fail" end
-	tsk.stage = db.actor:object("wotm_documents") and 1 or 0
+	tsk.stage = has_documents() and 1 or 0
 end
 
 local function dead_drop_target()
-	if db.actor:object("wotm_documents") then return get_story_object_id("wotm_prophet") end
+	if has_documents() then return get_story_object_id("wotm_prophet") end
 	return load_var(db.actor, "wotm_dead_drop_stash")
 end
 
@@ -994,6 +998,7 @@ function on_game_start()
 	task_functor.wotm_hunt_target = hunt_target
 	task_status_functor.wotm_dead_drop_step = dead_drop_step
 	task_functor.wotm_dead_drop_target = dead_drop_target
+	xr_conditions.wotm_has_documents = has_documents
 	xr_conditions.wotm_keeps_post = keeps_post
 	xr_conditions.wotm_hunts_player = hunts_player
 	xr_effects.wotm_finish_defence = finish_defence

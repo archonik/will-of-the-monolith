@@ -108,8 +108,8 @@ icon = ui_inGame2_Poslednie_razrabotki
 storyline = false
 repeat_timeout = 86400
 title = st_wotm_dead_drop_name
-descr = {=actor_has_item(wotm_documents)} st_wotm_dead_drop_return, st_wotm_dead_drop_go
+descr = {=wotm_has_documents} st_wotm_dead_drop_return, st_wotm_dead_drop_go
 target_functor = wotm_dead_drop_target
 status_functor = wotm_dead_drop_step
-on_complete = %=reward_random_money(3000:3500) =wotm_job_goodwill =remove_item(wotm_documents)%
-on_fail = %=remove_item(wotm_documents)%
+on_complete = %=reward_random_money(3000:3500) =wotm_job_goodwill =remove_item(wotm_documents:9)%
+on_fail = %=remove_item(wotm_documents:9)%
