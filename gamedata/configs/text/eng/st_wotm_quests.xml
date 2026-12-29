@@ -270,4 +270,82 @@
 	<string id="st_wotm_defend_deserted">
 		<text>The raid is lost. The Monolith will remember it.</text>
 	</string>
+	<string id="st_wotm_prophet_jobs_0">
+		<text>What else does the Monolith need?</text>
+	</string>
+	<string id="st_wotm_prophet_jobs_1">
+		<text>The machine is hungry, and my informants have left word. Choose. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_prophet_jobs_2">
+		<text>Not now.</text>
+	</string>
+	<string id="st_wotm_prophet_jobs_done_0">
+		<text>It is done.</text>
+	</string>
+	<string id="st_wotm_prophet_jobs_done_1">
+		<text>The Monolith has seen it. Take this. (Placeholder.)</text>
+	</string>
+	<string id="st_wotm_hunt_chimera_name">
+		<text>Hunt: Chimeras</text>
+	</string>
+	<string id="st_wotm_hunt_chimera_ask">
+		<text>I will hunt chimeras.</text>
+	</string>
+	<string id="st_wotm_hunt_chimera_about">
+		<text>Two chimeras have been seen in CNPP North. Kill both and come back to me. What you cut out of them is yours.</text>
+	</string>
+	<string id="st_wotm_hunt_chimera_go">
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two chimeras in CNPP North. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+	</string>
+	<string id="st_wotm_hunt_chimera_return">
+		<text>Repeatable, step 2 of 2 (placeholder text). Both chimeras are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_hunt_burer_name">
+		<text>Hunt: Burers</text>
+	</string>
+	<string id="st_wotm_hunt_burer_ask">
+		<text>I will hunt burers.</text>
+	</string>
+	<string id="st_wotm_hunt_burer_about">
+		<text>Two burers have been seen in Zaton. Kill both and come back to me. What you cut out of them is yours.</text>
+	</string>
+	<string id="st_wotm_hunt_burer_go">
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two burers in Zaton. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+	</string>
+	<string id="st_wotm_hunt_burer_return">
+		<text>Repeatable, step 2 of 2 (placeholder text). Both burers are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_hunt_bloodsucker_name">
+		<text>Hunt: Bloodsuckers</text>
+	</string>
+	<string id="st_wotm_hunt_bloodsucker_ask">
+		<text>I will hunt bloodsuckers.</text>
+	</string>
+	<string id="st_wotm_hunt_bloodsucker_about">
+		<text>Two bloodsuckers have been seen in a building in Outskirts. They have already killed there. Kill both and come back to me. What you cut out of them is yours.</text>
+	</string>
+	<string id="st_wotm_hunt_bloodsucker_go">
+		<text>Repeatable, step 1 of 2 (placeholder text). Kill the two bloodsuckers in a building in Outskirts. The marker shows where they are. Loot them: the Artifact Part of the Regenerator takes their parts.</text>
+	</string>
+	<string id="st_wotm_hunt_bloodsucker_return">
+		<text>Repeatable, step 2 of 2 (placeholder text). Both bloodsuckers are dead. Return to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_dead_drop_name">
+		<text>Dead Drop</text>
+	</string>
+	<string id="st_wotm_dead_drop_ask">
+		<text>I will collect what your informants have left.</text>
+	</string>
+	<string id="st_wotm_dead_drop_about">
+		<text>They leave their documents in a stash. Bring them to me and to nobody else. If you find parts for the machine next to them, keep them.</text>
+	</string>
+	<string id="st_wotm_dead_drop_go">
+		<text>Repeatable, step 1 of 2 (placeholder text). The Prophet's informants have left documents in a stash. The marker shows it.</text>
+	</string>
+	<string id="st_wotm_dead_drop_return">
+		<text>Repeatable, step 2 of 2 (placeholder text). Bring the documents to the Prophet in the Palace of Culture. Complete when you have talked to him.</text>
+	</string>
+	<string id="st_wotm_dead_drop_none">
+		<text>The informants have found no free stash. Ask the Prophet again later.</text>
+	</string>
 </string_table>

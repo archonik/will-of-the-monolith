@@ -10,7 +10,7 @@
 		<text>Regenerator: Artifact Part</text>
 	</string>
 	<string id="st_wotm_regenerator_artifact_descr">
-		<text>The core: a Battery artifact wired into living tissue, sealed in a glass tube that glows yellow. Two hearts beat around it in one rhythm, and what is left of a burer's brain keeps them in time.</text>
+		<text>The core: a Battery artifact wired into living tissue, sealed in a glass tube that glows yellow. Seven hearts beat around it in one rhythm, and what is left of three burers' brains keeps them in time.</text>
 	</string>
 	<string id="st_wotm_regenerator">
 		<text>Regenerator Prototype</text>
@@ -56,5 +56,11 @@
 	</string>
 	<string id="st_wotm_plans_read">
 		<text>You study the plans until you know them by heart. New recipes are available in the workshop.</text>
+	</string>
+	<string id="st_wotm_documents">
+		<text>Informants' Documents</text>
+	</string>
+	<string id="st_wotm_documents_descr">
+		<text>A notebook full of encrypted lines. Only the Prophet can read it.</text>
 	</string>
 </string_table>

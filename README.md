@@ -182,16 +182,37 @@ Played on 2026-12-28 from the Prophet to his payment, in an army uniform with 8 
 Cordon and Darkscape and the spy changed right after the last kill. The patrol, the talk before the change and the escort of
 16 have only run in the automated test.
 
+## The Prophet's repeatable jobs
+
+From the assembly plans on, the Prophet has four jobs, so that nobody is stuck on the Regenerator's ingredients. They stay open
+after the quest, and end when the player leaves the Monolith:
+
+| Job | What | Pay in RU | Again after, in game time |
+|---|---|---|---|
+| Hunt: Chimeras | 2 in CNPP North, at one of three places at random | 11,700 to 13,500 | 8 hours |
+| Hunt: Burers | 2 in Zaton, at one of three places at random | 9,900 to 11,700 | 8 hours |
+| Hunt: Bloodsuckers | 2 in Outskirts, at one of three places at random, with a dead stalker on the ground | 8,100 to 9,900 | 8 hours |
+| Dead Drop | documents his informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
+
+The player reports to him after each, once both mutants are dead or with the documents. The mutants appear when the player
+comes to their level, and drop their parts at GAMMA's chances. Next to the documents lies a fifth of one ingredient of the
+Technical Part, picked at random: 2 capacitors, 1 copper wire, 5 scrap or 1 battery unit. The pay is random within the range,
+times GAMMA's economy setting; each job also brings 50 goodwill with the Monolith and Sin and counts towards GAMMA's yellow
+stash. A cancelled job has to wait as long as a finished one; its mutants stay until the hunt is taken again, its stash stays
+filled, and documents from there don't count for the next dead drop.
+
+The nine places were marked in game, one of the chimeras' then moved 48 m onto ground they can walk on. None of this has been played yet.
+
 ## Regenerator recipes
 
-In the workshop's Devices tab, with Advanced Tools, once the plans are read and only while the quest is active (info
-portion `wotm_regenerator_active`):
+In the workshop's Devices tab, once the plans are read and only while the quest is active (info portion
+`wotm_regenerator_active`):
 
-| Plans read | Recipe | Ingredients |
-|---|---|---|
-| `wotm_plans_technical` | Technical Part | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
-| `wotm_plans_artifact` | Artifact Part | Battery, Bloodsucker Heart, Chimera Heart, Burer Brain |
-| `wotm_plans_assembly` | Regenerator Prototype | both parts |
+| Plans read | Recipe | Tool | Ingredients |
+|---|---|---|---|
+| `wotm_plans_technical` | Technical Part | Advanced Tools | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
+| `wotm_plans_artifact` | Artifact Part | Artefacts Melter | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
+| `wotm_plans_assembly` | Regenerator Prototype | Advanced Tools | both parts |
 
 The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
 recipe parchment with their recipes.
@@ -293,10 +314,10 @@ The ingredients and the tools:
 
 ```lua
 function wotm_give(s, n) for i = 1, n or 1 do alife_create_item(s, db.actor) end end
-wotm_give("itm_advancedkit") wotm_give("batteries_exo", 2) wotm_give("prt_i_scrap", 25)
+wotm_give("itm_advancedkit") wotm_give("itm_artefactskit") wotm_give("batteries_exo", 2) wotm_give("prt_i_scrap", 25)
 wotm_give("prt_i_capacitors", 10) wotm_give("prt_i_copper", 5) wotm_give("af_dummy_battery")
-wotm_give("mutant_part_heart_bloodsucker") wotm_give("mutant_part_heart_chimera")
-wotm_give("mutant_part_brain_burer")
+wotm_give("mutant_part_heart_bloodsucker", 5) wotm_give("mutant_part_heart_chimera", 2)
+wotm_give("mutant_part_brain_burer", 3)
 ```
 
 To mark a spot for a quest, stand on it, look where whoever waits there should look, and run this with a name of your

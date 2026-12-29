@@ -311,4 +311,98 @@
 			</phrase>
 		</phrase_list>
 	</dialog>
+
+	<dialog id="wotm_prophet_jobs">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<precondition>wotm_quests.has_jobs</precondition>
+		<has_info>wotm_plans_done</has_info>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_jobs_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_jobs_1</text>
+				<next>10</next>
+				<next>20</next>
+				<next>30</next>
+				<next>40</next>
+				<next>2</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_wotm_prophet_jobs_2</text>
+			</phrase>
+			<phrase id="10">
+				<precondition>wotm_quests.can_hunt_chimera</precondition>
+				<text>st_wotm_hunt_chimera_ask</text>
+				<next>11</next>
+			</phrase>
+			<phrase id="11">
+				<text>st_wotm_hunt_chimera_about</text>
+				<next>12</next>
+				<next>2</next>
+			</phrase>
+			<phrase id="12">
+				<text>st_wotm_accept</text>
+				<action>wotm_quests.start_hunt_chimera</action>
+			</phrase>
+			<phrase id="20">
+				<precondition>wotm_quests.can_hunt_burer</precondition>
+				<text>st_wotm_hunt_burer_ask</text>
+				<next>21</next>
+			</phrase>
+			<phrase id="21">
+				<text>st_wotm_hunt_burer_about</text>
+				<next>22</next>
+				<next>2</next>
+			</phrase>
+			<phrase id="22">
+				<text>st_wotm_accept</text>
+				<action>wotm_quests.start_hunt_burer</action>
+			</phrase>
+			<phrase id="30">
+				<precondition>wotm_quests.can_hunt_bloodsucker</precondition>
+				<text>st_wotm_hunt_bloodsucker_ask</text>
+				<next>31</next>
+			</phrase>
+			<phrase id="31">
+				<text>st_wotm_hunt_bloodsucker_about</text>
+				<next>32</next>
+				<next>2</next>
+			</phrase>
+			<phrase id="32">
+				<text>st_wotm_accept</text>
+				<action>wotm_quests.start_hunt_bloodsucker</action>
+			</phrase>
+			<phrase id="40">
+				<precondition>wotm_quests.can_dead_drop</precondition>
+				<text>st_wotm_dead_drop_ask</text>
+				<next>41</next>
+			</phrase>
+			<phrase id="41">
+				<text>st_wotm_dead_drop_about</text>
+				<next>42</next>
+				<next>2</next>
+			</phrase>
+			<phrase id="42">
+				<text>st_wotm_accept</text>
+				<action>wotm_quests.start_dead_drop</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<dialog id="wotm_prophet_jobs_done">
+		<precondition>wotm_quests.is_story_monolith</precondition>
+		<precondition>wotm_quests.has_finished_jobs</precondition>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_wotm_prophet_jobs_done_0</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_wotm_prophet_jobs_done_1</text>
+				<action>wotm_quests.finish_jobs</action>
+			</phrase>
+		</phrase_list>
+	</dialog>
 </game_dialogs>
