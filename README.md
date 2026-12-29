@@ -7,25 +7,25 @@ the finale. The design is in
 Warfare is not supported: the quests need story mode, and the new-game menu allows only one of the two. Azazel mode is not
 supported yet either.
 
-## Quest 0: Seek the Prophet
+## Quest 0: Seek the Vessel
 
 Charon, in the basement of the Palace of Culture, has a line for a story-mode Monolith player until he has given the
-quest. It places the Prophet one floor above him, at the fire, and gives the task. Talking to the Prophet ends it,
-without a reward. He stays there until the finale.
+quest. It places the Vessel one floor above him, at the fire, and gives the task. Talking to the Vessel ends it,
+without a reward. He stays there until the finale. He was the Prophet at first, and the ids still say so.
 
-The player failed their last mission, and this is their chance to redeem themselves: accepting quest 1, the Prophet's
-first, makes a pact with the Monolith, and the Zone marks them (info portion `wotm_marked`). Whoever leaves the Monolith with
-the mark dies within a second, and the pact is why deserting quest 2's raid kills. Charon takes the mark off
-after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeatable jobs are taken in GAMMA's
+The player fled the battle for the Brain Scorcher and left their brothers there, and the quest line is the punishment:
+accepting quest 1, the Vessel's first, makes a pact with the Monolith, and the Zone marks them (info portion
+`wotm_marked`). Whoever leaves the Monolith with the mark dies within a second, and the pact is why deserting quest 2's
+raid kills. Charon takes the mark off after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeatable jobs are taken in GAMMA's
 own words.
 
 `gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
-Prophet, saved, and loaded again.
+Vessel, saved, and loaded again.
 
 ## Quest 1: The Regenerator
 
-1. The Regenerator Plans: the Prophet sends a story-mode Monolith player to the Jupiter factory for two halves of the
+1. The Regenerator Plans: the Vessel sends a story-mode Monolith player to the Jupiter factory for two halves of the
    plans. Once both are read, he pays 30,000 RU, an Artefacts Melter, which the Battery needs and only ecologists sell, and the
    assembly plans.
 2. The Regenerator: build the prototype and bring it to him, for 20,000 RU and an "Apocalypse" Helmet.
@@ -38,10 +38,10 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 | the player goes past them, within 90 m of the middle of the factory | 4 bloodsuckers and 8 snorks, a pair around each of 6 spots inside |
 | both halves are picked up | 4 UNISG on patrol at the way out |
 
-Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Prophet ends the quest,
+Everything appears once. Reading the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
 switches the recipes off and takes what is left of the plans and parts.
 
-Once Charon has called for the Prophet, leaving the Monolith fails the open quest and ends the quest line for good, also
+Once Charon has called for the Vessel, leaving the Monolith fails the open quest and ends the quest line for good, also
 between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
 otherwise delete them after some hours.
 
@@ -55,7 +55,7 @@ hours.
 
 ## Quest 2: The Raid
 
-The Prophet sends the player to the main entrance of the CNPP. One minute after they arrive, the army attacks. The
+The Vessel sends the player to the main entrance of the CNPP. One minute after they arrive, the army attacks. The
 soldiers run to the player and fight every enemy they see on the way:
 
 | Wave | Soldiers |
@@ -69,18 +69,19 @@ Every wave is four squads of four, one at each of four spots in a half circle 12
 pairs of Monolith guards, each a master and a veteran, hold two posts outside and one inside, besides the ones GAMMA keeps
 there; nobody replaces the fallen. The next wave comes 30 seconds after at most 2 soldiers are left. Going more than 200 m from the entrance, or to another
 level, for 30 seconds fails the quest and kills the player; losing the guards does not. No emission or psi storm starts during the raid, a disguise comes off,
-and the goodwill the army had at its start comes back when it is won. The Prophet pays 20,000 RU, the Monolith's AK-12
+and the goodwill the army had at its start comes back when it is won. The Vessel pays 20,000 RU, the Monolith's AK-12
 (`wpn_wotm_ak12`) and 90 rounds of 5.45x39 FMJ.
 
 The Regenerator stands inside the entrance, from the player's first visit on, and stays after the raid. Within 10 m of it the
 player heals at twice the campfire's rate, unless they were hurt in the last 5 seconds: with
 [campfire-regen](https://git.bolicek.cz/stalker/campfire-regen) twice its options (health, limbs, psi; not its permanent
-pre-heal), without it twice GAMMA's health rate. Every 30 seconds near it bring a jolt to the head: ringing ears, a short shake and blur, and a
-little psi damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
+pre-heal), without it twice GAMMA's health rate. Until quest 3 has brought
+the calibration data, every 30 seconds near it bring a jolt to the head: ringing ears, a short shake and blur, and a little psi
+damage that stops at half of the psi health. It is Hideout Furniture's psi-light with a yellow light.
 
 GAMMA's army stops at master, so the script sets the soldiers' ranks (`wotm_rank` in `squad_descr_wotm.ltx`). Their guns come from
 GAMMA's army lists, one per rank (`mod_npc_loadouts_wotm.ltx`).
-Played in game on 2026-12-27 from the Prophet to his payment, with the healing, the blocked psi storm, the returned goodwill and
+Played in game on 2026-12-27 from the Vessel to his payment, with the healing, the blocked psi storm, the returned goodwill and
 both ways of leaving, on foot and through the entrance of the CNPP.
 
 ## Repeat raids: Defend CNPP Entrance
@@ -99,7 +100,7 @@ Played in game on 2026-12-28 against loners: once left and lost, once from the t
 
 ## Quest 3: Calibration
 
-The Prophet sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them 2 morphine. 38
+The Vessel sends the player to Laboratory X-16 (Yantar) for a case with psi-calibration data, and gives them 2 morphine. 38
 people guard it and 8 more come once the case is taken, mercenaries and ecologists in scientists' suits. The squads stand where
 they were marked in game:
 
@@ -118,12 +119,12 @@ The ecologists and `merc6` to `merc8` keep their posts, all others come at the p
 fight and often dies there; GAMMA's combat type `camper` did not stop it, so nobody waits below. A guard who keeps his post
 fights whom he sees, wherever that leads, but he does not go after anyone else who is more than 25 m from his post, nor once he
 is more than 10 m from it himself. A hit sends his whole squad after the shooter for 30 seconds. Nobody has to be killed. While
-the quest is open X-16 has no mutants, and a disguise comes off there. The Prophet pays 30,000 RU, the Tactical Kit
+the quest is open X-16 has no mutants, and a disguise comes off there. The Vessel pays 30,000 RU, the Tactical Kit
 (`mono_kit`), 200 goodwill with the Monolith and Sin, and the Monolith's AK-12 if the player carries none; the survivors disappear and
 X-16's smart terrains bring mutants again.
 
 GAMMA's psi field in the lab killed a Monolith in disguise although the machine is off for them; it now stays off with the
-machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-12-28, from the Prophet to his payment. First all
+machine (`mod_yantar_psi_radiotion_75_wotm.ltx`). Played in game twice on 2026-12-28, from the Vessel to his payment. First all
 the guards ran to the player at once: the elevator was the worst part and the second half almost empty. Then all of them kept
 their posts and nobody stood at the elevator, which was far too easy. The mix above, played to the case and `exit2` the same
 day, is what the user wants: time to heal after the ladder, then real pressure, and legends who wait at both ends of the hall.
@@ -131,7 +132,7 @@ day, is what the user wants: time to heal after the ladder, then real pressure, 
 ## Quest 4: Broken Convoy
 
 The Monolith has caught a wounded soldier with orders from Kyiv: a captain is on his way to the army's headquarters in
-Agroprom, and a transport with uniforms and armour broke down just short of it, in Garbage. The Prophet sends the player for
+Agroprom, and a transport with uniforms and armour broke down just short of it, in Garbage. The Vessel sends the player for
 the two locked cases in it, 9.4 and 8.5 kg, so that the spy who takes the captain's place looks the part. Soldiers, truck
 and cases appear when the player comes to Garbage, where they were marked in game, between the southern exit to Agroprom and
 the Vehicle Graveyard:
@@ -148,7 +149,7 @@ hit any soldier of the convoy or been hit by one; the help does so right away. N
 the player can walk up and take the cases, as long as GAMMA's suspicion meter allows. Other disguises work as in the rest of
 GAMMA, which lets Duty and ecologists near the army, until the player takes a case: then they are found out and the squads
 come. Emissions and psi storms spare the convoy's soldiers. Until the quest is done, army kills in Garbage cost no goodwill.
-The Prophet pays 20,000 RU and 200 goodwill with the Monolith and Sin, and the survivors and the truck disappear.
+The Vessel pays 20,000 RU and 200 goodwill with the Monolith and Sin, and the survivors and the truck disappear.
 
 The truck is the base game's ZIL-131 as a fixed object, like the wrecked helicopter Anomaly places in Pripyat. Played on
 2026-12-28: in an army disguise the player left with both cases, no alarm and all 16 guards at their posts; by force
@@ -158,7 +159,7 @@ truck was gone.
 
 ## Quest 5: The Captain
 
-The Prophet hands the player a spy, who comes along as a companion from Pripyat on. He goes down but never dies, takes no
+The Vessel hands the player a spy, who comes along as a companion from Pripyat on. He goes down but never dies, takes no
 companion slot, and in a disguise he attacks nobody until the player does. Together they kill the captain and his whole
 escort, who patrol the southern road of Darkscape between ten spots marked in game, the last one near the exit to Cordon:
 
@@ -176,17 +177,17 @@ What the spy carries then is lost.
 The player brings him to Colonel Kuznetsov, on the top floor of the headquarters in Agroprom, in an army, Duty or ecologist
 disguise. The captain has to stand within 10 m. The mod remembers a player who came as a guide, in any but the army's
 uniform (`wotm_captain_guide`), for the two endings of the finale. Kuznetsov can't die while the quest needs him, a dead one is
-brought back at its start, and his storyline against the Monolith is not offered to a story-mode Monolith. The Prophet pays
+brought back at its start, and his storyline against the Monolith is not offered to a story-mode Monolith. The Vessel pays
 30,000 RU and 150 goodwill with the Monolith and Sin.
 
-Played on 2026-12-28 from the Prophet to his payment, in an army uniform with 8 escorts, while the captain still walked between
+Played on 2026-12-28 from the Vessel to his payment, in an army uniform with 8 escorts, while the captain still walked between
 Cordon and Darkscape and the spy changed right after the last kill. The patrol, the talk before the change and the escort of
 16 have only run in the automated test.
 
 ## The finale: The Will of the Monolith
 
-Offered by the Prophet once quest 5 is paid. He and four Monolith legends come along as companions from Pripyat on, take no
-companion slots, and in a disguise attack nobody until the player does. The Prophet goes down but never dies, the four can.
+Offered by the Vessel once quest 5 is paid. He and four Monolith legends come along as companions from Pripyat on, take no
+companion slots, and in a disguise attack nobody until the player does. The Vessel goes down but never dies, the four can.
 
 | Where | Army |
 |---|---|
@@ -204,7 +205,7 @@ two or fewer of the first are left, and attacks right away. Kills cost no army g
 Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
 him, and he can't be killed.
 
-Then the Prophet gives his last commands, his brothers drop dead, and he is gone. What the captain says depends on quest 5:
+Then the Vessel gives his last commands, his brothers drop dead, and he is gone. What the captain says depends on quest 5:
 
 - The player came to Kuznetsov as a guide (`wotm_captain_guide`): he is a witness, and the captain shoots him. The player
   wakes up in Pripyat with everything they carried; they never really die, because Ironman would delete the save. Charon
@@ -218,7 +219,8 @@ leaving the Monolith kills nobody.
 Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
 because nobody should know that there are two endings. `tools/achievements.py` draws their pictures, the patch of the rifles in
 the same colours: blue on the Monolith's AK-12 and for "The Will of the Monolith", gold on the "Monolith's Light" and for "Against
-All Odds". Until then the rifles are the only hint.
+All Odds". Until then the rifles are the only hint at two endings; in quest 5 the Vessel and the PDA hint at the two ways
+to come to Kuznetsov, not at what follows from them.
 
 The finale was played to both endings on 2026-12-29.
 
@@ -232,7 +234,7 @@ They stay open after that quest and after the finale, and end when the player le
 | Hunt: Chimeras | 1 or 2 in CNPP North, at one of three places | 11,700 to 13,500 | 8 hours |
 | Hunt: Burers | 1 to 3 in Zaton, at one of three places | 9,900 to 11,700 | 8 hours |
 | Hunt: Bloodsuckers | 1 to 3 in Outskirts, at one of three places | 8,100 to 9,900 | 8 hours |
-| Dead Drop | documents the Prophet's informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
+| Dead Drop | documents the Vessel's informants left in a stash on this or a nearby level | 5,400 to 6,300 | 24 hours |
 
 Places and numbers are random, and no text says how many mutants there are. They appear when the player comes to their level, and
 drop their parts at GAMMA's chances. The hunt is over once all of them are dead, also when others killed them. Next to the
@@ -253,7 +255,7 @@ strings `st_taskboard_details_<task>` say. The board also looks for the names of
 some; CNPP is written so that it doesn't recognise it, because it would pay seven times the usual bonus for the plant.
 
 The nine places were marked in game, one of the chimeras' then moved 48 m onto ground they can walk on. All four jobs were played on
-2026-12-29, still as the Prophet's and with two mutants each. Then the dead drop again, from Charon and through the task board. Not yet played: his
+2026-12-29, still as the Vessel's and with two mutants each. Then the dead drop again, from Charon and through the task board. Not yet played: his
 hunts with their random numbers.
 
 ## Regenerator recipes
@@ -264,7 +266,7 @@ In the workshop's Devices tab, once the plans are read and only while the quest 
 | Plans read | Recipe | Tool | Ingredients |
 |---|---|---|---|
 | `wotm_plans_technical` | Technical Part | Advanced Tools | 10 capacitors, 5 copper wire, 25 metallic scrap, 2 military battery units |
-| `wotm_plans_artifact` | Artifact Part | Artefacts Melter | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
+| `wotm_plans_artifact` | Artefact Part | Artefacts Melter | Battery, 5 Bloodsucker Hearts, 2 Chimera Hearts, 3 Burer Brains |
 | `wotm_plans_assembly` | Regenerator Prototype | Advanced Tools | both parts |
 
 The plans are items with a Read action, which uses them up, sets the info portion of the same name and opens GAMMA's
