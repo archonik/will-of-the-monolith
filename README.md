@@ -290,6 +290,13 @@ wotm_give("mutant_part_heart_bloodsucker") wotm_give("mutant_part_heart_chimera"
 wotm_give("mutant_part_brain_burer")
 ```
 
+To mark a spot for a quest, stand on it, look where whoever waits there should look, and run this with a name of your
+choice. The place goes to the log, which is written to disk at once, as a line that starts with `WOTM`:
+
+```lua
+wotm.mark("burer1")
+```
+
 ## Check
 
 ```bash

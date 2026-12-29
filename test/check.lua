@@ -126,4 +126,15 @@ for body in items:gmatch("%b[]:tch_quest(\n[^%[]+)") do
   end
 end
 assert(icons == 3, "the prototype and its two parts have their own icons")
+
+-- Marking a spot: one line has to hold all a quest needs to place somebody there, and be on disk before the game can crash
+local line, on_disk, told
+local at = function(x, y, z) return function() return {x = x, y = y, z = z} end end
+local marker = setmetatable({printf = function(f, ...) line = f:format(...) end, flush = function() on_disk = line end,
+  level = {name = function() return "zaton" end}, actor_menu = {set_msg = function(_, s) told = s end},
+  db = {actor = {position = at(1, 2, 3), direction = at(0, 9, -1), level_vertex_id = function() return 40 end, game_vertex_id = function() return 50 end}}}, {__index = _G})
+setfenv(assert(loadfile("gamedata/scripts/wotm.script")), marker)()
+marker.mark("burer1")
+assert(on_disk == "WOTM burer1 zaton pos 1,2,3 dir 0,-1 lv 40 gv 50" and told == "Marked burer1")
+
 print("ok")
