@@ -16,6 +16,13 @@ function rifle_binder:update(delta)
 	end
 end
 
+-- the wrong rifles would only crash the game once the player gets one, hours later
+function on_game_start()
+	local goat, patch = ini_sys:line_exist("wpn_ak12_m1", "owc_rails"), ini_sys:line_exist("wpn_wotm_ak12", "owc_family")
+	assert(goat or not patch, "The Will of the Monolith: its GOAT Patch is installed, but GOAT is not. Install the mod again without the patch")
+	assert(patch or not goat, "The Will of the Monolith: GOAT is installed. Install the mod again and tick its GOAT Patch")
+end
+
 -- GAMMA looks for the attached sight anywhere in the section's name and can find mono_kit there: detaching a sight would
 -- give a Tactical Kit. Replaced while scripts load, so that the mods that wrap these in on_game_start wrap ours
 local LIGHT = "wpn_wotm_ak12_mono_kit"

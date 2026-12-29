@@ -1,5 +1,5 @@
 """Builds the Monolith's two AK-12s from the models of an installed GAMMA: its current AK-12 (the M1, 3DSS version) with a
-laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks.
+laser, a foregrip, an emblem, the Monolith's name and its patch. No part comes from a mod that GAMMA lacks, only the bones of the two models for GOAT.
 
 The rifle: green and black, 45 rounds, no launcher, two models per scope, in hand and on the ground. Its laser is a small one on the right side, since the
 big one on top stands before the iron sights.
@@ -7,7 +7,10 @@ The Monolith's Light: the camouflage of the Monolith's suits, 60 rounds, the las
 ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS switches the bones mag_on and mag_off), and a model for each other sight it takes. Its foregrip
 hangs on the bone muzzle_gl, which holds nothing else, so that wotm_ak12.script can hide it under a launcher.
 
-nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> <gamedata>'
+For the GOAT patch the rifle's two models get the bones of GOAT's AK-12: the same ones and wpn_scope, without which the game
+stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest. They go to goat-patch beside <gamedata>.
+
+nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> <gamedata> [<GOAT>]'
 """
 import struct
 import subprocess
@@ -39,7 +42,7 @@ TEXTURES = mods / "76- Boomsticks and Sharpsticks - Mich/gamedata/textures/wpn"
 WORLD_TEXTURE = mods / "Burn's Optimised World Models/gamedata/textures/wpn/wpn_ak12_m1_world_Base.dds"
 SCOPES = "acog specter c-more 0kp2 ac10632 leupold e0t2 pn23 gauss rmr susat compm4s marchf kemper trijicon_rmr mark8_rmr spec_alt mepro ekp8_18".split()
 LIGHT_SCOPES = "specter", "leupold"  # what the Monolith's Light takes in place of its own
-CHILDREN, BONES, REST_POSE = 9, 13, 16  # OGF chunks
+CHILDREN, BONES, REST_POSE, FAR_AWAY = 9, 13, 16, 23  # OGF chunks; the last names the model for far away
 HEADER, TEXTURE, VERTICES, INDICES, DETAIL = 1, 2, 3, 4, 6  # chunks of a child mesh
 ONE_BONE = (1, 0x12071980)
 VERTEX = np.dtype([("pos", "<f4", 3), ("normal", "<f4", 3), ("tangent", "<f4", 3), ("binormal", "<f4", 3), ("uv", "<f4", 2), ("bone", "<u4")])
@@ -448,3 +451,12 @@ for name, look, extra in (("", "green", bare_rifle), *[(f"_{s}", "green", bare_r
                           ("_light_bare", "camo", bare_light)):  # the last one only for older saves, which keep the name of the model
     save(folder / f"wotm_ak12_m1{name}_world.ogf", world,
          repainted([bare], f"{look}_world", "wpn_ak12_m1_world_base") + extra + [hidden_grip])
+
+if len(sys.argv) > 3:
+    patch = out.resolve().parent / "goat-patch/gamedata/meshes/dynamics"
+    # without the part FAR_AWAY: it would show GOAT's own rifle in the distance
+    for theirs, ours, target in (("weapons/wpn_ak12_m1/wpn_ak12_m1_hud.ogf", "hud", "weapons"), ("owc_world/wpn_ak12_m1/wpn_ak12_m1_world.ogf", "world", "owc_world")):
+        skeleton, _, their_names = load(Path(sys.argv[3], "gamedata/meshes/dynamics", theirs))
+        assert their_names == [*names, "wpn_scope"]
+        save(patch / f"{target}/wotm_ak12_m1/wotm_ak12_m1_{ours}.ogf", [part for part in skeleton if part[0] != FAR_AWAY],
+             load(folder / f"wotm_ak12_m1_{ours}.ogf")[1])

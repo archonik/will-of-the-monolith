@@ -1,18 +1,25 @@
 -- Usage: luajit test/rifles.lua (from the repo root)
 -- A scope whose section or model is missing crashes the game the moment the player attaches it.
 local function read(path) local f = assert(io.open(path, "rb"), path) local s = f:read("*a") f:close() return s end
-local sections, now = {}, nil
-for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]+") do
-  line = line:gsub(";.*", "")
-  local name = line:match("^%[(.-)%]")
-  if name then
-    assert(not sections[name], name .. " twice")
-    now = {}
-    sections[name] = now
+local SHARED, SIGHTS = "gamedata/configs/mod_system_wotm_ak12_m1.ltx", "gamedata/configs/mod_system_wotm_ak12_m1_sights.ltx"
+local function read_sections(...)
+  local sections, made_from, now = {}, {}, nil
+  for _, file in ipairs({...}) do
+    for line in read(file):gmatch("[^\r\n]+") do
+      line = line:gsub(";.*", "")
+      local change, name, parents = line:match("^(!?)%[(.-)%]:?(.*)$")
+      if name then
+        assert((sections[name] ~= nil) == (change == "!"), name .. " twice, or a change to nothing")
+        now = sections[name] or {}
+        sections[name], made_from[name] = now, made_from[name] or parents
+      end
+      local key, value = line:match("^([%w_]+)%s*=%s*(.-)%s*$")
+      if key then now[key] = value end
+    end
   end
-  local key, value = line:match("^([%w_]+)%s*=%s*(.-)%s*$")
-  if key then now[key] = value end
+  return sections, made_from
 end
+local sections = read_sections(SHARED, SIGHTS)
 local function model(name)
   local hud = sections[assert(sections[name], name .. " is missing").hud]
   return read("gamedata/meshes/" .. hud.item_visual:gsub("\\", "/"))
@@ -71,7 +78,7 @@ end
 -- The second way to aim leans away from the folded thermal sight, but a scope with a second sight of its own needs its own aim.
 local own_sight, tilted = {specter = true, mono_kit_specter = true, triji = true, mark8_rmr = true, spec_alt = true}, 0
 local held = 0
-for line in read("gamedata/configs/mod_system_wotm_ak12_m1.ltx"):gmatch("[^\r\n]+") do
+for line in read(SIGHTS):gmatch("[^\r\n]+") do
   local scope, parents = line:match("^%[wpn_wotm_ak12_?(.-)_?hud%]:(.*)$")
   if scope then
     local tilt = parents:find(", wotm_ak12_tilt", 1, true) ~= nil
@@ -162,4 +169,36 @@ launcher = false
 rifle.binder:update(1)
 rifle.binder:update(1)
 assert(grip == true and calls == 2, "back when the launcher comes off, and set only on a change")
+
+-- With GOAT the versions of the AK-12 with a scope are gone, so nothing may be made from them, and a rifle that takes scopes
+-- the engine's way stops the game when it is drawn without the bone wpn_scope.
+local goat, made_from = read_sections(SHARED, "goat-patch/" .. SIGHTS)
+for name, parents in pairs(made_from) do assert(not parents:find("wpn_ak12_m1_[^h]"), name .. " is made from a section that GOAT removes") end
+local ours = goat.wpn_wotm_ak12
+assert(ours.owc_family == "wpn_ak12_m1" and ours.owc_weapon_kits == "mono_kit", "GOAT's rails, and the Tactical Kit")
+assert(not goat.wotm_ak12_rifle.scopes and goat.wotm_ak12_light.scopes == "", "GOAT stops the game over a list of scopes")
+assert(ours.visual:find("^dynamics\\owc_world\\"), "GOAT hangs sights only on models in this folder when the rifle isn't in hand")
+for _, file in ipairs({goat[ours.hud].item_visual, ours.visual}) do
+  local ogf = read("goat-patch/gamedata/meshes/" .. file:gsub("\\", "/"))
+  assert(ogf:find("wpn_scope\0", 1, true), "the game stops when the rifle is drawn: " .. file)
+  assert(ogf:find("wotm_ak12_m1_green", 1, true) and ogf:find("wotm_patch_blue", 1, true), "another rifle: " .. file)
+end
+assert(not model("wpn_wotm_ak12"):find("_owc\0", 1, true), "GAMMA alone lacks GOAT's animations")
+local light = goat.wpn_wotm_ak12_mono_kit
+assert(made_from[ours.hud]:find("wotm_ak12_grip"), "the left hand on the foregrip")
+for _, part in ipairs({"wotm_ak12_grip", "wotm_ak12_tilt", "wotm_ak12_light_hud"}) do
+  assert(made_from[light.hud]:find(part), "the Monolith's Light is held and aimed as without GOAT: " .. part)
+end
+read("gamedata/meshes/" .. goat[light.hud].item_visual:gsub("\\", "/"))
+for _, key in ipairs({"aim_hud_offset_pos", "aim_hud_offset_rot", "gl_hud_offset_pos", "gl_hud_offset_rot"}) do
+  assert(goat[light.hud][key] and goat[light.hud][key] == goat[light.hud][key .. "_16x9"], "the ACOG would be aimed like the iron sights: " .. key)
+end
+
+for _, case in ipairs({{}, {goat = true, patch = true}, {goat = true, advice = "tick its GOAT Patch"}, {patch = true, advice = "without the patch"}}) do
+  local set = {["wpn_ak12_m1.owc_rails"] = case.goat or false, ["wpn_wotm_ak12.owc_family"] = case.patch or false}
+  ini_sys = {line_exist = function(_, section, key) return set[section .. "." .. key] end}
+  local fine, message = pcall(on_game_start)
+  assert(fine == not case.advice, "GOAT and its patch only together")
+  assert(fine or message:find(case.advice, 1, true), "the player is told what to install")
+end
 print("ok")

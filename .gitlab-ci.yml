@@ -24,7 +24,10 @@ build:
   stage: build
   script:
     - apk add --no-cache zip
-    - zip -r -X "$ZIP" gamedata LICENSE README.md
+    - mkdir "00 - Base"
+    - mv gamedata "00 - Base/"
+    - mv goat-patch "01 - GOAT Patch"
+    - zip -r -X "$ZIP" fomod 0* LICENSE README.md
   artifacts:
     paths: ["*.zip"]
 
