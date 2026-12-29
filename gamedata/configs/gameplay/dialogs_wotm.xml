@@ -491,7 +491,8 @@
 	</dialog>
 
 	<dialog id="wotm_kuznetsov_report">
-		<precondition>wotm_quests.report_to_kuznetsov</precondition>
+		<precondition>wotm_quests.captain_with_soldier</precondition>
+		<has_info>wotm_finale_report</has_info>
 		<dont_has_info>wotm_finale_reported</dont_has_info>
 		<phrase_list>
 			<phrase id="0">

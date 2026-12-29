@@ -595,16 +595,20 @@ local function player_hit(hit)
 	if hit.draftsman and hit.draftsman:section():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
 end
 
-local function count_alive(marks)
-	local alive = 0
+local function each_alive(marks, f)
 	for _, m in ipairs(marks) do
 		local squad = get_story_se_object(m[1])
 		if squad then
 			for k in squad:squad_members() do
-				if k.object and k.object:alive() then alive = alive + 1 end
+				if k.object and k.object:alive() then f(k.object) end
 			end
 		end
 	end
+end
+
+local function count_alive(marks)
+	local alive = 0
+	each_alive(marks, function() alive = alive + 1 end)
 	return alive
 end
 
@@ -998,39 +1002,29 @@ local X18_ARMY = {
 	{ "wotm_x18_army1", 119.5932, 0.1886, -269.3651, 299630, 1479 },
 	{ "wotm_x18_army2", 121.7085, 0.1522, -244.1370, 301827, 1479 },
 }
-local ENCOUNTERS = {
-	{ name = "wotm_finale_exit", level = DARK_VALLEY, marks = {
+local SOLDIERS = {
+	[DARK_VALLEY] = {
 		{ "wotm_finale_exit_1", -45.5215, 0.4343, -517.3527, 118849, 1473 },
 		{ "wotm_finale_exit_2", -53.2000, 0.4446, -517.3000, 110040, 1473 },
-	} },
-	{ name = "wotm_finale_road1", level = DARKSCAPE, marks = {
+	},
+	[DARKSCAPE] = {
 		{ "wotm_finale_road1_1", -289.2574, 0.3044, 553.1752, 99901, 1086 },
 		{ "wotm_finale_road1_2", -284.9000, 0.4167, 559.3000, 101905, 1086 },
-	} },
-	{ name = "wotm_finale_road2", level = DARKSCAPE, marks = {
-		{ "wotm_finale_road2_1", 206.0496, -0.8214, 574.6061, 616317, 1309 },
-		{ "wotm_finale_road2_2", 201.7253, -1.5314, 598.3497, 611226, 1307 },
-	} },
-	{ name = "wotm_finale_road3", level = DARKSCAPE, marks = {
-		{ "wotm_finale_road3_1", 422.8091, -0.7944, 448.6818, 908772, 1290 },
-		{ "wotm_finale_road3_2", 385.4886, -2.4648, 473.1042, 842627, 1098 },
-	} },
-	{ name = "wotm_finale_road4", level = DARKSCAPE, marks = {
-		{ "wotm_finale_road4_1", 409.3904, -3.0468, 218.8430, 883539, 1102 },
-		{ "wotm_finale_road4_2", 426.1146, -1.5908, 175.0228, 914024, 1103 },
-	} },
-	{ name = "wotm_finale_road5", level = DARKSCAPE, marks = {
+		{ "wotm_finale_road2_1", -27.4680, -4.9360, 550.3790, 340088, 1091 },
+		{ "wotm_finale_road2_2", -28.0000, -4.2295, 557.9000, 339288, 1091 },
+		{ "wotm_finale_road3_1", 233.9189, 0.9186, 569.0785, 650157, 1095 },
+		{ "wotm_finale_road3_2", 227.5000, 0.7399, 573.3000, 642944, 1095 },
+		{ "wotm_finale_road4_1", 401.6675, -0.6927, 381.5742, 869905, 1100 },
+		{ "wotm_finale_road4_2", 394.1000, -2.4105, 382.9000, 856681, 1100 },
 		{ "wotm_finale_road5_1", 521.0754, -1.2637, -16.1219, 1014291, 1106 },
 		{ "wotm_finale_road5_2", 542.9066, -1.5947, 17.4699, 1025090, 1392 },
-	} },
-	{ name = "wotm_finale_cross1", level = DARKSCAPE, marks = {
 		{ "wotm_finale_cross1_1", 415.9975, -2.2930, -334.4360, 894971, 1113 },
 		{ "wotm_finale_cross1_2", 428.3799, -1.8091, -365.9774, 916673, 1404 },
 		{ "wotm_finale_cross1_3", 387.8873, -1.5555, -400.3688, 845211, 1116 },
 		{ "wotm_finale_cross1_4", 359.9508, 0.4727, -320.7747, 800767, 1252 },
-	} },
+	},
 }
-local CROSSING = ENCOUNTERS[#ENCOUNTERS].marks
+local CROSSING = { unpack(SOLDIERS[DARKSCAPE], 11) }
 local SECOND_WAVE = {}
 for n, m in ipairs(CROSSING) do SECOND_WAVE[n] = { "wotm_finale_cross2_" .. n, unpack(m, 2) } end
 local CAPTAIN = { "wotm_impostor_squad", 388.0363, -1.4461, -357.7639, 845267, 1115 }
@@ -1048,40 +1042,33 @@ local function brothers_join()
 	for k in squad:squad_members() do join_player(level.object_by_id(k.id)) end
 end
 
-local function finale_open() -- until the crossing is cleared
-	return has_alife_info("wotm_finale_given") and not has_alife_info("wotm_finale_won") and not has_alife_info("wotm_left_monolith")
-end
-
 local function finale_attacks(_, npc)
-	local name = encounter_of(get_object_squad(npc))
-	return name == "wotm_finale_cross2" or name ~= nil and has_alife_info(name .. "_alarm")
+	local name = encounter_of(get_object_squad(npc)) -- none once he is dead
+	return name ~= nil and has_alife_info(name .. "_alarm")
 end
 
-local function place_encounters()
-	for n, encounter in ipairs(ENCOUNTERS) do
-		if encounter.level == level.name() then
-			if not has_alife_info(encounter.name .. "_placed") then
-				place_squads(encounter.marks, 2 * n)
-				give_info(encounter.name .. "_placed")
-			end
-			for _, m in ipairs(encounter.marks) do
-				local squad = get_story_se_object(m[1])
-				if squad then
-					sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
-					if db.actor:position():distance_to(vector():set(m[2], m[3], m[4])) < ALERT_RADIUS then give_info(encounter.name .. "_alarm") end
-				end
+local function place_soldiers()
+	local marks, placed = SOLDIERS[level.name()], "wotm_finale_" .. level.name()
+	if not has_alife_info(placed) then
+		place_squads(marks)
+		if level.name() == DARKSCAPE then
+			place_squads({ CAPTAIN })
+		else
+			place_squads(X18_BROTHERS, 20)
+			place_squads(X18_ARMY, 20 + #X18_BROTHERS)
+			for _, m in ipairs(X18_ARMY) do
+				get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
 			end
 		end
+		give_info(placed)
 	end
-end
-
-local function start_battle()
-	place_squads(X18_BROTHERS, 20)
-	place_squads(X18_ARMY, 20 + #X18_BROTHERS)
-	for _, m in ipairs(X18_ARMY) do
-		get_story_se_object(m[1]).scripted_target = tostring(get_story_se_object(X18_BROTHERS[1][1]).id)
+	for _, m in ipairs(marks) do
+		local squad = get_story_se_object(m[1])
+		if squad then
+			sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
+			if db.actor:position():distance_to(vector():set(m[2], m[3], m[4])) < ALERT_RADIUS then give_info(encounter_of(squad) .. "_alarm") end
+		end
 	end
-	give_info("wotm_x18_placed")
 end
 
 local function crossing_step()
@@ -1105,7 +1092,7 @@ end
 local function remove_finale_army()
 	remove_squads(X18_BROTHERS)
 	remove_squads(X18_ARMY)
-	for _, encounter in ipairs(ENCOUNTERS) do remove_squads(encounter.marks) end
+	for _, marks in pairs(SOLDIERS) do remove_squads(marks) end
 	remove_squads(SECOND_WAVE)
 end
 
@@ -1113,16 +1100,9 @@ local function prophet_joins()
 	local npc = get_story_object("wotm_prophet")
 	if not npc then return end
 	place_by(npc, "wotm_prophet_escort_squad")
-	place_by(npc, "wotm_brothers_squad")
+	place_by(db.actor, "wotm_brothers_squad") -- not by the Prophet: one of them would stand in him
 	story_objects.unregister(npc:id())
 	alife_release(npc)
-end
-
-local function brothers_die()
-	local squad = get_story_se_object("wotm_brothers_squad")
-	if not squad then return end
-	axr_companions.dismiss_special_squad(squad)
-	xr_effects.kill_squad(db.actor, nil, { "wotm_brothers_squad" })
 end
 
 local function player_dies() -- not for real: under Ironman that would delete the save
@@ -1155,7 +1135,8 @@ local function finale_step()
 		return
 	elseif has_alife_info("wotm_finale_orders") then
 		if talking or fading then return end
-		brothers_die()
+		axr_companions.dismiss_special_squad(get_story_se_object("wotm_brothers_squad"))
+		xr_effects.kill_squad(db.actor, nil, { "wotm_brothers_squad" })
 		while_dark(function()
 			remove_companion("wotm_prophet_escort")
 			give_info("wotm_finale_alone")
@@ -1168,12 +1149,8 @@ local function finale_step()
 		if level.name() ~= DARK_VALLEY and level.name() ~= DARKSCAPE then return end
 		forgive_army()
 		if has_alife_info("wotm_finale_won") then return end
-		place_encounters()
-		if level.name() == DARK_VALLEY then
-			if not has_alife_info("wotm_x18_placed") then start_battle() end
-			return
-		end
-		if not get_story_se_object(CAPTAIN[1]) then place_squads({ CAPTAIN }) end
+		place_soldiers()
+		if level.name() == DARK_VALLEY then return end
 		local captain = get_story_object("wotm_impostor")
 		if captain and captain:relation(db.actor) ~= game_object.friend then captain:force_set_goodwill(1000, db.actor) end
 		crossing_step()
@@ -1183,13 +1160,10 @@ end
 local function last_soldier() -- at the crossing, so that nobody has to search for them
 	local id, near = nil, math.huge
 	for _, marks in ipairs({ CROSSING, SECOND_WAVE }) do
-		for _, m in ipairs(marks) do
-			local squad = get_story_se_object(m[1])
-			for k in (squad and squad:squad_members() or function() end) do
-				local dist = k.object and k.object:alive() and k.object.position:distance_to(db.actor:position())
-				if dist and dist < near then id, near = k.object.id, dist end
-			end
-		end
+		each_alive(marks, function(soldier)
+			local dist = soldier.position:distance_to(db.actor:position())
+			if dist < near then id, near = soldier.id, dist end
+		end)
 	end
 	return id
 end
@@ -1207,10 +1181,6 @@ function start_finale()
 	give_info("wotm_finale_given")
 	bring_kuznetsov()
 	task_manager.get_task_manager():give_task("wotm_finale_quest", get_story_object_id("lider_monolith_haron")) -- the Prophet will be gone
-end
-
-function report_to_kuznetsov()
-	return captain_with_soldier() and has_alife_info("wotm_finale_report")
 end
 
 function finish_report()
@@ -1243,7 +1213,8 @@ local function no_mutants(smart, flags)
 end
 
 local function fight_on()
-	return raid_on() or finale_open() and level.name() == DARKSCAPE
+	return raid_on() or level.name() == DARKSCAPE and has_alife_info("wotm_finale_given")
+		and not has_alife_info("wotm_finale_won") and not has_alife_info("wotm_left_monolith")
 end
 
 local function no_surge(flags)

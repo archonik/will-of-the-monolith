@@ -1125,6 +1125,7 @@ local function set_out(guide) -- to the moment the Prophet and his brothers are 
   assert(events.wotm_fade == nil and events[1]() == true, "in the dark")
   env.alife_release = release
   assert(not prophet and forgotten == 3 and squads.wotm_prophet_escort_squad and squads.wotm_brothers_squad, "one Prophet, now with a squad")
+  for _, v in ipairs(squads.wotm_brothers_squad.at) do assert(v ~= squads.wotm_prophet_escort_squad.at[1], "nobody stands in the Prophet") end
   comes_online("wotm_prophet_escort", 5)
 end
 colonel, brought_back = nil, 0
@@ -1157,8 +1158,9 @@ local function ranks(sec) -- L, M and V, for a squad on its mark
 end
 local function post(sec) -- the script places them where their logic keeps them
   assert(tonumber(posts:match("%[beh@" .. sec .. "%]:beh@hold\npt1 = (%d+),")) == squads["wotm_finale_" .. sec].lvid, sec .. " stays at its mark")
-  assert(posts:find("{=check_squad_name(wotm_finale_" .. sec .. ") !wotm_finale_attacks} beh@" .. sec, 1, true), sec .. " waits")
+  assert(posts:find("{=check_squad_name(wotm_finale_" .. sec .. ")} beh@" .. sec, 1, true), sec .. " waits")
 end
+assert(posts:find("beh@cross1_4, beh@attack\n", 1, true) and not posts:find("cross2", 1, true), "the second wave has no posts and attacks right away")
 local function attacks(sec) return env.xr_conditions.wotm_finale_attacks(nil, {squad = squads["wotm_finale_" .. sec]}) end
 local function wipe(sec) for _, m in ipairs(squads["wotm_finale_" .. sec].npcs) do m.object.dead = true end end
 assert(posts:find("\non_info = {=wotm_finale_attacks} beh@attack\n", 1, true) and posts:find("[beh@attack]\ntarget = {!is_squad_commander} commander, actor\n", 1, true), "from their posts after the player")
@@ -1177,6 +1179,7 @@ here = squads.wotm_finale_exit_1.pos; step()
 assert(attacks("exit_1") and attacks("exit_2"), "until the player comes near, then both squads come")
 here = vec(500, 0, 500); step()
 assert(attacks("exit_1"), "and never give up")
+assert(not env.xr_conditions.wotm_finale_attacks(nil, {}), "a dead one has no squad, which must not crash the game")
 
 here, level_name = vec(-386.7, 1.5, 602.4), "k01_darkscape"; step() step() -- where the player arrives
 local expected = {road1_1 = "MVVV", road1_2 = "MVVV", road2_1 = "MVVV", road2_2 = "MVVV", road3_1 = "MVVV", road3_2 = "LMMM", road4_1 = "MVVV", road4_2 = "LMMM", road5_1 = "LMVV", road5_2 = "LLMM",
@@ -1213,7 +1216,7 @@ assert(not squads.wotm_finale_cross2_1, "three are too many for the second wave"
 squads.wotm_finale_cross1_4.npcs[2].object.dead = true; step(); now = now + 29000; step()
 assert(not squads.wotm_finale_cross2_1, "a pause to reload")
 now = now + 1000; hud = nil; step() step()
-for n = 1, 4 do assert(ranks("cross2_" .. n) == "LMMV" and attacks("cross2_" .. n), "the second wave attacks right away") end
+for n = 1, 4 do assert(ranks("cross2_" .. n) == "LMMV", "as strong as the first") end
 assert(hud == "st_wotm_finale_cross2", "with a warning")
 for n = 1, 4 do wipe("cross2_" .. n) end; step()
 assert(not info.wotm_finale_won, "also those of the first wave")

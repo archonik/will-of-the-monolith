@@ -1,7 +1,7 @@
 ; The finale: every squad waits at its mark until the player comes near or one of its encounter is hit, then all of the encounter
 ; go after the player. The second wave at the crossing does so right away. The marks are those in wotm_quests.script
 [logic]
-active = {=check_squad_name(wotm_finale_exit_1) !wotm_finale_attacks} beh@exit_1, {=check_squad_name(wotm_finale_exit_2) !wotm_finale_attacks} beh@exit_2, {=check_squad_name(wotm_finale_road1_1) !wotm_finale_attacks} beh@road1_1, {=check_squad_name(wotm_finale_road1_2) !wotm_finale_attacks} beh@road1_2, {=check_squad_name(wotm_finale_road2_1) !wotm_finale_attacks} beh@road2_1, {=check_squad_name(wotm_finale_road2_2) !wotm_finale_attacks} beh@road2_2, {=check_squad_name(wotm_finale_road3_1) !wotm_finale_attacks} beh@road3_1, {=check_squad_name(wotm_finale_road3_2) !wotm_finale_attacks} beh@road3_2, {=check_squad_name(wotm_finale_road4_1) !wotm_finale_attacks} beh@road4_1, {=check_squad_name(wotm_finale_road4_2) !wotm_finale_attacks} beh@road4_2, {=check_squad_name(wotm_finale_road5_1) !wotm_finale_attacks} beh@road5_1, {=check_squad_name(wotm_finale_road5_2) !wotm_finale_attacks} beh@road5_2, {=check_squad_name(wotm_finale_cross1_1) !wotm_finale_attacks} beh@cross1_1, {=check_squad_name(wotm_finale_cross1_2) !wotm_finale_attacks} beh@cross1_2, {=check_squad_name(wotm_finale_cross1_3) !wotm_finale_attacks} beh@cross1_3, {=check_squad_name(wotm_finale_cross1_4) !wotm_finale_attacks} beh@cross1_4, beh@attack
+active = {=check_squad_name(wotm_finale_exit_1)} beh@exit_1, {=check_squad_name(wotm_finale_exit_2)} beh@exit_2, {=check_squad_name(wotm_finale_road1_1)} beh@road1_1, {=check_squad_name(wotm_finale_road1_2)} beh@road1_2, {=check_squad_name(wotm_finale_road2_1)} beh@road2_1, {=check_squad_name(wotm_finale_road2_2)} beh@road2_2, {=check_squad_name(wotm_finale_road3_1)} beh@road3_1, {=check_squad_name(wotm_finale_road3_2)} beh@road3_2, {=check_squad_name(wotm_finale_road4_1)} beh@road4_1, {=check_squad_name(wotm_finale_road4_2)} beh@road4_2, {=check_squad_name(wotm_finale_road5_1)} beh@road5_1, {=check_squad_name(wotm_finale_road5_2)} beh@road5_2, {=check_squad_name(wotm_finale_cross1_1)} beh@cross1_1, {=check_squad_name(wotm_finale_cross1_2)} beh@cross1_2, {=check_squad_name(wotm_finale_cross1_3)} beh@cross1_3, {=check_squad_name(wotm_finale_cross1_4)} beh@cross1_4, beh@attack
 
 [beh@hold]
 target = {!is_squad_commander} commander, waypoint
@@ -26,22 +26,22 @@ pt1 = 99901,600000,guard | look:-272.8988,1.3044,541.6688
 pt1 = 101905,600000,guard | look:-268.5414,1.4167,547.7936
 
 [beh@road2_1]:beh@hold
-pt1 = 616317,600000,guard
+pt1 = 340088,600000,guard | look:-7.6198,-3.9360,552.8383
 
 [beh@road2_2]:beh@hold
-pt1 = 611226,600000,guard
+pt1 = 339288,600000,guard | look:-8.1518,-3.2295,560.3593
 
 [beh@road3_1]:beh@hold
-pt1 = 908772,600000,guard
+pt1 = 650157,600000,guard | look:253.8688,1.9186,567.6647
 
 [beh@road3_2]:beh@hold
-pt1 = 842627,600000,guard
+pt1 = 642944,600000,guard | look:247.4500,1.7399,571.8862
 
 [beh@road4_1]:beh@hold
-pt1 = 883539,600000,guard
+pt1 = 869905,600000,guard | look:397.8240,0.3073,361.9469
 
 [beh@road4_2]:beh@hold
-pt1 = 914024,600000,guard
+pt1 = 856681,600000,guard | look:390.2565,-1.4105,363.2728
 
 [beh@road5_1]:beh@hold
 pt1 = 1014291,600000,guard
