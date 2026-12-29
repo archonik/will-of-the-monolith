@@ -423,4 +423,16 @@
 	<string id="st_wotm_achievement_odds">
 		<text>Achievement: Against All Odds</text>
 	</string>
+	<string id="encyclopedia_achievements_wotm_will">
+		<text>The Will of the Monolith</text>
+	</string>
+	<string id="encyclopedia_achievements_wotm_will_text">
+		<text>You brought the Prophet out of the Zone, and nobody is left who could tell. The will of the Monolith has been fulfilled. (Placeholder.)</text>
+	</string>
+	<string id="encyclopedia_achievements_wotm_odds">
+		<text>Against All Odds</text>
+	</string>
+	<string id="encyclopedia_achievements_wotm_odds_text">
+		<text>Nobody expected you to come back from Darkscape. You did, and the army thanked you for it. The will of the Monolith has been exceeded. (Placeholder.)</text>
+	</string>
 </string_table>

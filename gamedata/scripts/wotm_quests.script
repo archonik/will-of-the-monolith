@@ -1219,6 +1219,11 @@ function finish_report()
 	give_info("wotm_finale_reported")
 end
 
+local function achieve(id)
+	SendScriptCallback("actor_on_achievement_earned", "wotm_" .. id, "st_wotm_achievement_" .. id)
+	ui_pda_encyclopedia_tab.unlock_article("encyclopedia_achievements_wotm_" .. id)
+end
+
 function finish_finale()
 	reward(50000, {})
 	thanks(200)
@@ -1226,9 +1231,9 @@ function finish_finale()
 	for _, hunt in pairs(HUNTS) do remove_squads({ hunt.marks[1] }) end -- of hunts nobody pays for any more
 	disable_info("wotm_marked")
 	give_info("wotm_finale_done")
-	SendScriptCallback("actor_on_achievement_earned", "wotm_will", "st_wotm_achievement_will")
+	achieve("will")
 	if has_alife_info("wotm_captain_guide") then return end
-	SendScriptCallback("actor_on_achievement_earned", "wotm_odds", "st_wotm_achievement_odds")
+	achieve("odds")
 	actor_menu.set_msg(1, game.translate_string("st_wotm_finale_exceeded"), 10)
 end
 
