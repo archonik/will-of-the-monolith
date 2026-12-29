@@ -332,7 +332,9 @@ ours are made from, and puts rails on it instead. `goat-patch` adapts the two ri
   not go on it. Its flashlight shines, since GOAT brings Universal Tactical Light Framework.
 
 With GOAT but without the patch, or the other way round, the game stops when a game is started or loaded and says what to install.
-Not yet tried in game.
+Tried in game with GOAT BETA 3.2: both rifles, and on the Monolith's AK-12 red dots, a magnified scope and the thermal clip-on. Not yet
+tried: putting the Tactical Kit on it. In that version the clip-on shows only black over a red dot, on any gun: GOAT hides the
+clip-on's own image planes, and a red dot has none.
 
 ### Dropped by Monolith soldiers
 
