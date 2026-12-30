@@ -71,8 +71,9 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads (`
 `squad_descr_wotm.ltx`, their posts and the patrol in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is
 its own target; GAMMA would otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end, and again on 2026-12-30, before the squads were linked and with a bloodsucker
-and two psysuckers outside: a bit hard with the starting gear, but doable.
+Both parts were played in game on 2026-12-27, to the end, and again on 2026-12-30 with the enemies above: the
+linked squads come for the player together, also out of the building, the patrol keeps after him, and `merc3` and the sniper hold
+their posts.
 Leaving the Monolith and dying for it was played on 2026-12-29, and living on after the report to Charon. Still to check in
 game: "For the Monolith!", and finding a dropped plan again after some hours.
 
@@ -331,7 +332,8 @@ models, textures and scripts need no mod outside GAMMA.
 
 The "Monolith" Kit (`wotm_ak12_kit`) makes the second from the first, for good, as the Tactical Kit makes the third from the second.
 Both look for a rifle called `<rifle>_<kit>`; `wotm_ak12.script` makes `wpn_wotm_ak12` instead, and gives
-back a launcher or canted sight on the old one. Without GOAT a scope has to come off first. The kit is not tried in game yet.
+back a launcher or canted sight on the old one. Without GOAT a scope has to come off first. Played with GOAT on 2026-12-30:
+both kits, and the launcher that comes back.
 `tools/kit_icon.py` draws its icon from the Tactical Kit's.
 
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
