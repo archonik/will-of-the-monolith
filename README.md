@@ -421,7 +421,8 @@ The mod replaces no file of GAMMA or GOAT, so its place in the list does not mat
 ## Try it in game
 
 Tested on 2026-12-27 on a new Monolith save: the recipes survive saving and loading, craft, and go when the quest's info
-portion is removed. Still to check in game: handing in both plans, which replaced reading them, and the recipes right after.
+portion is removed. Handing in both plans, which replaced reading them, was played on
+2026-12-30: the recipes are there right after, with the money and the goodwill.
 
 To test them without the quest, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
 time. It needs debug mode (`-dbg`). A change to an existing script needs no restart: loading a save reads it again. The
