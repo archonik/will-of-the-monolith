@@ -55,7 +55,8 @@ shoots from where he stands.
 Two sides fight as one squad each, from their own posts: `merc1`, `merc2` and `merc4` around the entrance hall (`merc3` upstairs
 fights alone), and `eco3` to `eco6` with the sniper in the big hall. Once one of a side, or of any squad, fights the player, the
 others learn within a second where he is and come too, except that the sniper stays upstairs. A guard killed before he notices
-the player calls nobody. GAMMA lets people crouch and wait once they lose sight of somebody within about 40 m; the patrol at the way out does not, because in the open that looked like giving up.
+the player calls nobody. GAMMA lets people crouch and wait once they lose sight of somebody within about 40 m;
+the patrol at the way out does not, because in the open that looked like giving up.
 
 The quest is meant for a player with basic tools and some luck with the weapon, or with advanced tools.
 
