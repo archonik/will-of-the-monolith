@@ -45,8 +45,7 @@ local PLANS = {
 local FACTORY_MUTANTS = { -- outside
 	{ "wotm_factory_dogs", 400.5878, 26.8799, -255.0327, 1346620, 4777 },
 	{ "wotm_factory_pseudodogs", 437.7245, 26.5133, -254.9178, 1409025, 4785 },
-	{ "wotm_factory_bloodsucker", 450.1732, 27.3935, -369.7554, 1430401, 4775 },
-	{ "wotm_factory_psysuckers", 429.2983, 27.1096, -423.5279, 1394100, 4700 },
+	{ "wotm_factory_dogs2", 450.1732, 27.3935, -369.7554, 1430401, 4775 },
 }
 local FACTORY_GUARDS = {
 	{ "wotm_factory_merc1", 395.8271, 27.6641, -384.2662, 1338826, 4774 },
@@ -64,6 +63,18 @@ local FACTORY_GUARDS = {
 local FACTORY_EXIT = { -- starts in the middle of its patrol
 	{ "wotm_factory_exit", 390.4549, 26.8943, -254.6720, 1331897, 4777 },
 }
+-- Squads that fight as one, each from its own post, by the first of them: the entrance hall but for those upstairs, and the big hall
+local LINKED = {
+	wotm_factory_merc2 = "wotm_factory_merc1",
+	wotm_factory_merc4 = "wotm_factory_merc1",
+	wotm_factory_eco4 = "wotm_factory_eco3",
+	wotm_factory_eco5 = "wotm_factory_eco3",
+	wotm_factory_eco6 = "wotm_factory_eco3",
+	wotm_factory_sniper = "wotm_factory_eco3",
+}
+local function side_of(squad)
+	return LINKED[squad] or squad
+end
 
 local mutant_marks = {} -- squad section: every mark it can be placed at
 local function add_mutant_marks(marks)
@@ -80,8 +91,11 @@ end
 
 -- group: the engine group of the first squad; random: between one and all of their members come
 local function place_squads(marks, group, random)
+	local groups = {}
 	for n, m in ipairs(marks) do
 		local sec, lvid, gvid = m[1], m[5], m[6]
+		local side = side_of(sec)
+		groups[side] = groups[side] or (group or 2) + n - 1 -- those who fight in one engine group share where the enemy is; ecologists and mercenaries never do
 		local here = level_of(gvid) == level_of(db.actor:game_vertex_id())
 		local squad = alife_create(sec, vector():set(m[2], m[3], m[4]), lvid, gvid)
 		squad.scripted_target = tostring(squad.id) -- its own target, so it doesn't leave for a smart terrain; see keep_target
@@ -93,7 +107,7 @@ local function place_squads(marks, group, random)
 			squad:add_new_member_forced(npc, here and level.vertex_position(v) or squad.position, v, gvid)
 		end
 		for k in squad:squad_members() do -- mutants of two marks in one engine group would follow a leader out of their room
-			change_team_squad_group(k.object, k.object.team, k.object.squad, (group or 2) + n - 1)
+			change_team_squad_group(k.object, k.object.team, k.object.squad, groups[side])
 			local rank = ini_sys:r_float_ex(k.object:section_name(), "wotm_rank")
 			if rank then k.object:set_rank(rank) end
 		end
@@ -109,6 +123,46 @@ local function remove_squads(marks)
 	for _, m in ipairs(marks) do
 		local squad = get_story_se_object(m[1])
 		if squad then squad:remove_squad() end
+	end
+end
+
+local function each_alive(marks, f)
+	for _, m in ipairs(marks) do
+		local squad = get_story_se_object(m[1])
+		if squad then
+			for k in squad:squad_members() do
+				if k.object and k.object:alive() then f(k.object, m[1]) end
+			end
+		end
+	end
+end
+
+local seen = {} -- whom each side at the factory has seen
+
+-- As soon as one of a side fights the player, the others learn where he is at that moment and come too. Whoever knew of him already
+-- learns nothing new, so GAMMA still lets go in the end
+local function call_linked()
+	local fights, idle = {}, {}
+	for _, marks in ipairs({ FACTORY_GUARDS, FACTORY_EXIT }) do
+		each_alive(marks, function(guard, squad)
+			local npc = level.object_by_id(guard.id)
+			if not npc then return end
+			-- GAMMA's AI Rework (schemes_ai_gamma.script) lets whoever lost sight of an enemy within 40 m crouch and wait, 8 to 15 s
+			-- at a time, but not before this time. In the open that looks like giving up (played 2026-12-30)
+			if marks == FACTORY_EXIT then db.storage[guard.id].__wounded_execution_lockout = math.huge end
+			local enemy = npc:best_enemy()
+			if enemy and enemy:id() == db.actor:id() then
+				fights[side_of(squad)] = true
+			else
+				idle[npc] = side_of(squad)
+			end
+		end)
+	end
+	for npc, side in pairs(idle) do
+		if fights[side] then
+			seen[side .. db.actor:id()] = true
+			npc:make_object_visible_somewhen(db.actor)
+		end
 	end
 end
 
@@ -147,6 +201,7 @@ local function plans_step()
 		place_squads(FACTORY_EXIT, 2 + #FACTORY_MUTANTS + #FACTORY_GUARDS)
 		give_info("wotm_plans_found")
 	end
+	call_linked()
 end
 
 local function plans_target()
@@ -523,7 +578,7 @@ local function clear_mutants() -- from an earlier visit, or wandered in
 	end
 end
 
-local hit_at = {} -- when each squad was last hit
+local hit_at = {} -- when each side was last hit
 local captain_hit -- when the player last hit the captain or his escort
 local function encounter_of(squad) -- wotm_finale_road1_2 belongs to wotm_finale_road1
 	return squad and squad:section_name():match("^(wotm_finale_%w+)_%d$")
@@ -532,7 +587,7 @@ end
 local function squad_hit(squad, by)
 	local name = squad and squad:section_name()
 	if not name or not name:find("^wotm_") then return end
-	hit_at[name] = time_global()
+	hit_at[side_of(name)] = time_global()
 	if encounter_of(squad) then give_info(encounter_of(squad) .. "_alarm") end
 	if by == db.actor:id() and name:find("^wotm_captain_") then captain_hit = time_global() end
 	if by == db.actor:id() and name:find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
@@ -542,10 +597,8 @@ local function hunts_player()
 	return captain_hit ~= nil and time_global() - captain_hit < ALARM_TIME
 end
 
-local seen = {} -- whom each squad at the factory has seen
-
--- A guard fights whom he sees, and anyone while his squad is under fire. Others he ignores once they are far from his
--- post, or he is. At the factory a squad goes after whomever it has seen, until GAMMA lets go of him: minutes
+-- A guard fights whom he sees, and anyone while his side is under fire. Others he ignores once they are far from his
+-- post, or he is. At the factory a side goes after whomever it has seen, until GAMMA lets go of him: minutes
 -- without seeing or hearing him, or over 100 m away
 local function keeps_post(enemy, npc)
 	local squad = get_object_squad(npc)
@@ -554,11 +607,12 @@ local function keeps_post(enemy, npc)
 	if not post then return false end
 	local sees = npc:see(enemy)
 	if name:find("^wotm_factory_") then
-		local key = name .. enemy:id()
+		local key = side_of(name) .. enemy:id()
 		seen[key] = seen[key] or sees
 		sees = seen[key]
 	end
-	if hit_at[name] and time_global() - hit_at[name] < ALARM_TIME then return false end
+	local hit = hit_at[side_of(name)]
+	if hit and time_global() - hit < ALARM_TIME then return false end
 	return not sees
 		and (enemy:position():distance_to(post) > POST_RADIUS or npc:position():distance_to(post) > POST_LEASH)
 end
@@ -611,17 +665,6 @@ end
 local function player_hit(hit)
 	last_damage = time_global()
 	if hit.draftsman and hit.draftsman:section():find("^wotm_convoy_") then give_info("wotm_convoy_alarm") end
-end
-
-local function each_alive(marks, f)
-	for _, m in ipairs(marks) do
-		local squad = get_story_se_object(m[1])
-		if squad then
-			for k in squad:squad_members() do
-				if k.object and k.object:alive() then f(k.object) end
-			end
-		end
-	end
 end
 
 local function count_alive(marks)
