@@ -1275,6 +1275,18 @@ assert(attacks("road2_1") and attacks("road2_2") and not attacks("road3_1"), "a 
 callbacks.squad_on_npc_death(squads.wotm_finale_road3_1, nil, nil)
 assert(attacks("road3_2"), "so does a kill in one shot")
 assert(not surge(), "no emission on the way")
+-- the user's wish of 2026-12-30: the reinforcements come up the road, each encounter to the marks of the one before it
+for sec in pairs(expected) do
+  local n, i = sec:match("^road(%d)_(%d)$")
+  local moves = posts:match("%[beh@" .. sec .. "%]:beh@hold\npt1 = [^\n]+\non_info2 = ([^\n]+)\n")
+  local before = n and ("road%d"):format(n - 1)
+  assert(moves == (n and n ~= "1" and ("{=check_squad_name(wotm_finale_%s) +wotm_finale_%s_alarm} beh@%s_%d"):format(sec, before, before, i) or nil), sec .. " comes to those who fight, and stops there; the crossing is held")
+end
+assert(posts:match("%[beh@hold%]\n([^%[]+)"):find("\nwalk_anim = assault\n", 1, true), "they run, or the fight is over before they come")
+local coming, mark = squads.wotm_finale_road5_1, squads.wotm_finale_road5_1.position
+coming.position = here; step()
+assert(attacks("road5_1") and attacks("road5_2"), "they notice the player where they are, not only at their mark")
+coming.position, info.wotm_finale_road5_alarm = mark, nil
 
 -- the captain, one of the soldiers for everybody but the player
 local impostor = comes_online("wotm_impostor", 6)
