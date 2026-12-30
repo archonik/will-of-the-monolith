@@ -1074,8 +1074,12 @@ local function place_soldiers()
 		local squad = get_story_se_object(m[1])
 		if squad then
 			sim_offline_combat.task_squads[squad.id] = true -- nobody else kills them while they are offline
-			if player_near(m, ALERT_RADIUS) then give_info(encounter_of(squad) .. "_alarm") end
+			if squad.position:distance_to(db.actor:position()) < ALERT_RADIUS then give_info(encounter_of(squad) .. "_alarm") end
 		end
+	end
+	for n = 1, 4 do -- the reinforcements from road 2 to 5, see wotm_finale.ltx
+		local road = "wotm_finale_road" .. n
+		if has_alife_info(road .. "_alarm") and count_alive({ { road .. "_1" }, { road .. "_2" } }) <= STRAGGLERS then give_info(road .. "_beaten") end
 	end
 end
 

@@ -1275,6 +1275,32 @@ assert(attacks("road2_1") and attacks("road2_2") and not attacks("road3_1"), "a 
 callbacks.squad_on_npc_death(squads.wotm_finale_road3_1, nil, nil)
 assert(attacks("road3_2"), "so does a kill in one shot")
 assert(not surge(), "no emission on the way")
+-- the user's wish of 2026-12-30: the reinforcements come up the road, each encounter to the marks of the one before it
+for sec in pairs(expected) do
+  local n, i = sec:match("^road(%d)_(%d)$")
+  local moves = posts:match("%[beh@" .. sec .. "%]:beh@hold\npt1 = [^\n]+\non_info2 = ([^\n]+)\n")
+  local before = n and ("road%d"):format(n - 1)
+  assert(moves == (n and n ~= "1" and ("{=check_squad_name(wotm_finale_%s) +wotm_finale_%s_beaten} beh@%s_%d"):format(sec, before, before, i) or nil), sec .. " comes to where the last ones fought, and stops there; the crossing is held")
+end
+assert(posts:match("%[beh@hold%]\n([^%[]+)"):find("\nwalk_anim = assault\n", 1, true), "they run, the player gets a break but not a long one")
+local function fall(sec, n) for i = 1, n do squads["wotm_finale_" .. sec].npcs[i].object.dead = true end; step() end
+for n = 1, 4 do
+  local sec, had_alarm = "road" .. n, info["wotm_finale_road" .. n .. "_alarm"]
+  local first, second = sec .. "_" .. 1 + n % 2, sec .. "_" .. 2 - n % 2 -- the last ones are in the one squad here, in the other there
+  callbacks.npc_on_hit_callback({squad = squads["wotm_finale_" .. first]}, nil, nil, {id = function() return 77 end})
+  step()
+  assert(not info["wotm_finale_" .. sec .. "_beaten"], "a fight alone calls nobody")
+  fall(first, 4) fall(second, 1)
+  assert(not info["wotm_finale_" .. sec .. "_beaten"], "three are left: the player gets no more to fight yet (the user's wish)")
+  fall(second, 2)
+  assert(info["wotm_finale_" .. sec .. "_beaten"] and not info["wotm_finale_road" .. n + 1 .. "_beaten"], "two are left: the next ones come, and nobody else")
+  for _, squad in ipairs({first, second}) do for _, m in ipairs(squads["wotm_finale_" .. squad].npcs) do m.object.dead = nil end end
+  info["wotm_finale_" .. sec .. "_alarm"] = had_alarm
+end
+local coming, mark = squads.wotm_finale_road5_1, squads.wotm_finale_road5_1.position
+coming.position = here; step()
+assert(attacks("road5_1") and attacks("road5_2"), "they notice the player where they are, not only at their mark")
+coming.position, info.wotm_finale_road5_alarm = mark, nil
 
 -- the captain, one of the soldiers for everybody but the player
 local impostor = comes_online("wotm_impostor", 6)
