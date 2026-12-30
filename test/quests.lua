@@ -270,6 +270,14 @@ for name in pairs(FACTORY) do
     sees = false
     assert(not ignores(60), name .. " comes after a player it has seen, also behind the next corner (played 2026-12-30: it gave up at once)")
     assert(ignores(60, 7), name .. " does not come after others because of him")
+    local clock = 0
+    env.time_global = function() return clock end
+    callbacks.squad_on_npc_death(s, {})
+    sees = true
+    assert(not ignores(60, 8), name .. " fights whoever shoots at it")
+    sees, clock = false, 31000
+    assert(not ignores(60, 8), name .. " still comes after him when the alarm is over")
+    assert(ignores(60, 7), name .. " calms down about everybody it has not seen")
   end
 end
 actor_pos = vec(359.5, 27.5, -320.9)

@@ -49,8 +49,9 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 | `sniper` | upstairs at the control center | a master with a sniper rifle, from those GAMMA gives master mercenaries |
 
 Mercenaries and ecologists hold their posts until they see somebody, are shot at or notice an enemy within 25 m. Whom a squad has
-seen it goes after, until GAMMA lets go of him: unseen for 3 to 8 minutes, or 134 to 182 m away. The sniper shoots from where he
-stands. Played on 2026-12-30, when the guards gave up the moment they lost sight: a bit hard with the starting gear, but doable.
+seen it goes after, until GAMMA lets go of him: 3 to 8 minutes without seeing or hearing him, or over 100 m away. The sniper
+shoots from where he stands. Played on 2026-12-30, when the guards gave up the moment they lost sight: a bit hard with the
+starting gear, but doable.
 
 Everything appears once. Handing in the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
 switches the recipes off and takes what is left of the parts.
@@ -64,8 +65,8 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads (`
 its own target; GAMMA would otherwise send it to one of its smart terrains.
 
 Both parts were played in game on 2026-12-27, to the end, and again on 2026-12-30 with the enemies above.
-Leaving the Monolith and dying for it was played on 2026-12-29, and living on after the report to Charon. Still to check in game: "For the Monolith!", and finding a dropped plan again after some
-hours.
+Leaving the Monolith and dying for it was played on 2026-12-29, and living on after the report to Charon. Still to check in
+game: "For the Monolith!", and finding a dropped plan again after some hours.
 
 ## Quest 2: The Raid
 
