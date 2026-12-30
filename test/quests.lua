@@ -1283,15 +1283,20 @@ for sec in pairs(expected) do
   assert(moves == (n and n ~= "1" and ("{=check_squad_name(wotm_finale_%s) +wotm_finale_%s_beaten} beh@%s_%d"):format(sec, before, before, i) or nil), sec .. " comes to where the last ones fought, and stops there; the crossing is held")
 end
 assert(posts:match("%[beh@hold%]\n([^%[]+)"):find("\nwalk_anim = assault\n", 1, true), "they run, the player gets a break but not a long one")
-step()
-assert(info.wotm_finale_road2_alarm and not info.wotm_finale_road2_beaten, "a fight alone calls nobody")
-local fallen = {}
-local function kill(sec, n) for i = 1, n do local o = squads["wotm_finale_" .. sec].npcs[i].object; o.dead = true; fallen[#fallen + 1] = o end; step() end
-kill("road2_1", 4) kill("road2_2", 1)
-assert(not info.wotm_finale_road2_beaten, "three are left: the player gets no more to fight yet (the user's wish)")
-kill("road2_2", 2)
-assert(info.wotm_finale_road2_beaten and not info.wotm_finale_road3_beaten, "two are left: road 3 comes, and nobody else")
-for _, o in ipairs(fallen) do o.dead = nil end
+local function fall(sec, n) for i = 1, n do squads["wotm_finale_" .. sec].npcs[i].object.dead = true end; step() end
+for n = 1, 4 do
+  local sec, had_alarm = "road" .. n, info["wotm_finale_road" .. n .. "_alarm"]
+  local first, second = sec .. "_" .. 1 + n % 2, sec .. "_" .. 2 - n % 2 -- the last ones are in the one squad here, in the other there
+  callbacks.npc_on_hit_callback({squad = squads["wotm_finale_" .. first]}, nil, nil, {id = function() return 77 end})
+  step()
+  assert(not info["wotm_finale_" .. sec .. "_beaten"], "a fight alone calls nobody")
+  fall(first, 4) fall(second, 1)
+  assert(not info["wotm_finale_" .. sec .. "_beaten"], "three are left: the player gets no more to fight yet (the user's wish)")
+  fall(second, 2)
+  assert(info["wotm_finale_" .. sec .. "_beaten"] and not info["wotm_finale_road" .. n + 1 .. "_beaten"], "two are left: the next ones come, and nobody else")
+  for _, squad in ipairs({first, second}) do for _, m in ipairs(squads["wotm_finale_" .. squad].npcs) do m.object.dead = nil end end
+  info["wotm_finale_" .. sec .. "_alarm"] = had_alarm
+end
 local coming, mark = squads.wotm_finale_road5_1, squads.wotm_finale_road5_1.position
 coming.position = here; step()
 assert(attacks("road5_1") and attacks("road5_2"), "they notice the player where they are, not only at their mark")

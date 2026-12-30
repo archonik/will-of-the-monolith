@@ -213,12 +213,13 @@ companion slots, and in a disguise attack nobody until the player does. The Vess
 | Darkscape, the crossing | 2 waves of 4 squads of 1 legend, 2 masters, 1 veteran |
 
 Every squad waits at its spot (`wotm_finale.ltx`) until the player comes within 100 m or one of its encounter is hit, then all
-squads of the encounter go after them and never stop. On the road the reinforcements come up: once two or fewer of a spot
-are left, the two squads of the next one run there, road 2 to road 1 and so on to road 5; those at the crossing stay. The marker leads from squad to squad, on to the next one once a
-squad is dead: in Dark Valley and then to the exit, in Darkscape and then to the crossing, there also as soon as its soldiers attack. Only the crossing has to be won. Its second wave comes 30 seconds after
-two or fewer of the first are left, and attacks right away. Kills cost no army goodwill in Dark Valley and Darkscape, and there are no emissions or psi storms in
-Darkscape until the crossing is won. The captain from quest 5 stands with the last soldiers: he fights nobody, nobody fights
-him, and he can't be killed.
+squads of the encounter go after them and never stop. On the road the reinforcements come up: once two or fewer of a spot are
+left, the two squads of the next one run there, road 2 to road 1 and so on to road 5; those at the crossing stay. The marker
+leads from squad to squad, on to the next one once a squad is dead: in Dark Valley and then to the exit, in Darkscape and then
+to the crossing, there also as soon as its soldiers attack. Only the crossing has to be won. Its second wave comes 30 seconds
+after two or fewer of the first are left, and attacks right away. Kills cost no army goodwill in Dark Valley and Darkscape,
+and there are no emissions or psi storms in Darkscape until the crossing is won. The captain from quest 5 stands with the last
+soldiers: he fights nobody, nobody fights him, and he can't be killed.
 
 Then the Vessel gives his last commands, his brothers drop dead, and he is gone. What the captain says depends on quest 5:
 

@@ -1,7 +1,7 @@
 ; The finale: every squad waits at its mark until the player comes near or one of its encounter is hit, then all of the encounter
 ; go after the player. The second wave at the crossing does so right away. The marks are those in wotm_quests.script
-; The army's reinforcements come up the road: once two of an encounter there are left, the next one runs to its marks, and no
-; further. For that the name is asked, as road3 at the marks of road2 is in their section
+; The army's reinforcements come up the road: once two or fewer of an encounter there are left, the next one runs to its marks,
+; and no further. For that the name is asked, as road3 at the marks of road2 is in their section
 [logic]
 active = {=check_squad_name(wotm_finale_exit_1)} beh@exit_1, {=check_squad_name(wotm_finale_exit_2)} beh@exit_2, {=check_squad_name(wotm_finale_road1_1)} beh@road1_1, {=check_squad_name(wotm_finale_road1_2)} beh@road1_2, {=check_squad_name(wotm_finale_road2_1)} beh@road2_1, {=check_squad_name(wotm_finale_road2_2)} beh@road2_2, {=check_squad_name(wotm_finale_road3_1)} beh@road3_1, {=check_squad_name(wotm_finale_road3_2)} beh@road3_2, {=check_squad_name(wotm_finale_road4_1)} beh@road4_1, {=check_squad_name(wotm_finale_road4_2)} beh@road4_2, {=check_squad_name(wotm_finale_road5_1)} beh@road5_1, {=check_squad_name(wotm_finale_road5_2)} beh@road5_2, {=check_squad_name(wotm_finale_cross1_1)} beh@cross1_1, {=check_squad_name(wotm_finale_cross1_2)} beh@cross1_2, {=check_squad_name(wotm_finale_cross1_3)} beh@cross1_3, {=check_squad_name(wotm_finale_cross1_4)} beh@cross1_4, beh@attack
 
