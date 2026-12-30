@@ -1,5 +1,5 @@
 -- Both endings' reward: Monolith soldiers who spawn from then on may carry the quest line's rifles, and drop them like any gun
-RIFLE, LIGHT, KIT = 10, 5, 5 -- percent; global, so that they can be tried out in the debug console
+RIFLE, UPGRADE, LIGHT, KIT = 10, 5, 5, 5 -- percent; global, so that they can be tried out in the debug console
 
 local RANKS = { veteran = 1, expert = 2, master = 3, legend = 4 }
 
@@ -24,13 +24,13 @@ function xrs_rnd_npc_loadout.create_item_on_npc(se_npc, squad_name, comm, rank, 
 	if level and se_npc:section_name():find("^sim_default_monolith_%d") then
 		local own = player_faction() == "monolith" -- who rarely gets to loot one of them
 		local light = unlocked("odds") and level >= (own and RANKS.master or RANKS.legend)
+		local plain = unlocked("will") and level >= (own and RANKS.veteran or RANKS.master)
 		if slot == "extra" then
+			if plain and rolls(UPGRADE) then alife_create_item("wotm_ak12_kit", se_npc) end
 			if light and rolls(KIT) then alife_create_item("mono_kit", se_npc) end
 		elseif slot == "primary" then
 			if light and rolls(LIGHT) then return alife_create_item("wpn_wotm_ak12_mono_kit", se_npc) end
-			if unlocked("will") and level >= (own and RANKS.veteran or RANKS.master) and rolls(RIFLE) then
-				return alife_create_item("wpn_wotm_ak12", se_npc)
-			end
+			if plain and rolls(RIFLE) then return alife_create_item("wpn_wotm_ak12", se_npc) end
 		end
 	end
 	create_item(se_npc, squad_name, comm, rank, visual, player_id, slot)

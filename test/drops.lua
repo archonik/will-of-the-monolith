@@ -43,8 +43,8 @@ local function spawn(rank, sec) -- as xrs_rnd_npc_loadout.on_creation
   return table.concat(given, ", ")
 end
 local GAMMA = "GAMMA's primary, GAMMA's secondary, GAMMA's extra"
-local RIFLE = "wpn_wotm_ak12, GAMMA's secondary, GAMMA's extra"
-local LIGHT = "wpn_wotm_ak12_mono_kit, GAMMA's secondary, mono_kit, GAMMA's extra" -- one main gun, and nobody loses his grenades
+local RIFLE = "wpn_wotm_ak12, GAMMA's secondary, wotm_ak12_kit, GAMMA's extra"
+local LIGHT = "wpn_wotm_ak12_mono_kit, GAMMA's secondary, wotm_ak12_kit, mono_kit, GAMMA's extra" -- one main gun, and nobody loses his grenades
 local LADDER = {"novice", "trainee", "experienced", "professional", "veteran", "expert", "master", "legend"}
 local ladder
 function ladder(who, expected, new_game)
@@ -76,7 +76,7 @@ end
 player, roll = "stalker", 100
 assert(spawn("legend") == GAMMA, "most carry a gun of GAMMA's")
 roll = env.LIGHT + 1
-assert(spawn("legend") == RIFLE, "who misses the Light may still have the plain rifle")
+assert(spawn("legend") == "wpn_wotm_ak12, GAMMA's secondary, GAMMA's extra", "who misses the Light may still have the plain rifle")
 
 -- the settings were reset: the save brings back what it has earned, and nothing else
 settings, saves, roll = {}, 0, 1

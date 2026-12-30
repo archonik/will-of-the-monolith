@@ -300,7 +300,7 @@ Two rifles of their own, made from GAMMA's current AK-12 (`wpn_ak12_m1`) with it
 | | GAMMA's AK-12 | The Monolith's AK-12 | "Monolith's Light" |
 |---|---|---|---|
 | Section | `wpn_ak12_m1` | `wpn_wotm_ak12` | `wpn_wotm_ak12_mono_kit` |
-| From | | the CNPP raid (quest 2) | the Tactical Kit of X-16 (quest 3), attached to it |
+| From | | the CNPP raid (quest 2), or the "Monolith" Kit attached to GAMMA's | the Tactical Kit of X-16 (quest 3), attached to it |
 | Magazine | 30 | 45 | 60 |
 | Shots per minute | 650 | 675 | 700 |
 | Spread | 0.35 | 0.33 | 0.30 |
@@ -318,6 +318,11 @@ The second way to aim leans both rifles to the other side than GAMMA's, away fro
 a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a canted dot) keep theirs. Without the GOAT patch,
 models, textures and scripts need no mod outside GAMMA.
 
+The "Monolith" Kit (`wotm_ak12_kit`) makes the second from the first, for good, as the Tactical Kit makes the third from the second.
+Both look for a rifle called `<rifle>_<kit>`; `wotm_ak12.script` makes `wpn_wotm_ak12` instead, and gives
+back a launcher or canted sight on the old one. Without GOAT a scope has to come off first. The kit is not tried in game yet.
+`tools/kit_icon.py` draws its icon from the Tactical Kit's.
+
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in
 `mod_system_wotm_ak12_m1.ltx`, the versions with a scope in `mod_system_wotm_ak12_m1_sights.ltx`. `tools/m1.py` builds the models and textures from an installed GAMMA in half a minute, and
 `tools/m1_icons.py` draws the inventory pictures from them. `tools/patch.py` draws the lettering on the receiver and
@@ -333,6 +338,7 @@ not known.
 ```lua
 alife_create_item("wpn_wotm_ak12", db.actor)
 alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
+alife_create_item("wpn_ak12_m1", db.actor) alife_create_item("wotm_ak12_kit", db.actor)
 ```
 
 ### With GOAT
@@ -340,7 +346,7 @@ alife_create_item("wpn_wotm_ak12_mono_kit", db.actor)
 GAMMA Overhaul for Attachable Tacticoolness (written for its BETA 3.2) removes the versions of GAMMA's AK-12 with a scope, which
 ours are made from, and puts rails on it instead. `goat-patch` adapts the two rifles:
 
-- The Monolith's AK-12 has the rails of GOAT's AK-12 (`owc_family`) and takes what fits there. The Tactical Kit is one of GOAT's
+- The Monolith's AK-12 has the rails of GOAT's AK-12 (`owc_family`) and takes what fits there. Both kits are among GOAT's
   weapon kits. The rifle's two models in the patch have GOAT's bones; `tools/m1.py` builds them when it gets GOAT's folder too.
 - The "Monolith's Light" keeps its ACOG and thermal sight, like GOAT's other rifles made by a kit; the SpecterDR and the Leupold do
   not go on it. Its flashlight shines, since GOAT brings Universal Tactical Light Framework.
@@ -358,6 +364,7 @@ playthrough. A soldier fights with his rifle and drops it like any gun in GAMMA,
 | Unlocked by | What | Chance | From, as another faction | From, as Monolith |
 |---|---|---|---|---|
 | either ending | the Monolith's AK-12 | 10% | master | veteran |
+| either ending | the "Monolith" Kit, in the pockets | 5% | master | veteran |
 | "Against All Odds" | "Monolith's Light" | 5% | legend | master |
 | "Against All Odds" | the Tactical Kit, in the pockets | 5% | legend | master |
 
@@ -440,7 +447,7 @@ More switches for one test:
 | Command | What it does |
 |---|---|
 | `give_info("wotm_captain_guide")` | After quest 5, before the end of the finale: the ending where he posed as a guide; `disable_info` for the soldier's |
-| `wotm_drops.RIFLE=100` | Every Monolith soldier who can carry an AK-12 spawns with one, until the next load; also `LIGHT` and `KIT`. Only after the ending that unlocks them |
+| `wotm_drops.RIFLE=100` | Every Monolith soldier who can carry an AK-12 spawns with one, until the next load; also `UPGRADE` (the "Monolith" Kit), `LIGHT` and `KIT`. Only after the ending that unlocks them |
 | `t = task_manager.get_task_manager().task_info`, then `t["lider_monolith_haron_task_3"].repeat_timeout = 60` | Charon offers the raid again a minute of game time after the last one. Run it once he has paid, on the same level: loading or travelling puts the five days back |
 
 Commands that work without this mod are in the gamma-toolkit repository, `gamma/common/debug-commands.md`.
