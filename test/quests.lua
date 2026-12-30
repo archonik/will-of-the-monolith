@@ -1280,9 +1280,18 @@ for sec in pairs(expected) do
   local n, i = sec:match("^road(%d)_(%d)$")
   local moves = posts:match("%[beh@" .. sec .. "%]:beh@hold\npt1 = [^\n]+\non_info2 = ([^\n]+)\n")
   local before = n and ("road%d"):format(n - 1)
-  assert(moves == (n and n ~= "1" and ("{=check_squad_name(wotm_finale_%s) +wotm_finale_%s_alarm} beh@%s_%d"):format(sec, before, before, i) or nil), sec .. " comes to those who fight, and stops there; the crossing is held")
+  assert(moves == (n and n ~= "1" and ("{=check_squad_name(wotm_finale_%s) +wotm_finale_%s_beaten} beh@%s_%d"):format(sec, before, before, i) or nil), sec .. " comes to where the last ones fought, and stops there; the crossing is held")
 end
-assert(posts:match("%[beh@hold%]\n([^%[]+)"):find("\nwalk_anim = assault\n", 1, true), "they run, or the fight is over before they come")
+assert(posts:match("%[beh@hold%]\n([^%[]+)"):find("\nwalk_anim = assault\n", 1, true), "they run, the player gets a break but not a long one")
+step()
+assert(info.wotm_finale_road2_alarm and not info.wotm_finale_road2_beaten, "a fight alone calls nobody")
+local fallen = {}
+local function kill(sec, n) for i = 1, n do local o = squads["wotm_finale_" .. sec].npcs[i].object; o.dead = true; fallen[#fallen + 1] = o end; step() end
+kill("road2_1", 4) kill("road2_2", 1)
+assert(not info.wotm_finale_road2_beaten, "three are left: the player gets no more to fight yet (the user's wish)")
+kill("road2_2", 2)
+assert(info.wotm_finale_road2_beaten and not info.wotm_finale_road3_beaten, "two are left: road 3 comes, and nobody else")
+for _, o in ipairs(fallen) do o.dead = nil end
 local coming, mark = squads.wotm_finale_road5_1, squads.wotm_finale_road5_1.position
 coming.position = here; step()
 assert(attacks("road5_1") and attacks("road5_2"), "they notice the player where they are, not only at their mark")
