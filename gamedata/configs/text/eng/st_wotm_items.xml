@@ -70,7 +70,4 @@
 		%c[d_cyan] • %c[ui_gray_2] AK-12\n \n
 		</text>
 	</string>
-	<string id="st_wotm_ak12_kit_blocked">
-		<text>Take the grenade launcher and the canted sight off the rifle first.</text>
-	</string>
 </string_table>

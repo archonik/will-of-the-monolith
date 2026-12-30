@@ -23,22 +23,21 @@ function on_game_start()
 	assert(patch or not goat, "The Will of the Monolith: GOAT is installed. Install the mod again and tick its GOAT Patch")
 end
 
--- the kit for GAMMA's AK-12. GAMMA and GOAT both clone a rifle into <rifle>_<kit>, which is not what ours is called
-local KIT, AK12 = "wotm_ak12_kit", "wpn_ak12_m1"
+-- the kit for GAMMA's AK-12. GAMMA and GOAT clone a rifle into <rifle>_<kit>, which is not what ours is called. Ours takes no
+-- launcher, and 3DSS moves a canted sight only between rifles of one name: the player gets both back
 local clone_weapon = alife_clone_weapon
 function _G.alife_clone_weapon(rifle, section, ...)
-	return clone_weapon(rifle, section == AK12 .. "_" .. KIT and "wpn_wotm_ak12" or section, ...)
-end
-
--- without GOAT, which takes them off by itself, both would be lost with the old rifle
-local attach_scope = item_weapon.attach_scope
-function item_weapon.attach_scope(item, weapon)
-	if item and weapon and item:section() == KIT and weapon:section() == AK12
-		and (weapon:weapon_is_grenadelauncher() or scripted_canted_irons.canted_entry(weapon)) then
-		actor_menu.set_msg(1, game.translate_string("st_wotm_ak12_kit_blocked"), 5)
-		return
+	if section ~= "wpn_ak12_m1_wotm_ak12_kit" then return clone_weapon(rifle, section, ...) end
+	local old = level.object_by_id(rifle.id)
+	local launcher = utils_item.get_attached_gl(old)
+	if launcher then
+		alife_create_item(launcher, db.actor)
+		local data = utils_stpk.get_weapon_data(rifle)
+		data.addon_flags = bit_and(data.addon_flags, 5) -- without the launcher's 2, or the Tactical Kit would bring it a second time
+		utils_stpk.set_weapon_data(data, rifle)
 	end
-	return attach_scope(item, weapon)
+	scripted_canted_irons.remove_irons(old)
+	return clone_weapon(rifle, "wpn_wotm_ak12", ...)
 end
 
 -- GAMMA looks for the attached sight anywhere in the section's name and can find mono_kit there: detaching a sight would

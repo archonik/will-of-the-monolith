@@ -319,8 +319,8 @@ a second sight of their own (SpecterDR, both with an RMR, SpecterDR with a cante
 models, textures and scripts need no mod outside GAMMA.
 
 The "Monolith" Kit (`wotm_ak12_kit`) makes the second from the first, for good, as the Tactical Kit makes the third from the second.
-Both look for a rifle called `<rifle>_<kit>`; `wotm_ak12.script` makes `wpn_wotm_ak12` instead. Without GOAT the launcher and the
-canted sight have to come off first, or they would be lost; GOAT gives them back by itself. The kit is not tried in game yet.
+Both look for a rifle called `<rifle>_<kit>`; `wotm_ak12.script` makes `wpn_wotm_ak12` instead, and gives
+back a launcher or canted sight on the old one. Without GOAT a scope has to come off first. The kit is not tried in game yet.
 `tools/kit_icon.py` draws its icon from the Tactical Kit's.
 
 All three share GAMMA's upgrades for this rifle; none of them adds a launcher. The settings are in

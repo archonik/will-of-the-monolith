@@ -13,7 +13,7 @@ local function read_sections(...)
         now = sections[name] or {}
         sections[name], made_from[name] = now, made_from[name] or parents
       end
-      local key, value = line:match("^>?([%w_]+)%s*=%s*(.-)%s*$")
+      local key, value = line:match("^([%w_]+)%s*=%s*(.-)%s*$")
       if key then now[key] = value end
     end
   end
@@ -108,13 +108,13 @@ end
 -- the kit that makes the plain rifle from GAMMA's AK-12
 local PLAIN_KIT = "wotm_ak12_kit"
 local TURNED = "wpn_ak12_m1_" .. PLAIN_KIT -- what GAMMA and GOAT ask for
-assert(made_from[PLAIN_KIT] == "mono_kit" and sections.addons_table[PLAIN_KIT] == "scope" and sections.wpn_ak12_m1.scopes == PLAIN_KIT, "GAMMA's AK-12 takes it")
+assert(made_from[PLAIN_KIT] == "mono_kit" and sections.addons_table[PLAIN_KIT] == "scope" and read(SIGHTS):find("\n![wpn_ak12_m1]\n>scopes = " .. PLAIN_KIT .. "\n", 1, true), "GAMMA's AK-12 takes it, and keeps its scopes")
 assert(sections[TURNED].parent_section == TURNED, "a kit can't be taken off again, and GOAT stops the game over any other parent")
 assert(not sections[TURNED].inv_name and made_from[TURNED] == "", "it must never pass for a rifle in a list of all items")
 assert(read("gamedata/configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx"):find("\n![scope_blacklist]\n" .. PLAIN_KIT .. " = true\n", 1, true), "GAMMA hands soldiers any scope a gun lists; the kit is a reward")
 read("gamedata/textures/" .. sections[PLAIN_KIT].icons_texture:gsub("\\", "/") .. ".dds")
 local texts = read("gamedata/configs/text/eng/st_wotm_items.xml")
-for _, id in ipairs({sections[PLAIN_KIT].inv_name, sections[PLAIN_KIT].description, "st_wotm_ak12_kit_blocked"}) do
+for _, id in ipairs({sections[PLAIN_KIT].inv_name, sections[PLAIN_KIT].description}) do
   assert(texts:find('id="' .. id .. '"', 1, true), id)
 end
 
@@ -152,11 +152,7 @@ function alife_clone_weapon(old, section)
 end
 local function in_game(id) return {id = function() return id end, section = function() return world[id].section end} end
 utils_item = {has_scope = function() return "mono_kit" end}
-local attached, message, canted
-item_weapon = {detach_scope = function() created = "GAMMA's" end, attach_scope = function(item, weapon) attached = item:section() .. " on " .. weapon:section() end}
-scripted_canted_irons = {canted_entry = function() return canted end}
-actor_menu = {set_msg = function(_, text) message = text end}
-game = {translate_string = function(id) return id end}
+item_weapon = {detach_scope = function() created = "GAMMA's" end}
 z_3dss_thermal_battery = {with_scope_attach = function(item, weapon, callback)
   se_save_var(weapon:id(), nil, "3dss_thermal_battery", {version = 2})
   return callback(item, weapon)
@@ -175,24 +171,25 @@ world = {[7] = {id = 7, parent_id = 0, section = "wpn_wotm_ak12_specter"}}
 item_weapon.detach_scope(in_game(7))
 assert(created == "GAMMA's" and utils_item.has_scope("wpn_wotm_ak12_specter") == "mono_kit", "other weapons stay GAMMA's business")
 
-local old = {id = 7, parent_id = 0, section = "wpn_ak12_m1"}
-world = {[7] = old}
-assert(alife_clone_weapon(old, TURNED).section == "wpn_wotm_ak12", "the kit makes the rifle of the quest, not one of its own")
-assert(alife_clone_weapon(old, "wpn_ak12_m1_acog").section == "wpn_ak12_m1_acog", "a scope is still a scope")
-local function attach(item, weapon)
-  attached, message = nil, nil
-  item_weapon.attach_scope({section = function() return item end}, {section = function() return weapon end, weapon_is_grenadelauncher = function() return launcher end})
-  assert((attached == nil) == (message == "st_wotm_ak12_kit_blocked"), "either it goes on, or the player hears why not")
-  return attached ~= nil
+local given, flags, gl
+db = {actor = "player"}
+level = {object_by_id = function(id) return world[id] end}
+alife_create_item = function(section, owner) assert(owner == "player") given[#given + 1] = section end
+utils_item.get_attached_gl = function() return gl end
+bit_and = require("bit").band
+utils_stpk = {get_weapon_data = function() return {addon_flags = flags} end, set_weapon_data = function(data) flags = data.addon_flags end}
+scripted_canted_irons = {remove_irons = function(weapon) assert(world[weapon.id], "the old rifle is gone already") given[#given + 1] = "canted sight" end}
+local function turn(section)
+  given = {}
+  world = {[7] = {id = 7, parent_id = 0, section = "wpn_ak12_m1"}}
+  return alife_clone_weapon(world[7], section).section
 end
-assert(attach(PLAIN_KIT, "wpn_ak12_m1"))
-launcher = true
-assert(not attach(PLAIN_KIT, "wpn_ak12_m1"), "the launcher would be gone with the old rifle")
-assert(attach("acog", "wpn_ak12_m1") and attach("mono_kit", "wpn_wotm_ak12"), "everything else is GAMMA's business")
-assert(attach(PLAIN_KIT, "wpn_m4a1"), "no advice for a gun that never takes the kit")
-launcher, canted = false, {}
-assert(not attach(PLAIN_KIT, "wpn_ak12_m1"), "so would the canted sight")
-canted = nil
+flags = 7 -- a sight, a launcher, a silencer
+assert(turn(TURNED) == "wpn_wotm_ak12" and table.concat(given) == "canted sight" and flags == 7, "the kit makes the rifle of the quest, not one of its own")
+gl = "wpn_addon_grenade_launcher"
+assert(turn("wpn_ak12_m1_acog") == "wpn_ak12_m1_acog" and #given == 0 and flags == 7, "a scope is still a scope")
+assert(turn(TURNED) == "wpn_wotm_ak12" and table.concat(given, " ") == gl .. " canted sight", "what the new rifle can't carry is not lost")
+assert(flags == 5, "and doesn't come back with the Tactical Kit")
 
 bind(rifle)
 launcher = true
