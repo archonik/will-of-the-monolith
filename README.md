@@ -40,7 +40,7 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 | Squad | Where | Who |
 |---|---|---|
 | `dogs`, `pseudodogs` | the path in front | 4 dogs, 2 pseudodogs |
-| `bloodsucker`, `psysuckers` | the east side, the southeast corner | 1 bloodsucker, 2 psysuckers |
+| `dogs2` | the east side | 4 dogs |
 | `merc1` to `merc3` | the southeast part | 1 veteran, 2 experienced each |
 | `merc4` | between them and the middle | 1 master, 2 experienced |
 | `eco1`, `eco2` | the development area | a veteran and a trainee, an experienced and a trainee |
@@ -50,8 +50,16 @@ Each of the two payments, and the one for quest 2, also brings 150 goodwill with
 
 Mercenaries and ecologists hold their posts until they see somebody, are shot at or notice an enemy within 25 m. Whom a squad has
 seen it goes after, until GAMMA lets go of him: 3 to 8 minutes without seeing or hearing him, or over 100 m away. The sniper
-shoots from where he stands. Played on 2026-12-30, when the guards gave up the moment they lost sight: a bit hard with the
-starting gear, but doable.
+shoots from where he stands.
+
+Two sides fight as one squad each, from their own posts: `merc1`, `merc2` and `merc4` around the entrance hall (`merc3` upstairs
+fights alone), and `eco3` to `eco6` with the sniper in the big hall. Once one of a side, or of any squad, fights the player, the
+others know within a second where he is and come too. GAMMA lets people crouch and wait once they lose sight of somebody within
+40 m; the patrol at the way out does not, because in the open that looked like giving up.
+
+The quest is meant for a player with basic tools and some luck with the weapon, or with advanced tools. Played twice on
+2026-12-30, before the squads were linked and with a bloodsucker and psysuckers outside: a bit hard with the starting gear, but
+doable.
 
 Everything appears once. Handing in the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
 switches the recipes off and takes what is left of the parts.

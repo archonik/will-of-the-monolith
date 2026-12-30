@@ -1,5 +1,5 @@
-; Quest 1, the Jupiter factory: each squad holds the spot marked for it until it sees somebody, the leader on the spot and the
-; rest around him. The sniper shoots from where he stands. The five at the way out walk 1-2-3-2-1 over and over. The posts are
+; Quest 1, the Jupiter factory: each squad holds the spot marked for it until it, or a squad linked to it in
+; wotm_quests.script, sees somebody, the leader on the spot and the rest around him. The sniper shoots from where he stands. The five at the way out walk 1-2-3-2-1 over and over. The posts are
 ; level vertices, as in wotm_lab.ltx
 [logic]
 active = {=check_squad_name(wotm_factory_merc1)} beh@merc1, {=check_squad_name(wotm_factory_merc2)} beh@merc2, {=check_squad_name(wotm_factory_merc3)} beh@merc3, {=check_squad_name(wotm_factory_merc4)} beh@merc4, {=check_squad_name(wotm_factory_eco1)} beh@eco1, {=check_squad_name(wotm_factory_eco2)} beh@eco2, {=check_squad_name(wotm_factory_eco3)} beh@eco3, {=check_squad_name(wotm_factory_eco4)} beh@eco4, {=check_squad_name(wotm_factory_eco5)} beh@eco5, {=check_squad_name(wotm_factory_eco6)} beh@eco6, {=check_squad_name(wotm_factory_sniper)} beh@sniper, beh@exit
