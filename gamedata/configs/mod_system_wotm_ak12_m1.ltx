@@ -65,6 +65,20 @@ aim_hud_offset_alt_rot_16x9 = -0.000043, 0.000212, -0.9
 [wpn_wotm_ak12]:wpn_ak12_m1, wotm_ak12_rifle
 hud = wpn_wotm_ak12_hud
 
+; the kit that makes it from GAMMA's AK-12. Which rifle takes it is in mod_system_wotm_ak12_m1_sights.ltx
+![addons_table]
+wotm_ak12_kit = scope
+[wotm_ak12_kit]:mono_kit
+inv_name       = st_wotm_ak12_kit
+inv_name_short = st_wotm_ak12_kit
+description    = st_wotm_ak12_kit_descr
+icons_texture  = ui\wotm_ak12_kit
+inv_grid_x     = 0
+inv_grid_y     = 0
+; no rifle: GAMMA and GOAT want a section of this name, and wotm_ak12.script makes the rifle above instead
+[wpn_ak12_m1_wotm_ak12_kit]
+parent_section = wpn_ak12_m1_wotm_ak12_kit
+
 ; shared by the Monolith's Light and its versions with another sight in place of the ACOG and the thermal sight. The numbers are the
 ; old Monolith's Light's, except the recoil
 [wotm_ak12_light]

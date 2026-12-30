@@ -57,4 +57,20 @@
 	<string id="st_wotm_documents_descr">
 		<text>A notebook full of encrypted lines. To you they say nothing. Only the Vessel can read them.</text>
 	</string>
+	<string id="st_wotm_ak12_kit">
+		<text>"Monolith" Kit</text>
+	</string>
+	<string id="st_wotm_ak12_kit_descr">
+		<text>Everything the Monolith's armourers put on a plain AK-12 to make it one of their own. What is changed cannot be changed back.\n \n
+		%c[pda_white]KIT INCLUDES:\n
+		%c[d_cyan] • %c[ui_gray_2] Vertical Foregrip\n
+		%c[d_cyan] • %c[ui_gray_2] Laser Sight\n
+		%c[d_cyan] • %c[ui_gray_2] 45 Round Magazine\n \n
+		%c[pda_white]COMPATIBILITY:\n
+		%c[d_cyan] • %c[ui_gray_2] AK-12\n \n
+		</text>
+	</string>
+	<string id="st_wotm_ak12_kit_blocked">
+		<text>Take the grenade launcher and the canted sight off the rifle first.</text>
+	</string>
 </string_table>
