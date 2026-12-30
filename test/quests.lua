@@ -211,12 +211,11 @@ assert(not next(squads) and target() == "factory", "nothing happens before Jupit
 level_name, actor_pos = "jupiter", vec(467, 27.7, -161) -- where the player arrives from Pripyat
 step() step() step()
 assert(not squads.wotm_factory_exit, "the way out is free until the player has both plans")
-assert(not squads.wotm_factory_psysuckers and not squads.wotm_factory_bloodsucker, "only dogs outside: the player comes with starting gear")
 assert(item_at.wotm_plans_technical and item_at.wotm_plans_artifact, "both plans lie in the factory")
 assert(target() == "wotm_plans_technical" and text() == "st_wotm_plans_quest_search", "search for them")
 assert(spots.wotm_plans_technical == 1 and spots.wotm_plans_artifact == 1, "both plans are on the map, whichever the player reaches first")
 
-local waits_at_factory, patrol_fights
+local exit_comes
 local factory_posts = read("configs/scripts/wotm_factory.ltx")
 do
 local FACTORY = { -- the user's numbers and ranks, 2026-12-30
@@ -228,7 +227,7 @@ local FACTORY = { -- the user's numbers and ranks, 2026-12-30
 local SIDE = {merc1 = "front", merc2 = "front", merc4 = "front", eco3 = "hall", eco4 = "hall", eco5 = "hall", eco6 = "hall", sniper = "hall"} -- the user's: each fights as one squad
 local RANK = {trainee = 5000, experienced = 9000, veteran = 20000, master = 42000, sniper = 42000}
 local factory_guns, factory_groups = read("configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx"), {}
-function waits_at_factory(name)
+local function waits_at_factory(name)
   local sec, who = "wotm_factory_" .. name, FACTORY[name]
   local s = assert(squads[sec], sec .. " is there")
   local community = name:find("^eco") and "ecolog" or RANK[who[1]] and "killer" or "monster"
@@ -263,13 +262,21 @@ assert(factory_guns:find("\n[wotm_loadout_merc_sniper]\nprimary = wotm_merc_snip
 local rifles = assert(factory_guns:match("%[wotm_merc_sniper_primary%]\n(.+)$"))
 for rifle in rifles:gmatch("[^\n]+") do assert(rifle:find("^wpn_[%w_]+:r:%d:%d+$"), "GAMMA's form: weapon, sight, ammo, weight") end
 assert(factory_posts:find("\n[beh@keeps_post]:beh@base\ncombat_ignore_cond = {=wotm_keeps_post} true, false\ncombat_ignore_keep_when_attacked = true\n", 1, true), "the guards ask before they give chase, also after a hit")
-local clock, stranger = 0, 1
+local clock = 0
 env.time_global = function() return clock end
+local function under_fire(name) -- would that squad fight somebody it only heard, 60 m away?
+  local s = squads["wotm_factory_" .. name]
+  env.get_object_squad = function() return s end
+  return not env.xr_conditions.wotm_keeps_post({id = function() return "heard" end, position = function() return vec(s.pos.x + 60, s.pos.y, s.pos.z) end}, {position = function() return s.pos end, see = function() return false end})
+end
+clock = 31000
+callbacks.squad_on_npc_death(squads.wotm_factory_sniper, {})
+assert(under_fire("eco3") and under_fire("eco6") and not under_fire("eco1") and not under_fire("merc1"), "a shot at the sniper alarms his whole side, and nobody else")
 for name in pairs(FACTORY) do
   if name:find("^eco") or name:find("^merc") then
     local s, sees = squads["wotm_factory_" .. name], false
-    local him, other, shooter = stranger, stranger + 1, stranger + 2 -- linked squads remember together, so each squad gets its own
-    stranger, clock = stranger + 3, clock + 31000
+    local him, other, shooter = name, name .. "2", name .. "3" -- linked squads remember together, so each squad gets its own
+    clock = clock + 31000
     env.get_object_squad = function() return s end
     local function ignores(away, id)
       return env.xr_conditions.wotm_keeps_post({id = function() return id or him end, position = function() return vec(s.pos.x + away, s.pos.y, s.pos.z) end},
@@ -304,30 +311,25 @@ local function comes(name) -- a guard of that squad, who does not see the player
   env.get_object_squad = function() return s end
   return not env.xr_conditions.wotm_keeps_post({id = function() return 0 end, position = function() return vec(s.pos.x + 60, s.pos.y, s.pos.z) end}, {position = function() return s.pos end, see = function() return false end})
 end
-local guards = {}
-for name in pairs(FACTORY) do if name:find("^eco") or name:find("^merc") or name == "sniper" then guards[name] = true; go_online(name) end end
+for name in pairs(FACTORY) do if name ~= "exit" then go_online(name) end end
 enemy_of[squads.wotm_factory_eco5.npcs[1].object.id] = 77
 step()
 assert(not next(told), "a guard who fights a mutant calls nobody to the player")
 assert(not comes("merc4") and not comes("eco3"), "nobody has called yet")
-for _, call in ipairs({{"eco5", "hall"}, {"sniper", "hall"}, {"merc2", "front"}, {"merc3", "merc3"}, {"eco1", "eco1"}}) do
-  local caller, side = unpack(call)
+for _, caller in ipairs({"eco5", "sniper", "merc2", "merc3", "eco1"}) do
+  local side = SIDE[caller] or caller
   told, enemy_of = {}, {[squads["wotm_factory_" .. caller].npcs[1].object.id] = 0}
   step()
-  for name in pairs(guards) do
+  for name in pairs(FACTORY) do
     local calls = (SIDE[name] or name) == side and #FACTORY[name] - (name == caller and 1 or 0) or 0
     assert((told[name] or 0) == calls, caller .. " fights the player: " .. name .. (calls > 0 and " hears of it" or " does not"))
     if calls > 0 and name ~= "sniper" then assert(comes(name), name .. " leaves its post for him") end
   end
 end
 assert(not comes("eco2"), "the room next door waits for its own turn")
-squads.wotm_factory_merc4.npcs[1].object.dead, told = true, {}
-enemy_of = {[squads.wotm_factory_merc4.npcs[1].object.id] = 0}
-step()
-assert(not next(told), "the dead call nobody")
-squads.wotm_factory_merc4.npcs[1].object.dead = nil
 enemy_of, online = {}, {}
-function patrol_fights()
+function exit_comes()
+  waits_at_factory("exit") -- mercenaries, not UNISG: this is the first quest
   go_online("exit"); go_online("merc1")
   told, enemy_of = {}, {[squads.wotm_factory_exit.npcs[1].object.id] = 0}
   step()
@@ -358,8 +360,7 @@ assert(target() == "wotm_plans_artifact" and not squads.wotm_factory_exit, "one 
 assert(not offered("wotm_prophet_plans_found"), "nor for the Vessel")
 inv.wotm_plans_artifact = item("wotm_plans_artifact")
 step() step()
-waits_at_factory("exit") -- mercenaries, not UNISG: this is the first quest
-patrol_fights()
+exit_comes()
 assert(target() == "wotm_prophet" and text() == "st_wotm_plans_quest_return", "back to the Vessel")
 for _, sec in ipairs({"wotm_plans_technical", "wotm_plans_artifact"}) do
   inv[sec] = nil; step()

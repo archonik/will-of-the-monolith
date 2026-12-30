@@ -54,12 +54,10 @@ shoots from where he stands.
 
 Two sides fight as one squad each, from their own posts: `merc1`, `merc2` and `merc4` around the entrance hall (`merc3` upstairs
 fights alone), and `eco3` to `eco6` with the sniper in the big hall. Once one of a side, or of any squad, fights the player, the
-others know within a second where he is and come too. GAMMA lets people crouch and wait once they lose sight of somebody within
-40 m; the patrol at the way out does not, because in the open that looked like giving up.
+others learn within a second where he is and come too, except that the sniper stays upstairs. A guard killed before he notices
+the player calls nobody. GAMMA lets people crouch and wait once they lose sight of somebody within about 40 m; the patrol at the way out does not, because in the open that looked like giving up.
 
-The quest is meant for a player with basic tools and some luck with the weapon, or with advanced tools. Played twice on
-2026-12-30, before the squads were linked and with a bloodsucker and psysuckers outside: a bit hard with the starting gear, but
-doable.
+The quest is meant for a player with basic tools and some luck with the weapon, or with advanced tools.
 
 Everything appears once. Handing in the plans opens the recipes below; handing the prototype to the Vessel ends the quest,
 switches the recipes off and takes what is left of the parts.
@@ -72,7 +70,8 @@ The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads (`
 `squad_descr_wotm.ltx`, their posts and the patrol in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is
 its own target; GAMMA would otherwise send it to one of its smart terrains.
 
-Both parts were played in game on 2026-12-27, to the end, and again on 2026-12-30 with the enemies above.
+Both parts were played in game on 2026-12-27, to the end, and again on 2026-12-30, before the squads were linked and with a bloodsucker
+and two psysuckers outside: a bit hard with the starting gear, but doable.
 Leaving the Monolith and dying for it was played on 2026-12-29, and living on after the report to Charon. Still to check in
 game: "For the Monolith!", and finding a dropped plan again after some hours.
 
