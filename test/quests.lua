@@ -260,10 +260,24 @@ for name in pairs(FACTORY) do
   if name:find("^eco") or name:find("^merc") then
     local s, sees = squads["wotm_factory_" .. name], false
     env.get_object_squad = function() return s end
-    local function ignores() return env.xr_conditions.wotm_keeps_post({position = function() return vec(s.pos.x + 60, s.pos.y, s.pos.z) end}, {position = function() return s.pos end, see = function() return sees end}) end
-    assert(ignores(), name .. " stays where it was marked while the player fights elsewhere")
+    local function ignores(away, id)
+      return env.xr_conditions.wotm_keeps_post({id = function() return id or 0 end, position = function() return vec(s.pos.x + away, s.pos.y, s.pos.z) end},
+        {position = function() return vec(s.pos.x + 13, s.pos.y, s.pos.z) end, see = function() return sees end})
+    end
+    assert(ignores(60), name .. " stays where it was marked while the player fights elsewhere")
     sees = true
-    assert(not ignores(), name .. " fights whom it sees")
+    assert(not ignores(60), name .. " fights whom it sees")
+    sees = false
+    assert(not ignores(60), name .. " comes after a player it has seen, also behind the next corner (played 2026-12-30: it gave up at once)")
+    assert(ignores(60, 7), name .. " does not come after others because of him")
+    local clock = 0
+    env.time_global = function() return clock end
+    callbacks.squad_on_npc_death(s, {})
+    sees = true
+    assert(not ignores(60, 8), name .. " fights whoever shoots at it")
+    sees, clock = false, 31000
+    assert(not ignores(60, 8), name .. " still comes after him when the alarm is over")
+    assert(ignores(60, 7), name .. " calms down about everybody it has not seen")
   end
 end
 actor_pos = vec(359.5, 27.5, -320.9)
@@ -718,12 +732,13 @@ local function ignores(sec, player_away, guard_away, sees)
   local p = squads[sec].pos
   env.get_object_squad = function() return squads[sec] end
   local function at(d) return function() return vec(p.x, p.y - d, p.z) end end -- X-16 goes down
-  return env.xr_conditions.wotm_keeps_post({position = at(player_away)}, {position = at(guard_away), see = function() return sees end})
+  return env.xr_conditions.wotm_keeps_post({id = function() return 0 end, position = at(player_away)}, {position = at(guard_away), see = function() return sees end})
 end
 assert(ignores("wotm_lab_merc6", 30, 0, false), "shots elsewhere call nobody away")
 assert(not ignores("wotm_lab_merc6", 20, 0, false), "but near his post a guard goes looking")
 assert(ignores("wotm_lab_merc6", 20, 13, false), "not away from it, though")
 assert(not ignores("wotm_lab_merc6", 60, 13, true), "whoever he sees, he fights")
+assert(ignores("wotm_lab_merc6", 60, 13, false), "but X-16's guards don't chase him through the lab, as the factory's do")
 for _, hit in ipairs({"npc_on_hit_callback", "squad_on_npc_death"}) do
   now = now + 60000
   if hit == "npc_on_hit_callback" then callbacks[hit]({}, 1) else callbacks[hit](squads.wotm_lab_merc6, {}) end
