@@ -542,14 +542,23 @@ local function hunts_player()
 	return captain_hit ~= nil and time_global() - captain_hit < ALARM_TIME
 end
 
+local seen = {} -- whom each squad at the factory has seen
+
 -- A guard fights whom he sees, and anyone while his squad is under fire. Others he ignores once they are far from his
--- post, or he is
+-- post, or he is. At the factory a squad goes after whomever it has seen, until GAMMA lets go of him: unseen for minutes,
+-- or 134 to 182 m away
 local function keeps_post(enemy, npc)
 	local squad = get_object_squad(npc)
 	local name = squad and squad:section_name()
 	local post = posts[name]
 	if not post or hit_at[name] and time_global() - hit_at[name] < ALARM_TIME then return false end
-	return not npc:see(enemy)
+	local sees = npc:see(enemy)
+	if name:find("^wotm_factory_") then
+		local key = name .. enemy:id()
+		seen[key] = seen[key] or sees
+		sees = seen[key]
+	end
+	return not sees
 		and (enemy:position():distance_to(post) > POST_RADIUS or npc:position():distance_to(post) > POST_LEASH)
 end
 
