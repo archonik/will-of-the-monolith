@@ -7,7 +7,7 @@
 the fire who knows it, and he has work for you. Accept it and you make a pact with the Monolith: the Zone puts its mark on you,
 and you carry it until the last task is done. Whoever turns away with the mark, the Zone kills.
 
-![The Monolith's AK-12: green and black, with the Monolith's name and emblem on the receiver and a blue patch on the magazine](docs/images/ak-12-custom.jpg)
+!["Monolith's Light": an AK-12 in grey camouflage with a scope, a golden emblem and a golden patch on the magazine](docs/images/ak-12-monoliths-light.jpg)
 
 **[Download the test release](https://github.com/archonik/will-of-the-monolith/releases)** · [Install](#install) · [Compatibility](#compatibility) · [Report a problem](https://github.com/archonik/will-of-the-monolith/issues)
 
@@ -24,11 +24,16 @@ and you carry it until the last task is done. Whoever turns away with the mark, 
 
 Two rifles made from GAMMA's AK-12, each with its own look, handling and way to earn it.
 
-- **The Monolith's AK-12**, in the picture above: green and black, a 45-round magazine, a laser, a foregrip and the blue patch
-- **"Monolith's Light"**: the camouflage of the Monolith's suits, a 60-round magazine, an ACOG with a thermal sight that flips
-  aside, and the patch in gold
+**The Monolith's AK-12**: green and black, a 45-round magazine, a laser, a foregrip and the blue patch.
 
-With [GOAT](#with-goat), the Monolith's AK-12 has rails for its attachments, as in the picture.
+![The Monolith's AK-12: green and black, with the Monolith's name and emblem on the receiver and a blue patch on the magazine](docs/images/ak-12-monolith.jpg)
+
+**"Monolith's Light"**, at the top of this page: the camouflage of the Monolith's suits, a 60-round magazine, an ACOG with a thermal
+sight that flips aside, and the patch in gold.
+
+With [GOAT](#with-goat), the Monolith's AK-12 has rails for its attachments:
+
+![The Monolith's AK-12 in GOAT's attachment view, with a thermal sight and a red dot on its rails](docs/images/ak-12-goat.jpg)
 
 ## Two endings, two achievements
 
