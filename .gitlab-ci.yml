@@ -2,12 +2,12 @@ default:
   tags: [docker]
   image: alpine:3.21
   before_script:
-    - VERSION="d$(echo "${CI_COMMIT_TIMESTAMP%%T*}" | tr - .)-$CI_COMMIT_SHORT_SHA"
+    - VERSION="${CI_COMMIT_TAG:-d$(echo "${CI_COMMIT_TIMESTAMP%%T*}" | tr - .)-$CI_COMMIT_SHORT_SHA}"
     - ZIP="$CI_PROJECT_NAME-$VERSION.zip"
 
 workflow:
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG && $CI_COMMIT_TAG !~ /^v[0-9]/
       when: never
     - when: always
 
@@ -47,3 +47,19 @@ release:
       assets: {links: [{name: $zip, url: $url, direct_asset_path: $latest, link_type: "package"}]}}'
       | curl --fail-with-body --header "JOB-TOKEN: $CI_JOB_TOKEN" --header "Content-Type: application/json"
       --data-binary @- "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
+
+github-release:
+  stage: deploy
+  needs: [build, check]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v0\./
+      variables:
+        PRERELEASE: "true"
+    - if: $CI_COMMIT_TAG
+  variables:
+    GH_REPO: archonik/will-of-the-monolith
+    PRERELEASE: "false"
+  script:
+    - apk add --no-cache github-cli
+    - for i in $(seq 20); do gh api "repos/$GH_REPO/git/ref/tags/$CI_COMMIT_TAG" --silent && break; sleep 30; done
+    - gh release create "$CI_COMMIT_TAG" "$ZIP" --verify-tag --prerelease="$PRERELEASE" --title "$CI_PROJECT_TITLE $CI_COMMIT_TAG" --notes "$CI_COMMIT_TAG_MESSAGE"

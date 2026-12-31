@@ -410,9 +410,10 @@ alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
 
 ## Install
 
-Install the release zip in MO2 and enable it. The installer asks about the GOAT Patch: tick it if you use GOAT, and only then. MO2
-ticks it by itself only when its setting `use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is not by default. After
-adding or removing GOAT, install the mod again.
+Download the zip from https://github.com/archonik/will-of-the-monolith/releases, install it in MO2 and enable it.
+The installer asks about the GOAT Patch: tick it if you use GOAT, and only then. MO2 ticks it by itself only when its setting
+`use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is not by default. After adding or removing GOAT, install
+the mod again.
 
 By hand: copy `gamedata` into `GAMMA/mods/The Will of the Monolith`, and with GOAT `goat-patch/gamedata` over it.
 
@@ -470,4 +471,15 @@ Commands that work without this mod are in the gamma-toolkit repository, `gamma/
 
 ```bash
 nix-shell -p luajit --command 'luajit test/check.lua && luajit test/quests.lua && luajit test/rifles.lua && luajit test/drops.lua'
+```
+
+## Release
+
+A version tag on GitLab publishes that build on GitHub, with the tag's message as the release notes: `v0.…` as a pre-release for
+testers, `v1.0.0` and later as a full release. Merges to main make only a dated release on GitLab.
+
+```bash
+git fetch
+git tag -a v0.5.0 -m "First test release" origin/main
+git push origin v0.5.0
 ```
