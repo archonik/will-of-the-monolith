@@ -411,9 +411,9 @@ alife_create_item("wpn_ak12_custom_mono_kit", db.actor)
 ## Install
 
 Download the zip from https://github.com/archonik/will-of-the-monolith/releases/latest, install it in MO2 and enable it.
-The installer asks about the GOAT Patch: tick it if you use GOAT, and only then. MO2
-ticks it by itself only when its setting `use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is not by default. After
-adding or removing GOAT, install the mod again.
+The installer asks about the GOAT Patch: tick it if you use GOAT, and only then. MO2 ticks it by itself only when its setting
+`use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is not by default. After adding or removing GOAT, install
+the mod again.
 
 By hand: copy `gamedata` into `GAMMA/mods/The Will of the Monolith`, and with GOAT `goat-patch/gamedata` over it.
 
@@ -479,6 +479,7 @@ A version tag on GitLab publishes that build on GitHub, with the tag's message a
 dated release on GitLab.
 
 ```bash
+git fetch
 git tag -a v1.0.0 -m "First release" origin/main
 git push origin v1.0.0
 ```
