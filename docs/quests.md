@@ -238,10 +238,10 @@ Then the Vessel gives his last commands, his brothers drop dead, and he is gone.
 Charon pays 50,000 RU and 200 goodwill with the Monolith and Sin in both, and takes the mark of the pact off: from then on
 leaving the Monolith kills nobody.
 
-Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there,
-because nobody should know that there are two endings. `tools/achievements.py` draws their pictures, the patch of the rifles in
-the same colours: blue on the Monolith's AK-12 and for "The Will of the Monolith", gold on the "Monolith's Light" and for "Against
-All Odds". Until then the rifles are the only hint at two endings; in quest 5 the Vessel and the PDA hint at the two ways
+Both achievements get an entry in the PDA's guide and in its statistics once they are earned. Before that nothing shows there, and
+nothing in the game says what decides the ending. `tools/achievements.py` draws their pictures, the patch of the rifles in the
+same colours: blue on the Monolith's AK-12 and for "The Will of the Monolith", gold on the "Monolith's Light" and for "Against All
+Odds". In the game the rifles are the only hint at two endings until then; in quest 5 the Vessel and the PDA hint at the two ways
 to come to Kuznetsov, not at what follows from them.
 
 The finale was played to both endings on 2026-12-29.

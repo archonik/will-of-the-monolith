@@ -1,6 +1,6 @@
 # Rifles
 
-What the mod does to the AK-12s, with and without GOAT, and whose work they carry.
+**Spoilers:** what each ending unlocks.
 
 ## The Monolith's AK-12s
 
@@ -99,7 +99,8 @@ own that `tools/ak12.py` builds too. The SUSAT is 3DSS's, since the old one has 
 the pictures are centred, the shots land where they aim and the zoom works. The red dots are still the old ones, whose
 reticle can't be changed.
 
-Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Saves from before the new rifles may still hold these two. To try it, in the Execute box:
+Tried in game on 2026-12-27: the scope shows its picture, and the laser takes every setting. Saves from before the new rifles may
+still hold these two. To try it, in the Execute box ([development](development.md#try-it-in-game)):
 
 ```lua
 alife_create_item("wpn_ak12_custom_mono_kit", db.actor)

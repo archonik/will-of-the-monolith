@@ -1,15 +1,18 @@
 # Development
 
-Installing by hand, trying things in game, the checks and the releases. **Spoilers** in the debug commands.
+**Spoilers** in the debug commands.
 
 ## Install by hand
 
 Copy `gamedata` into `GAMMA/mods/The Will of the Monolith`, and with GOAT `goat-patch/gamedata` over it.
 
+MO2 ticks the GOAT Patch by itself only when its setting `use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is
+not by default.
+
 ## Try it in game
 
-Tested on 2026-12-27 on a new Monolith save: the recipes survive saving and loading, craft, and go when the quest's info
-portion is removed. Handing in both plans, which replaced reading them, was played on
+Tested on 2026-12-27 on a new Monolith save: the [Regenerator recipes](quests.md#regenerator-recipes) survive saving and loading,
+craft, and go when the quest's info portion is removed. Handing in both plans, which replaced reading them, was played on
 2026-12-30: the recipes are there right after, with the money and the goodwill.
 
 To test them without the quest, switch them by hand: debug menu, "NPC Logic / Execute" (key 0), the Execute box, one line at a
@@ -52,7 +55,7 @@ More switches for one test:
 | `wotm_drops.RIFLE=100` | Every Monolith soldier who can carry an AK-12 spawns with one, until the next load; also `UPGRADE` (the "Monolith" Kit), `LIGHT` and `KIT`. Only after the ending that unlocks them |
 | `t = task_manager.get_task_manager().task_info`, then `t["lider_monolith_haron_task_3"].repeat_timeout = 60` | Charon offers the raid again a minute of game time after the last one. Run it once he has paid, on the same level: loading or travelling puts the five days back |
 
-Commands that work without this mod are in the gamma-toolkit repository, `gamma/common/debug-commands.md`.
+Commands that work without this mod are in the author's gamma-toolkit repository (not public), `gamma/common/debug-commands.md`.
 
 ## Check
 

@@ -15,7 +15,7 @@ and you carry it until the last task is done. Whoever turns away with the mark, 
 
 - **A story in seven parts**, from Jupiter's factory and the depths of Laboratory X-16 to the road through Darkscape
 - **Hold the power plant.** The army comes for the CNPP in four waves, and you do not leave your post
-- **More than one way in.** Shoot your way to the goal, or put on the right uniform and walk past the guards
+- **Not every job needs a gun.** Think before you shoot: one of them can be done without a single shot
 - **Build the Regenerator**, a machine that mends the faithful, from artefacts, scrap and hearts that still beat
 - **Brothers who fight beside you**, and enemies who fight as squads: hit one, and the others come for you
 - **Work that doesn't run out.** Charon has raids to beat back, mutants to hunt and dead drops to find
@@ -39,11 +39,12 @@ One ends badly for you. One does not. Nobody in the Zone will tell you what deci
 | **The Will of the Monolith** | **Against All Odds** |
 | *The will of the Monolith has been fulfilled.* | *The will of the Monolith has been exceeded.* |
 
-What you earn stays with you: from then on Monolith soldiers may carry these rifles, in later playthroughs of the same install too.
+What you earn stays with you: Monolith soldiers may then carry the Monolith's AK-12, and those who beat the odds will also meet
+"Monolith's Light". That holds for later playthroughs of the same install too.
 
 ## Install
 
-You need STALKER GAMMA 0.9.5.1 and a story-mode game as the Monolith, best a new one.
+You need STALKER GAMMA 0.9.5.1 and a story-mode game as the Monolith. It was tested on new games.
 
 1. Download `will-of-the-monolith-v….zip` from the [releases](https://github.com/archonik/will-of-the-monolith/releases), not the
    "Source code" archives.
@@ -53,9 +54,8 @@ You need STALKER GAMMA 0.9.5.1 and a story-mode game as the Monolith, best a new
 
 ### With GOAT
 
-If you use GAMMA Overhaul for Attachable Tacticoolness, tick the GOAT Patch in the installer, and only then. MO2 ticks it by itself
-only when its setting `use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is not by default. After adding or
-removing GOAT, install the mod again. The patch is written for GOAT BETA 3.2.
+If you use GAMMA Overhaul for Attachable Tacticoolness, tick the GOAT Patch in the installer, and only then; MO2 does not
+tick it for you by default. After adding or removing GOAT, install the mod again.
 
 ## Compatibility
 
@@ -63,7 +63,7 @@ removing GOAT, install the mod again. The patch is written for GOAT BETA 3.2.
 |---|---|
 | GAMMA 0.9.5.1, as it comes | works |
 | GAMMA 0.9.5.1 with more mods added | works; tested with the author's own selection, not with every mod |
-| GOAT BETA 3.2 | works with the GOAT Patch; without it the game stops at the start and says what to install |
+| GOAT BETA 3.2 | works with the GOAT Patch; with only one of the two, the game stops when you start or load a game and says what to install |
 | ROMEO | untested |
 | Other versions of GAMMA | untested |
 | Anomaly without GAMMA | does not work, the mod uses GAMMA's scripts, items and models |
@@ -83,9 +83,9 @@ These pages give everything away, so play first: [quests](docs/quests.md), [rifl
 
 ## Credits and license
 
-The rifles carry the work of SeDzhiMol (animations), Mich (models), the authors of 3DSS for GAMMA (sights, lasers, flashlight), Kmack
-(thermal sight), Burn (the model on the ground), IENCE (camouflage) and the author of GOAT (the patch's bones). Icons are edited from
-Aoldri's Hideout Furniture and TDLemon's New mutants icons parts.
+The rifles carry the work of SeDzhiMol (animations), Mich (models), the authors of 3DSS for GAMMA (sights, lasers, flashlight),
+Kmack (thermal sight), Burn (the model on the ground), IENCE (camouflage) and the author of GOAT (the bones of the GOAT Patch's
+models). Icons are edited from Aoldri's Hideout Furniture and TDLemon's New mutants icons parts.
 
 The [MIT license](LICENSE) covers this mod's own scripts, configs and texts. Models, animations, textures and icons made from other
 people's work belong to their authors and are not covered by it.
