@@ -53,7 +53,7 @@ It is already in GAMMA and only kept out of the player's reach.
 - **Scope**: the model has an old flat reticle instead of the lens meshes 3DSS draws its scopes with. 3DSS's `wpn_ak12_m1` carries the same ACOG vertex for vertex, 2.7% smaller, so its lens fits
 - **Laser**: Laser Settings knows a dot by its texture name and this one (`wpn_dot_green`) is not on its list. The dot also sits at 6.5 m instead of 55 m and the beam is 0.4 m long instead of several metres
 - **Shots while aiming**: the gun swung up at every shot, because `anm_shots_aim` of `wpn_ak12_custom_hud` names a running animation. GAMMA removes the line in two files, both hidden by files of the same name in 3DSS and the Weapon Pack
-- **Repair**: `tools/ak12.py` builds a model with 3DSS's lens and laser, see the README. The scope and the laser with its settings work in game; the laser did not until the model's outer size (box and sphere in the root header) covered it
+- **Repair**: `tools/ak12.py` builds a model with 3DSS's lens and laser, see `docs/rifles.md`. The scope and the laser with its settings work in game; the laser did not until the model's outer size (box and sphere in the root header) covered it
 
 A rebuild from the local SPT install stays possible: SPT has the AK-12 and its parts as Unity bundles. It would mean extracting them, joining the parts in Blender, exporting to the X-Ray format and fitting GAMMA's hand animations, sights and laser again. Those models belong to Battlestate Games, so such a rifle is for private use and must stay out of a public release of this mod.
 

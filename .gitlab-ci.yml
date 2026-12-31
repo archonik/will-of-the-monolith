@@ -27,7 +27,7 @@ build:
     - mkdir "00 - Base"
     - mv gamedata "00 - Base/"
     - mv goat-patch "01 - GOAT Patch"
-    - zip -r -X "$ZIP" fomod 0* LICENSE README.md
+    - zip -r -X "$ZIP" fomod 0* LICENSE README.md docs
   artifacts:
     paths: ["*.zip"]
 
