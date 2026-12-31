@@ -18,7 +18,7 @@ local env = setmetatable({
     table.insert(recipes[tab], r)
   end},
 }, {__index = _G})
-local chunk = assert(loadfile("gamedata/scripts/wotm_recipes.script"))
+local chunk = assert(loadfile("00 - Base/gamedata/scripts/wotm_recipes.script"))
 setfenv(chunk, env)
 chunk()
 env.on_game_start()
@@ -48,7 +48,7 @@ local want = {
   [ART] = "af_dummy_battery 1 mutant_part_heart_bloodsucker 5 mutant_part_heart_chimera 2 mutant_part_brain_burer 3",
   [REG] = TECH .. " 1 " .. ART .. " 1",
 }
-local items, texts = read("gamedata/configs/items/items/items_wotm.ltx"), read("gamedata/configs/text/eng/st_wotm_items.xml")
+local items, texts = read("00 - Base/gamedata/configs/items/items/items_wotm.ltx"), read("00 - Base/gamedata/configs/text/eng/st_wotm_items.xml")
 for _, r in ipairs(ui.recipes[1]) do
   if want[r.sec] then
     local s = {}
@@ -80,7 +80,7 @@ for sec in pairs(want) do
 end
 
 -- Every icon of ours lies inside our own sheet.
-local dds = read("gamedata/textures/ui/ui_wotm.dds")
+local dds = read("00 - Base/gamedata/textures/ui/ui_wotm.dds")
 local function u32(o) local a, b, c, d = dds:byte(o + 1, o + 4); return a + b * 256 + c * 65536 + d * 16777216 end
 local height, width, icons = u32(12), u32(16), 0
 for body in items:gmatch("%b[]:tch_quest(\n[^%[]+)") do
@@ -98,7 +98,7 @@ local at = function(x, y, z) return function() return {x = x, y = y, z = z} end 
 local marker = setmetatable({printf = function(f, ...) line = f:format(...) end, flush = function() on_disk = line end,
   level = {name = function() return "zaton" end}, actor_menu = {set_msg = function(_, s) told = s end},
   db = {actor = {position = at(1, 2, 3), direction = at(0, 9, -1), level_vertex_id = function() return 40 end, game_vertex_id = function() return 50 end}}}, {__index = _G})
-setfenv(assert(loadfile("gamedata/scripts/wotm.script")), marker)()
+setfenv(assert(loadfile("00 - Base/gamedata/scripts/wotm.script")), marker)()
 marker.mark("burer1")
 assert(on_disk == "WOTM burer1 zaton pos 1,2,3 dir 0,-1 lv 40 gv 50" and told == "Marked burer1")
 
@@ -125,5 +125,13 @@ there = "jupiter"; marker.where("hunters")
 assert(told == "hunters: jupiter 1,2,43, 3 alive", told)
 marker.where("nobody")
 assert(told == "nobody is not in the Zone")
+
+-- players also get GitHub's "Source code" zip, which only installs when the repo has the folders the installer asks for
+local folders = 0
+for source in read("fomod/ModuleConfig.xml"):gmatch('<folder source="([^"]+)"') do
+  assert(io.open((source:gsub("\\", "/")))):close()
+  folders = folders + 1
+end
+assert(folders == 2, "the mod and the GOAT patch")
 
 print("ok")

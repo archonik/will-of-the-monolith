@@ -8,7 +8,7 @@ ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS swit
 hangs on the bone muzzle_gl, which holds nothing else, so that wotm_ak12.script can hide it under a launcher.
 
 For the GOAT patch the rifle's two models get the bones of GOAT's AK-12: the same ones and wpn_scope, without which the game
-stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest. They go to goat-patch beside <gamedata>.
+stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest. They go to "01 - GOAT Patch" beside "00 - Base", the folder of <gamedata>.
 
 nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> <gamedata> [<GOAT>]'
 """
@@ -453,7 +453,7 @@ for name, look, extra in (("", "green", bare_rifle), *[(f"_{s}", "green", bare_r
          repainted([bare], f"{look}_world", "wpn_ak12_m1_world_base") + extra + [hidden_grip])
 
 if len(sys.argv) > 3:
-    patch = out.resolve().parent / "goat-patch/gamedata/meshes/dynamics"
+    patch = out.resolve().parents[1] / "01 - GOAT Patch/gamedata/meshes/dynamics"
     # without the part FAR_AWAY: it would show GOAT's own rifle in the distance
     for theirs, ours, target in (("weapons/wpn_ak12_m1/wpn_ak12_m1_hud.ogf", "hud", "weapons"), ("owc_world/wpn_ak12_m1/wpn_ak12_m1_world.ogf", "world", "owc_world")):
         skeleton, _, their_names = load(Path(sys.argv[3], "gamedata/meshes/dynamics", theirs))

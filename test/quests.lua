@@ -1,7 +1,7 @@
 -- Usage: luajit test/quests.lua (from the repo root)
 -- Plays quests 0 to 5, the finale, the repeat raids and Charon's other jobs against a stubbed game: Charon calls the Vessel once, for a story-mode Monolith only, and
 -- meeting him ends quest 0; in quest 1 the player finds two plans and brings the Vessel a prototype; in quest 2 the player holds the CNPP gate; in quest 3 they take a case out of X-16; in quest 4 two cases from an army truck; in quest 5 a spy takes the place of an army captain. The game skips a misspelled name silently, so every name is followed to its file.
-local function read(path) local f = assert(io.open("gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
+local function read(path) local f = assert(io.open("00 - Base/gamedata/" .. path)); local s = f:read("*a"); f:close(); return s end
 
 local psi_storm_started
 local info, story, faction, spawned, tasks, at_once = {}, true, "monolith", {}, {}
@@ -23,7 +23,7 @@ local env = setmetatable({
 }, {__index = _G})
 env._G = env
 env.CAI_Stalker__BeforeHitCallback = function() return "GAMMA's" end
-local chunk = assert(loadfile("gamedata/scripts/wotm_quests.script"))
+local chunk = assert(loadfile("00 - Base/gamedata/scripts/wotm_quests.script"))
 setfenv(chunk, env)()
 env.on_game_start()
 
@@ -1088,7 +1088,7 @@ local captain = squads.wotm_captain_squad
 captain_step()
 assert(target() == "wotm_captain_squad" and text() == "st_wotm_captain_quest_hunt", "the marker leads to the captain")
 assert(captain.scripted_target == tostring(captain.id) and env.sim_offline_combat.task_squads[captain.id], "he stays in Darkscape, and nobody else kills him there")
-local road = assert(io.open("gamedata/configs/scripts/wotm_captain.ltx")):read("*a")
+local road = assert(io.open("00 - Base/gamedata/configs/scripts/wotm_captain.ltx")):read("*a")
 assert(road:find("\ntarget = {!is_squad_commander} commander, {=wotm_hunts_player} actor, waypoint\n", 1, true) and road:find("\npath_end = reverse\n", 1, true), "the captain leads them up and down")
 assert(tonumber(road:match("\npt1 = (%d+)")) == captain.at[1], "they appear where the road starts")
 for i = 1, 10 do
@@ -1595,7 +1595,7 @@ for _, d in ipairs({"plans", "plans_found", "deliver"}) do assert(char:find("<ac
 -- Charon and Kuznetsov are GAMMA's characters: their files are patched while they load, and no other file is touched.
 local hook, added
 local dxml = setmetatable({RegisterScriptCallback = function(_, f) hook = f end}, {__index = _G})
-setfenv(assert(loadfile("gamedata/scripts/modxml_wotm.script")), dxml)()
+setfenv(assert(loadfile("00 - Base/gamedata/scripts/modxml_wotm.script")), dxml)()
 dxml.on_xml_read()
 local added_to = {}
 local xml = {
@@ -1777,7 +1777,7 @@ faction, info.wotm_left_monolith = "monolith", nil
 -- quests played above have left behind is there too, or a test after a jump would show things that can't happen
 local debugging = setmetatable({wotm_quests = env, printf = function() end, flush = function() end, actor_menu = {set_msg = function() end},
   disable_info = function(i) info[i] = nil end}, {__index = env})
-setfenv(assert(loadfile("gamedata/scripts/wotm.script")), debugging)()
+setfenv(assert(loadfile("00 - Base/gamedata/scripts/wotm.script")), debugging)()
 local QUESTS = { "wotm_prophet_plans", "wotm_prophet_raid", "wotm_prophet_lab", "wotm_prophet_convoy", "wotm_prophet_captain", "wotm_prophet_finale" }
 local HANDED_IN = { [3] = "wotm_prophet_raid_won", [6] = "wotm_prophet_captain_planted" } -- the parts above clear some of these two by hand
 local LEFT_OUT = { "^wotm_plans_found$", "^wotm_%a+_ready$", "^wotm_lab_found$", -- only the open quest asks

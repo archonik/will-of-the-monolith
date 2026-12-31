@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from patch import SIZE, patches, shield
 
 SIDE = 121  # like the game's own
-OUT = Path(__file__).parents[1] / "gamedata/textures/ui/ui_wotm_achievements.dds"
+OUT = Path(__file__).parents[1] / "00 - Base/gamedata/textures/ui/ui_wotm_achievements.dds"
 
 pictures = patches()
 mask = Image.new("L", pictures["blue"].size)

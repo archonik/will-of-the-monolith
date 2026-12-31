@@ -1,7 +1,7 @@
 -- Usage: luajit test/rifles.lua (from the repo root)
 -- A scope whose section or model is missing crashes the game the moment the player attaches it.
 local function read(path) local f = assert(io.open(path, "rb"), path) local s = f:read("*a") f:close() return s end
-local SHARED, SIGHTS = "gamedata/configs/mod_system_wotm_ak12_m1.ltx", "gamedata/configs/mod_system_wotm_ak12_m1_sights.ltx"
+local SHARED, SIGHTS = "00 - Base/gamedata/configs/mod_system_wotm_ak12_m1.ltx", "00 - Base/gamedata/configs/mod_system_wotm_ak12_m1_sights.ltx"
 local function read_sections(...)
   local sections, made_from, now = {wpn_ak12_m1 = {}, addons_table = {}}, {}, nil -- the two are GAMMA's
   for _, file in ipairs({...}) do
@@ -22,20 +22,20 @@ end
 local sections, made_from = read_sections(SHARED, SIGHTS)
 local function model(name)
   local hud = sections[assert(sections[name], name .. " is missing").hud]
-  return read("gamedata/meshes/" .. hud.item_visual:gsub("\\", "/"))
+  return read("00 - Base/gamedata/meshes/" .. hud.item_visual:gsub("\\", "/"))
 end
 
 local LAUNCHER = "wpn_eft_ak74_gl_gp34_diff"
 local common = sections.wotm_ak12_rifle
 local light = sections.wotm_ak12_light
-for _, s in ipairs({common, light}) do read("gamedata/textures/" .. s.icons_texture:gsub("\\", "/") .. ".dds") end
+for _, s in ipairs({common, light}) do read("00 - Base/gamedata/textures/" .. s.icons_texture:gsub("\\", "/") .. ".dds") end
 local rifles = {"wpn_wotm_ak12"}
 for scope in common.scopes:gmatch("[^,%s]+") do table.insert(rifles, "wpn_wotm_ak12_" .. scope) end
 assert(#rifles == 21, "the rifle, 19 scopes and the Tactical Kit")
 assert(light.scopes == "specter, leupold")
 for scope in light.scopes:gmatch("[^,%s]+") do table.insert(rifles, "wpn_wotm_ak12_mono_kit_" .. scope) end
-local function on_ground(file) return #read("gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf") end
-for _, colour in ipairs({"blue", "gold"}) do read("gamedata/textures/wpn/wotm_patch_" .. colour .. ".dds") end
+local function on_ground(file) return #read("00 - Base/gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf") end
+for _, colour in ipairs({"blue", "gold"}) do read("00 - Base/gamedata/textures/wpn/wotm_patch_" .. colour .. ".dds") end
 for _, name in ipairs(rifles) do
   local kit = name:find("^wpn_wotm_ak12_mono_kit") ~= nil
   local ogf = model(name)
@@ -48,7 +48,7 @@ for _, name in ipairs(rifles) do
   assert(has("laserbeam") and has("laserdot") and has("foregrip"), name .. " has its laser and foregrip")
   assert(has("wpn_anpeq16a") == kit and has("lewd_laser") == not kit, "the laser on top stands before the iron sights, so only the rifle that always has a scope carries it")
   assert(not has("m300c") and not has("mlok"), name .. " needs a texture of a mod that GAMMA lacks")
-  for _, seen in ipairs({ogf, read("gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf")}) do
+  for _, seen in ipairs({ogf, read("00 - Base/gamedata/meshes/dynamics/weapons/wotm_ak12_m1/wotm_ak12_m1" .. file .. "_world.ogf")}) do
     assert((seen:find("wotm_patch_gold", 1, true) ~= nil) == kit and (seen:find("wotm_patch_blue", 1, true) ~= nil) == not kit, name .. " wears the colour of its achievement, a hint at the ending it belongs to")
   end
   assert(has(kit and "wpn_mag_60rnd" or "wpn_mag_ak74_45") and not has("wpn_mak12_mag_"), name .. " has our magazine")
@@ -58,7 +58,7 @@ assert(common.grenade_launcher_status == "0" and common.ammo_mag_size == "45" an
 local kit = sections.wpn_wotm_ak12_mono_kit
 assert(light.ammo_mag_size == "60" and light.laser_status == "true" and light.script_binding == "wotm_ak12.bind")
 assert(model("wpn_wotm_ak12_mono_kit"):find("voodoo", 1, true) and model("wpn_wotm_ak12_mono_kit"):find("surefire_x400_laser", 1, true), "the thermal sight and the flashlight")
-assert(read("gamedata/configs/items/settings/mod_magnifier_switch_mappings_wotm.ltx"):find("wpn_wotm_ak12_mono_kit_off = wpn_wotm_ak12_mono_kit", 1, true))
+assert(read("00 - Base/gamedata/configs/items/settings/mod_magnifier_switch_mappings_wotm.ltx"):find("wpn_wotm_ak12_mono_kit_off = wpn_wotm_ak12_mono_kit", 1, true))
 assert(kit.s3ds_image_type == "2" and sections.wpn_wotm_ak12_mono_kit_off.s3ds_image_type == "0", "heat only through the thermal sight")
 -- 3DSS ignores inherited s3ds_ keys, so with the thermal sight aside the ACOG was black (seen in game 2026-12-28).
 for key, value in pairs(kit) do
@@ -111,9 +111,9 @@ local TURNED = "wpn_ak12_m1_" .. PLAIN_KIT -- what GAMMA and GOAT ask for
 assert(made_from[PLAIN_KIT] == "mono_kit" and sections.addons_table[PLAIN_KIT] == "scope" and read(SIGHTS):find("\n![wpn_ak12_m1]\n>scopes = " .. PLAIN_KIT .. "\n", 1, true), "GAMMA's AK-12 takes it, and keeps its scopes")
 assert(sections[TURNED].parent_section == TURNED, "a kit can't be taken off again, and GOAT stops the game over any other parent")
 assert(not sections[TURNED].inv_name and made_from[TURNED] == "", "it must never pass for a rifle in a list of all items")
-assert(read("gamedata/configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx"):find("\n![scope_blacklist]\n" .. PLAIN_KIT .. " = true\n", 1, true), "GAMMA hands soldiers any scope a gun lists; the kit is a reward")
-read("gamedata/textures/" .. sections[PLAIN_KIT].icons_texture:gsub("\\", "/") .. ".dds")
-local texts = read("gamedata/configs/text/eng/st_wotm_items.xml")
+assert(read("00 - Base/gamedata/configs/items/settings/npc_loadouts/mod_npc_loadouts_wotm.ltx"):find("\n![scope_blacklist]\n" .. PLAIN_KIT .. " = true\n", 1, true), "GAMMA hands soldiers any scope a gun lists; the kit is a reward")
+read("00 - Base/gamedata/textures/" .. sections[PLAIN_KIT].icons_texture:gsub("\\", "/") .. ".dds")
+local texts = read("00 - Base/gamedata/configs/text/eng/st_wotm_items.xml")
 for _, id in ipairs({sections[PLAIN_KIT].inv_name, sections[PLAIN_KIT].description}) do
   assert(texts:find('id="' .. id .. '"', 1, true), id)
 end
@@ -157,7 +157,7 @@ z_3dss_thermal_battery = {with_scope_attach = function(item, weapon, callback)
   se_save_var(weapon:id(), nil, "3dss_thermal_battery", {version = 2})
   return callback(item, weapon)
 end}
-assert(loadfile("gamedata/scripts/wotm_ak12.script"))()
+assert(loadfile("00 - Base/gamedata/scripts/wotm_ak12.script"))()
 for _, sight in ipairs({"specter", "leupold"}) do
   world = {[7] = {id = 7, parent_id = 0, section = KIT}}
   saved = {[7] = {["3dss_thermal_battery"] = {version = 2, main = {section = KIT, charge = .4}}}}
@@ -205,7 +205,7 @@ assert(grip == true and calls == 2, "back when the launcher comes off, and set o
 
 -- With GOAT the versions of the AK-12 with a scope are gone, so nothing may be made from them, and a rifle that takes scopes
 -- the engine's way stops the game when it is drawn without the bone wpn_scope.
-local goat, made_from = read_sections(SHARED, "goat-patch/" .. SIGHTS)
+local goat, made_from = read_sections(SHARED, (SIGHTS:gsub("00 %- Base", "01 - GOAT Patch")))
 for name, parents in pairs(made_from) do assert(not parents:find("wpn_ak12_m1_[^h]"), name .. " is made from a section that GOAT removes") end
 local ours = goat.wpn_wotm_ak12
 assert(goat.wpn_ak12_m1.owc_weapon_kits == PLAIN_KIT and not goat.wpn_ak12_m1.scopes, "GOAT's own list of kits")
@@ -213,7 +213,7 @@ assert(ours.owc_family == "wpn_ak12_m1" and ours.owc_weapon_kits == "mono_kit", 
 assert(not goat.wotm_ak12_rifle.scopes and goat.wotm_ak12_light.scopes == "", "GOAT stops the game over a list of scopes")
 assert(ours.visual:find("^dynamics\\owc_world\\"), "GOAT hangs sights only on models in this folder when the rifle isn't in hand")
 for _, file in ipairs({goat[ours.hud].item_visual, ours.visual}) do
-  local ogf = read("goat-patch/gamedata/meshes/" .. file:gsub("\\", "/"))
+  local ogf = read("01 - GOAT Patch/gamedata/meshes/" .. file:gsub("\\", "/"))
   assert(ogf:find("wpn_scope\0", 1, true), "the game stops when the rifle is drawn: " .. file)
   assert(ogf:find("wotm_ak12_m1_green", 1, true) and ogf:find("wotm_patch_blue", 1, true), "another rifle: " .. file)
 end
@@ -223,7 +223,7 @@ assert(made_from[ours.hud]:find("wotm_ak12_grip"), "the left hand on the foregri
 for _, part in ipairs({"wotm_ak12_grip", "wotm_ak12_tilt", "wotm_ak12_light_hud"}) do
   assert(made_from[light.hud]:find(part), "the Monolith's Light is held and aimed as without GOAT: " .. part)
 end
-read("gamedata/meshes/" .. goat[light.hud].item_visual:gsub("\\", "/"))
+read("00 - Base/gamedata/meshes/" .. goat[light.hud].item_visual:gsub("\\", "/"))
 for _, key in ipairs({"aim_hud_offset_pos", "aim_hud_offset_rot", "gl_hud_offset_pos", "gl_hud_offset_rot"}) do
   assert(goat[light.hud][key] and goat[light.hud][key] == goat[light.hud][key .. "_16x9"], "the ACOG would be aimed like the iron sights: " .. key)
 end

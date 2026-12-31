@@ -1,6 +1,6 @@
 """The inventory pictures of the Monolith's two AK-12s, drawn from the models that tools/m1.py builds.
 
-nix-shell -p blender imagemagick --run 'blender -b --factory-startup -P tools/m1_icons.py -- <GAMMA/mods> gamedata'
+nix-shell -p blender imagemagick --run 'blender -b --factory-startup -P tools/m1_icons.py -- <GAMMA/mods> "00 - Base/gamedata"'
 
 wotm_ak12_icons.dds, 512 x 1024: two inventory icons of 250 x 100 below each other, to the right of the first the Monolith's Light
 without its sights and, from 250 down, all six for the upgrade window, 300 x 100. The scopes' own small pictures lie over the

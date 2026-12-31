@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 BAS = "410- 3DSS for GAMMA - Redotix99 & Andtheherois & party50/gamedata/textures/ui/ui_icon_bas.dds"
-OUT = Path(__file__).parents[1] / "gamedata/textures/ui/wotm_ak12_kit.dds"
+OUT = Path(__file__).parents[1] / "00 - Base/gamedata/textures/ui/wotm_ak12_kit.dds"
 
 kit = Image.open(Path(sys.argv[1], BAS)).convert("RGBA").crop((5650, 0, 5800, 50))
 alpha = kit.getchannel("A")
