@@ -54,7 +54,7 @@ alife_create_item("wpn_ak12_m1", db.actor) alife_create_item("wotm_ak12_kit", db
 ### With GOAT
 
 GAMMA Overhaul for Attachable Tacticoolness (written for its BETA 3.2) removes the versions of GAMMA's AK-12 with a scope, which
-ours are made from, and puts rails on it instead. `goat-patch` adapts the two rifles:
+ours are made from, and puts rails on it instead. `01 - GOAT Patch` adapts the two rifles:
 
 - The Monolith's AK-12 has the rails of GOAT's AK-12 (`owc_family`) and takes what fits there. Both kits are among GOAT's
   weapon kits. The rifle's two models in the patch have GOAT's bones; `tools/m1.py` builds them when it gets GOAT's folder too.
@@ -86,7 +86,7 @@ game on 2026-12-29.
 ## The older AK-12 and "Monolith's Light"
 
 GAMMA still has this rifle (`wpn_ak12_custom_mono_kit`), but its scope is broken and the laser settings do nothing. The
-mod gives it a repaired first-person model, `gamedata/meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf`, and 3DSS's
+mod gives it a repaired first-person model, `00 - Base/gamedata/meshes/dynamics/weapons/wotm_ak12/wotm_ak12_hud.ogf`, and 3DSS's
 scope settings in `mod_system_wotm_ak12.ltx`. `tools/ak12.py` builds the model from an installed GAMMA: the old rifle from
 Boomsticks and Sharpsticks (Mich), the scope lens and the green laser from 3DSS for GAMMA. Ask both authors before a
 public release. The same file removes a running animation that the older AK-12, this rifle and the AM-17 played for every shot while

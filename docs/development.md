@@ -4,7 +4,7 @@
 
 ## Install by hand
 
-Copy `gamedata` into `GAMMA/mods/The Will of the Monolith`, and with GOAT `goat-patch/gamedata` over it.
+Copy `00 - Base/gamedata` into `GAMMA/mods/The Will of the Monolith`, and with GOAT `01 - GOAT Patch/gamedata` over it.
 
 MO2 ticks the GOAT Patch by itself only when its setting `use_any_file` (Settings, Plugins, Fomod Installer) is on, which it is
 not by default.
@@ -37,7 +37,7 @@ wotm.give("mutant_part_brain_burer", 3)
 
 ### Debug commands
 
-They are in `gamedata/scripts/wotm.script`, for the same Execute box. Each shows its answer on the screen and writes it to the
+They are in `00 - Base/gamedata/scripts/wotm.script`, for the same Execute box. Each shows its answer on the screen and writes it to the
 log, which goes to disk at once, as a line that starts with `WOTM`.
 
 | Command | What it does |
@@ -73,3 +73,5 @@ git fetch
 git tag -a v0.5.0 -m "First test release" origin/main
 git push origin v0.5.0
 ```
+
+Once the release is on GitHub, point the download link in the README to its zip.

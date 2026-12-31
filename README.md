@@ -9,7 +9,7 @@ and you carry it until the last task is done. Whoever turns away with the mark, 
 
 ![The Vessel: a bearded man in a long hooded coat, leaning against a brick wall in the light of a fire](docs/images/vessel.jpg)
 
-**[Download the test release](https://github.com/archonik/will-of-the-monolith/releases)** · [Install](#install) · [Compatibility](#compatibility) · [Report a problem](https://github.com/archonik/will-of-the-monolith/issues)
+**[Download and install the test release](#install)** · [Compatibility](#compatibility) · [Report a problem](https://github.com/archonik/will-of-the-monolith/issues)
 
 ## What awaits you
 
@@ -53,8 +53,8 @@ What you earn stays with you: Monolith soldiers may then carry the Monolith's AK
 
 You need STALKER GAMMA 0.9.5.1 and a story-mode game as the Monolith. It was tested on new games.
 
-1. Download `will-of-the-monolith-v….zip` from the [releases](https://github.com/archonik/will-of-the-monolith/releases), not the
-   "Source code" archives.
+1. Download **[will-of-the-monolith-v0.5.1.zip](https://github.com/archonik/will-of-the-monolith/releases/download/v0.5.1/will-of-the-monolith-v0.5.1.zip)**,
+   not the "Source code" archives or "Download ZIP". Older versions are in the [releases](https://github.com/archonik/will-of-the-monolith/releases).
 2. In MO2, choose "Install a new mod from an archive", pick the zip and enable the mod. Its place in the list does not matter,
    because it replaces no file of GAMMA or GOAT.
 3. Start the game as the Monolith and talk to Charon, in the basement of the Palace of Culture.

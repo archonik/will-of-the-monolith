@@ -1,5 +1,5 @@
 """The Monolith's patch and lettering for tools/m1.py. The patch is redrawn after a picture the user chose: a shield with a man
-under three orbits, an eye and a ribbon. Whose design it is, is not known."""
+inside three orbits, an eye and a ribbon. Whose design it is, is not known."""
 import subprocess
 
 import numpy as np
@@ -42,6 +42,16 @@ def drawn():
     draw = ImageDraw.Draw(image)
     scaled = lambda line: [tuple(p) for p in np.asarray(line) * S]
     dot = lambda on, x, y, r, colour: on.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=colour)
+
+    def orbits(on, start, end):
+        for turn, wide, high in ((24, 78, 17), (-24, 78, 17), (0, 72, 15)):
+            c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+            for thick, colour, more in ((3.9, BLACK, 0), (2.4, WHITE, .2)):  # the white goes on over the ends of the black
+                way = np.linspace(start - more, end + more, 1500)
+                x, y = wide * np.cos(way), high * np.sin(way)
+                for px, py in zip(145 + x * c - y * s, 106 + x * s + y * c):
+                    dot(on, px, py, thick, colour)
+
     draw.polygon(scaled(shield(.965)), fill=TEAL)
     draw.polygon(scaled(shield(.815)), fill=BLACK)
     window = Image.new("1", image.size)
@@ -50,19 +60,13 @@ def drawn():
     behind = ImageDraw.Draw(inside)
     dot(behind, 145, 108, 66, GOLD)
     dot(behind, 145, 108, 46, YELLOW)
+    orbits(behind, 0, 2 * np.pi)  # around the head: whole behind it, then the near half again in front
     man = smooth([(121, 150), (108, 157), (84, 166), (70, 186), (60, 250), (145, 290), (230, 250), (220, 186), (206, 166), (182, 157),
                   (169, 150), (163, 140), (168, 122), (171, 104), (166, 84), (145, 74), (124, 84), (119, 104), (122, 122), (127, 140)])
     behind.polygon(scaled(man), fill=BLACK)
     behind.polygon(scaled((man - (145, 170)) * .965 + (145, 170)), fill=TEAL)
     image.paste(inside, (0, 0), window)
-
-    way = np.linspace(0, 2 * np.pi, 1500)
-    for turn, wide, high in ((24, 78, 17), (-24, 78, 17), (0, 72, 15)):
-        c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
-        x, y = wide * np.cos(way), high * np.sin(way)
-        for thick, colour in ((3.9, BLACK), (2.4, WHITE)):
-            for px, py in zip(145 + x * c - y * s, 106 + x * s + y * c):
-                dot(draw, px, py, thick, colour)
+    orbits(draw, .3, np.pi - .3)
 
     lid = np.linspace(-1, 1, 60)
     eye = np.vstack([np.c_[39 * lid, -17 * (1 - lid ** 2)], np.c_[-39 * lid, 17 * (1 - lid ** 2)]])

@@ -28,7 +28,7 @@ local function load_script() -- a new game: the script starts anew, the settings
     math = setmetatable({random = function(n) assert(n == 100); return roll end}, {__index = math}),
     RegisterScriptCallback = function(name, f) callbacks[name] = f end,
   }, {__index = _G})
-  local chunk = assert(loadfile("gamedata/scripts/wotm_drops.script"))
+  local chunk = assert(loadfile("00 - Base/gamedata/scripts/wotm_drops.script"))
   setfenv(chunk, env)()
   env.on_game_start()
   return env

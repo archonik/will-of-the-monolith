@@ -15,7 +15,7 @@ accepting quest 1, the Vessel's first, makes a pact with the Monolith, and the Z
 raid kills. Charon takes the mark off after the finale. A player accepts every quest of this line with "For the Monolith!"; only Charon's repeatable jobs are taken in GAMMA's
 own words.
 
-`gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
+`00 - Base/gamedata/scripts/wotm_quests.script` holds the steps and `modxml_wotm.script` adds Charon's line while his file loads.
 The file layout follows iTheon's New Tasks. Played in game on 2026-12-27 from Charon to the end of the talk with the
 Vessel, saved, and loaded again.
 
@@ -63,8 +63,8 @@ Once Charon has called for the Vessel, leaving the Monolith fails the open quest
 between two quests. A disguise does not count as leaving. Quest items the player drops stay where they are; GAMMA would
 otherwise delete them after some hours.
 
-The spots are at the top of `gamedata/scripts/wotm_quests.script`, the squads (`wotm_factory_` and the name above) in
-`squad_descr_wotm.ltx`, their posts and the patrol in `gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is
+The spots are at the top of `00 - Base/gamedata/scripts/wotm_quests.script`, the squads (`wotm_factory_` and the name above) in
+`squad_descr_wotm.ltx`, their posts and the patrol in `00 - Base/gamedata/configs/scripts/wotm_factory.ltx`. A squad stays because it is
 its own target; GAMMA would otherwise send it to one of its smart terrains.
 
 Both parts were played in game on 2026-12-27, to the end, and again on 2026-12-30 with the enemies above: the
@@ -294,9 +294,9 @@ active (`wotm_regenerator_active`):
 The plans are quest items that only look like GAMMA's recipe notes: they can't be read, because GAMMA's own notes drop too
 and nobody should mix them up.
 
-`gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds
+`00 - Base/gamedata/scripts/wotm_recipes.script` wraps the workshop's `ListRecipes` and adds
 the lines with `workshop_autoinject.add_recipe` from GAMMA's `G.A.M.M.A. Arti Recipes Overhaul`, so the mod needs GAMMA. The
 prototype and the Technical Part also use the psi-light model of GAMMA's `245- Hideout Furniture`.
 
-`gamedata/textures/ui/ui_wotm.dds` holds their icons, edited from the psi-light icon of Hideout Furniture (Aoldri) and the
+`00 - Base/gamedata/textures/ui/ui_wotm.dds` holds their icons, edited from the psi-light icon of Hideout Furniture (Aoldri) and the
 bloodsucker heart icon of New mutants icons parts (TDLemon). Ask both authors before a public release.
