@@ -8,9 +8,9 @@ ak12.py), a flashlight, an ACOG with a thermal sight that flips aside (3DSS swit
 hangs on the bone muzzle_gl, which holds nothing else, so that wotm_ak12.script can hide it under a launcher.
 
 For the GOAT patch the rifle's two models get the bones of GOAT's AK-12: the same ones and wpn_scope, without which the game
-stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest. They go to "01 - GOAT Patch" beside "00 - Base", the folder of <gamedata>.
+stops when a rifle that takes scopes the engine's way is drawn. Its folder is the last argument; leave it out to build only the rest. They go to "01 - GOAT Patch" beside "00 - Base".
 
-nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> <gamedata> [<GOAT>]'
+nix-shell -p imagemagick fontconfig 'python3.withPackages(p: [p.numpy p.scipy p.pillow])' --run 'python3 -IB tools/m1.py <GAMMA/mods> "00 - Base/gamedata" [<GOAT>]'
 """
 import struct
 import subprocess

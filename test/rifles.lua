@@ -205,7 +205,7 @@ assert(grip == true and calls == 2, "back when the launcher comes off, and set o
 
 -- With GOAT the versions of the AK-12 with a scope are gone, so nothing may be made from them, and a rifle that takes scopes
 -- the engine's way stops the game when it is drawn without the bone wpn_scope.
-local goat, made_from = read_sections(SHARED, (SIGHTS:gsub("00 %- Base", "01 - GOAT Patch")))
+local goat, made_from = read_sections(SHARED, "01 - GOAT Patch/gamedata/configs/mod_system_wotm_ak12_m1_sights.ltx")
 for name, parents in pairs(made_from) do assert(not parents:find("wpn_ak12_m1_[^h]"), name .. " is made from a section that GOAT removes") end
 local ours = goat.wpn_wotm_ak12
 assert(goat.wpn_ak12_m1.owc_weapon_kits == PLAIN_KIT and not goat.wpn_ak12_m1.scopes, "GOAT's own list of kits")
