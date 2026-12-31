@@ -17,7 +17,7 @@ Routes 1 to 3 run as scripts in headless Blender and Python; the user needs no 3
 
 ## Decided and built (2026-12-28)
 
-Route 1, for both rifles; the README's "The Monolith's AK-12s" describes the result. The user's choices:
+Route 1, for both rifles; "The Monolith's AK-12s" in `docs/rifles.md` describes the result. The user's choices:
 
 - **The rifle** (for `wpn_ak12_custom`): 45 rounds, laser, the scopes the old one takes, vertical grip, slightly better than GAMMA's, no launcher even after upgrades; green and black
 - **"Monolith's Light"** (for `wpn_ak12_custom_mono_kit`): 60 rounds, laser on top, flashlight on the right, vertical grip that goes when a launcher is attached, a built-in scope with an optional heat sight like the AUG kit's; the camouflage of the Monolith's armour, as on the kit's picture
